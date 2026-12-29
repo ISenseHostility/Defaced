@@ -11,7 +11,9 @@ import defaced.ModContent;
 import defaced.blank.Faceless;
 import defaced.blank.PlayerFaceItem;
 import defaced.blank.TheBlank;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -23,6 +25,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.animal.Wolf;
@@ -259,9 +262,17 @@ public class HostDemo extends Script {
 			wolf = (Wolf) spawn(EntityType.WOLF, -38.5, 6, 180, false);
 			wolf.tame(serverPlayer());
 		}));
-		when("the golem to pick someone", 300, () -> golem.getTarget() != null, () -> { });
+		// It may start with the thief, who is a monster after all.
+		Set<LivingEntity> targets = new LinkedHashSet<>();
+		when("the golem to go for the guest", 300, () -> {
+			if (golem.getTarget() != null) {
+				targets.add(golem.getTarget());
+			}
+			return golem.getTarget() == guest();
+		}, () -> { });
 		after(20, () -> onServer(level -> {
-			check(golem.getTarget() == guest(), "an iron golem goes for the guest and not the host");
+			check(golem.getTarget() == guest() && !targets.contains(serverPlayer()),
+				"an iron golem goes for the guest and not the host: " + targets.stream().map(target -> target.getName().getString()).toList());
 			check(wolf.getTarget() == null, "the host's wolf leaves both alone");
 			golem.setNoAi(true);
 			thief.teleportTo(-39, GROUND, 0);
