@@ -21,6 +21,7 @@ import skindeep.ClientFaces;
 import skindeep.FaceSync;
 import skindeep.FaceType;
 import skindeep.Faces;
+import skindeep.HeldFace;
 import skindeep.ModContent;
 
 /** Peels, sticks and uses the crafting table, barrel, jack o'lantern, redstone, TNT and honey faces. */
@@ -57,7 +58,7 @@ public class WorkshopDemo extends Script {
 			after(5, () -> click(source(type), Direction.NORTH));
 			after(5, () -> {
 				check(client.level.getBlockState(source(type)).is(ModContent.BLANK_BLOCK), type + " block goes blank");
-				check(client.player.getMainHandItem().get(ModContent.HELD_FACE) == type, type + " face is on the Peeler");
+				check(HeldFace.block(client.player.getMainHandItem()) == type, type + " face is on the Peeler");
 				click(target(type), Direction.NORTH);
 			});
 			after(5, () -> check(ClientFaces.get(client.level, target(type), Direction.NORTH) == type, type + " face is on the wall"));
@@ -129,7 +130,7 @@ public class WorkshopDemo extends Script {
 			level.setBlockAndUpdate(SWITCH.north().east(2).above(), Blocks.IRON_DOOR.defaultBlockState().setValue(DoorBlock.FACING, Direction.NORTH).setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
 			Faces.stick(level, SWITCH, Direction.NORTH, FaceType.REDSTONE);
 			Faces.stick(level, SWITCH.east(2), Direction.NORTH, FaceType.REDSTONE);
-			serverPlayer().teleportTo(level, 24.5, GROUND, 3.5, 0, 5);
+			Game.teleport(serverPlayer(), level, 24.5, GROUND, 3.5, 0, 5);
 		}));
 		after(10, () -> {
 			check(lit(SWITCH.north()), "a redstone face lights the lamp in front of it");
@@ -201,11 +202,11 @@ public class WorkshopDemo extends Script {
 			inventory.clearContent();
 			for (FaceType type : FaceType.values()) {
 				ItemStack loaded = new ItemStack(ModContent.PEELER);
-				loaded.set(ModContent.HELD_FACE, type);
+				HeldFace.set(loaded, type);
 				inventory.setItem(type.ordinal() < 9 ? type.ordinal() : 18 + type.ordinal(), loaded);
 				inventory.setItem(type.ordinal() < 9 ? 9 + type.ordinal() : 9 + type.ordinal(), ModContent.looseFace(type));
 			}
-			serverPlayer().teleportTo(level, 0.5, GROUND, 2.2, 0, 8);
+			Game.teleport(serverPlayer(), level, 0.5, GROUND, 2.2, 0, 8);
 		}));
 		after(10, () -> client.setScreen(new InventoryScreen(client.player)));
 		shoot("w10-items");

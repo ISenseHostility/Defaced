@@ -113,7 +113,7 @@ public class BlankDemo extends Script {
 		after(6, () -> click(blank.getId()));
 		after(5, () -> {
 			ItemStack face = PlayerFaceItem.of(client.player);
-			check(client.player.getInventory().contains(stack -> ItemStack.isSameItemSameComponents(stack, face)) && !blank.hasFace(), "peeling the thief gives the face back");
+			check(PlayerFaceItem.belongsTo(Game.find(client.player, stack -> stack.is(ModContent.PLAYER_FACE)), client.player) && !blank.hasFace(), "peeling the thief gives the face back");
 			onServer(level -> blank.discard());
 			hold(face);
 		});
@@ -157,11 +157,11 @@ public class BlankDemo extends Script {
 				blank = blank(0.5, -34, 180, false);
 			});
 		});
-		when("a Blank to take the real face", 300, this::isFaceless, () -> onServer(level -> blank.hurt(level.damageSources().playerAttack(serverPlayer()), 100)));
+		when("a Blank to take the real face", 300, this::isFaceless, () -> onServer(level -> Game.hurt(blank, level.damageSources().playerAttack(serverPlayer()), 100)));
 		after(15, () -> onServer(level -> {
 			// The thief dies right beside the player, who may have picked the face up already.
 			for (ItemEntity drop : level.getEntities(EntityType.ITEM, item -> item.getItem().is(ModContent.PLAYER_FACE))) {
-				serverPlayer().teleportTo(level, drop.getX(), drop.getY(), drop.getZ(), 0, 0);
+				Game.teleport(serverPlayer(), level, drop.getX(), drop.getY(), drop.getZ(), 0, 0);
 			}
 		}));
 		when("the face to be picked up", 100, () -> client.player.getMainHandItem().is(ModContent.PLAYER_FACE), this::lookUpAndClick);
@@ -173,7 +173,7 @@ public class BlankDemo extends Script {
 			ServerLevel nether = level.getServer().getLevel(Level.NETHER);
 			BlockPos.betweenClosed(-1, 99, 2, 1, 99, 4).forEach(pos -> nether.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState()));
 			BlockPos.betweenClosed(-1, 100, 2, 1, 102, 4).forEach(pos -> nether.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState()));
-			serverPlayer().teleportTo(nether, 0.5, 100, 3.5, 0, 0);
+			Game.teleport(serverPlayer(), nether, 0.5, 100, 3.5, 0, 0);
 		}));
 		when("Nether", 600, () -> client.level.dimension() == Level.NETHER, () -> { });
 		after(20, () -> {
@@ -183,7 +183,7 @@ public class BlankDemo extends Script {
 		when("Overworld", 600, () -> client.level.dimension() == Level.OVERWORLD, () -> { });
 		after(20, () -> {
 			check(isFaceless(), "or the trip home");
-			onServer(level -> serverPlayer().kill());
+			onServer(level -> Game.command(level, "kill @a"));
 		});
 		when("the death screen", 100, () -> client.screen instanceof DeathScreen, () -> client.player.respawn());
 		when("respawning", 200, () -> client.player.isAlive() && !(client.screen instanceof DeathScreen), () -> { });
@@ -216,7 +216,7 @@ public class BlankDemo extends Script {
 		var player = serverPlayer();
 		player.invulnerableTime = 0;
 		Mob thief = blank(player.getX(), player.getZ() + 1.5, 180, true);
-		thief.doHurtTarget(player);
+		Game.attack(thief, player);
 		check(Faceless.is(player), "face stolen again for the next check");
 	}
 }

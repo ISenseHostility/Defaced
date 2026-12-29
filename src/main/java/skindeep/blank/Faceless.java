@@ -33,8 +33,16 @@ public final class Faceless {
 		FaceOwner.change(player, null, false);
 		// Vanilla golems and wolves hold a grudge for up to 39 seconds, even against someone they would no longer attack.
 		List<Mob> angry = player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(CALMING_DISTANCE),
-			mob -> FacelessTargetGoal.knows(mob, player) && mob instanceof NeutralMob neutral && player.getUUID().equals(neutral.getPersistentAngerTarget()));
+			mob -> FacelessTargetGoal.knows(mob, player) && mob instanceof NeutralMob neutral && isGrudgeAgainst(player, neutral));
 		angry.forEach(mob -> ((NeutralMob) mob).stopBeingAngry());
 		player.level().playSound(null, player.blockPosition(), SoundEvents.SLIME_BLOCK_PLACE, SoundSource.PLAYERS, 1.0F, 1.0F);
+	}
+
+	private static boolean isGrudgeAgainst(Player player, NeutralMob mob) {
+		//? if >=26 {
+		/*return mob.getPersistentAngerTarget() != null && mob.getPersistentAngerTarget().matches(player);
+		*///?} else {
+		return player.getUUID().equals(mob.getPersistentAngerTarget());
+		//?}
 	}
 }

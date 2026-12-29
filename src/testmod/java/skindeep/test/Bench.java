@@ -195,12 +195,15 @@ public final class Bench {
 		new EmbeddedChannel(connection);
 		//? if neoforge
 		/*net.neoforged.neoforge.network.registration.NetworkRegistry.configureMockConnection(connection);*/
+		// NeoForge expects more of players whose class is exactly the usual one.
 		//? if >=1.21 {
 		var cookie = net.minecraft.server.network.CommonListenerCookie.createInitial(profile, false);
-		ServerPlayer player = new ServerPlayer(server, level, profile, cookie.clientInformation());
+		ServerPlayer player = new ServerPlayer(server, level, profile, cookie.clientInformation()) {
+		};
 		server.getPlayerList().placeNewPlayer(connection, player, cookie);
 		//?} else {
-		/*ServerPlayer player = new ServerPlayer(server, level, profile);
+		/*ServerPlayer player = new ServerPlayer(server, level, profile) {
+		};
 		server.getPlayerList().placeNewPlayer(connection, player);
 		*///?}
 		player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);

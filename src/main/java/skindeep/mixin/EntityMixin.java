@@ -24,4 +24,15 @@ public class EntityMixin {
 	private BlockState skindeep$standOnFace(Level level, BlockPos pos, Operation<BlockState> original) {
 		return Faces.floor(level, pos, original.call(level, pos));
 	}
+
+	//? if >=26 {
+	/*/^* Burning. In older versions that is part of moving. ^/
+	@WrapOperation(
+		method = "applyEffectsFromBlocks(Ljava/util/List;)V",
+		at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;getBlockState(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;", ordinal = 0)
+	)
+	private BlockState skindeep$stepOnFace(Level level, BlockPos pos, Operation<BlockState> original) {
+		return Faces.floor(level, pos, original.call(level, pos));
+	}
+	*///?}
 }

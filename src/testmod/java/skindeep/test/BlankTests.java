@@ -3,7 +3,6 @@ package skindeep.test;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -15,14 +14,12 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.animal.Cat;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
@@ -30,6 +27,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import skindeep.FaceInteractions;
 import skindeep.FaceOwner;
+import skindeep.HeldFace;
 import skindeep.MobFace;
 import skindeep.ModContent;
 import skindeep.blank.Faceless;
@@ -42,7 +40,7 @@ public class BlankTests {
 		ServerPlayer player = t.join();
 		// So that a golem doesn't end the test early.
 		player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, -1, 4));
-		player.moveTo(Vec3.atBottomCenterOf(t.absolutePos(new BlockPos(x, 2, z))));
+		Game.move(player, Vec3.atBottomCenterOf(t.absolutePos(new BlockPos(x, 2, z))));
 		return player;
 	}
 
@@ -80,7 +78,7 @@ public class BlankTests {
 			TheBlank blank = statue(t, 3, 4), other = statue(t, 3, 2);
 			t.assertTrue(blank.wants(player), "it should want the player's face");
 			blank.setTarget(player);
-			blank.doHurtTarget(player);
+			Game.attack(blank, player);
 			t.assertTrue(Faceless.is(player), "the player should lose their face");
 			t.assertTrue(PlayerFaceItem.belongsTo(blank.face(), player), "and the Blank should be wearing it");
 			t.assertTrue(blank.getTarget() == null && !blank.wants(player), "one face is enough for it");
@@ -97,22 +95,23 @@ public class BlankTests {
 		onceTouchable(t, () -> {
 			player.setItemSlot(EquipmentSlot.HEAD, ModContent.looseFace(MobFace.CREEPER));
 			TheBlank blank = statue(t, 3, 4), other = statue(t, 3, 2);
-			blank.doHurtTarget(player);
+			Game.attack(blank, player);
 			t.assertTrue(!Faceless.is(player), "the player should keep their own face");
 			t.assertTrue(blank.face().is(ModContent.looseFace(MobFace.CREEPER).getItem()), "the Blank should be wearing the creeper face");
 			t.assertTrue(player.getItemBySlot(EquipmentSlot.HEAD).isEmpty(), "and the player shouldn't");
-			blank.doHurtTarget(player);
+			Game.attack(blank, player);
 			t.assertTrue(!Faceless.is(player), "a Blank with a face shouldn't take another");
 
 			player.invulnerableTime = 0;
-			other.doHurtTarget(player);
+			Game.attack(other, player);
 			t.assertTrue(Faceless.is(player), "but the next Blank gets the real one");
 			Faceless.restore(player);
 			t.succeed();
 		});
 	}
 
-	@Test(ticks = 300)
+	/** It picks places to run to at random, and few of them are inside the walls, so it can take some time to find one. */
+	@Test(ticks = 800)
 	public void itHuntsThenRuns(Bench t) {
 		ServerPlayer player = player(t, 1, 1);
 		TheBlank blank = t.spawn(ModContent.THE_BLANK, 6, 2, 6);
@@ -138,18 +137,17 @@ public class BlankTests {
 		ServerPlayer player = player(t, 3, 3), stranger = player(t, 6, 6);
 		onceTouchable(t, () -> {
 			TheBlank blank = statue(t, 3, 4);
-			blank.doHurtTarget(player);
+			Game.attack(blank, player);
 			// Even when mobs drop nothing else.
-			GameRules.BooleanValue loot = t.getLevel().getGameRules().getRule(GameRules.RULE_DOMOBLOOT);
-			loot.set(false, t.getLevel().getServer());
-			blank.hurt(t.getLevel().damageSources().playerAttack(player), 100);
-			loot.set(true, t.getLevel().getServer());
+			Game.setMobLoot(t.getLevel(), false);
+			Game.hurt(blank, t.getLevel().damageSources().playerAttack(player), 100);
+			Game.setMobLoot(t.getLevel(), true);
 
 			List<ItemEntity> drops = t.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(blank.blockPosition()).inflate(3), item -> item.getItem().is(ModContent.PLAYER_FACE));
-			t.assertTrue(drops.size() == 1 && PlayerFaceItem.belongsTo(drops.getFirst().getItem(), player), "the face should drop, once");
-			t.assertTrue(drops.getFirst().fireImmune(), "and not burn up");
-			ItemStack face = drops.getFirst().getItem().copy();
-			drops.getFirst().discard();
+			t.assertTrue(drops.size() == 1 && PlayerFaceItem.belongsTo(drops.get(0).getItem(), player), "the face should drop, once");
+			t.assertTrue(drops.get(0).fireImmune(), "and not burn up");
+			ItemStack face = drops.get(0).getItem().copy();
+			drops.get(0).discard();
 
 			FaceOwner.change(stranger, null, true);
 			use(stranger, face);
@@ -170,7 +168,7 @@ public class BlankTests {
 		onceTouchable(t, () -> {
 			TheBlank blank = statue(t, 3, 4);
 			ItemStack peeler = new ItemStack(ModContent.PEELER);
-			blank.doHurtTarget(player);
+			Game.attack(blank, player);
 			click(player, blank, peeler);
 			int slot = player.getInventory().findSlotMatchingItem(PlayerFaceItem.of(player));
 			t.assertTrue(slot >= 0 && !blank.hasFace(), "peeling it should give the player's face back");
@@ -180,12 +178,12 @@ public class BlankTests {
 			ItemStack mask = ModContent.looseFace(MobFace.ZOMBIE);
 			click(player, blank, mask);
 			t.assertTrue(blank.hasFace() && mask.isEmpty(), "it should take a face it is given");
-			peeler.set(ModContent.HELD_MOB_FACE, MobFace.SPIDER);
+			HeldFace.set(peeler, MobFace.SPIDER);
 			click(player, blank, peeler);
-			t.assertTrue(peeler.has(ModContent.HELD_MOB_FACE), "but not a second one");
+			t.assertTrue(HeldFace.mob(peeler) != null, "but not a second one");
 			blank.peel();
 			click(player, blank, peeler);
-			t.assertTrue(!peeler.has(ModContent.HELD_MOB_FACE) && blank.face().is(ModContent.looseFace(MobFace.SPIDER).getItem()), "it should take one from a Peeler too");
+			t.assertTrue(HeldFace.mob(peeler) == null && blank.face().is(ModContent.looseFace(MobFace.SPIDER).getItem()), "it should take one from a Peeler too");
 			t.succeed();
 		});
 	}
@@ -209,23 +207,23 @@ public class BlankTests {
 		t.runAfterDelay(70, () -> {
 			t.assertTrue(turning.stream().noneMatch(mob -> mob.getTarget() == player), "nobody should mind a player with a face");
 			TheBlank blank = statue(t, 3, 4);
-			blank.doHurtTarget(player);
+			Game.attack(blank, player);
 			blank.discard();
-			t.assertTrue(!wolf.isOwnedBy(player) && wolf.unableToMoveToOwner(), "pets shouldn't obey or follow a stranger");
+			t.assertTrue(!wolf.isOwnedBy(player) && Game.staysBehind(wolf), "pets shouldn't obey or follow a stranger");
 		});
 		t.runAfterDelay(170, () -> {
 			for (Mob mob : turning) {
 				t.assertTrue(mob.getTarget() == player, mob.getName().getString() + " should turn on the player");
 			}
 			t.assertTrue(staying.stream().noneMatch(mob -> mob.getTarget() == player), "sitting pets and other people's shouldn't");
-			t.assertTrue(village.isAngryAt(player) && built.isAngryAt(player) && wolf.isAngryAt(player), "vanilla grudges should have started, or this proves nothing");
+			t.assertTrue(Game.isAngryAt(village, player) && Game.isAngryAt(built, player) && Game.isAngryAt(wolf, player), "vanilla grudges should have started, or this proves nothing");
 			Faceless.restore(player);
 		});
 		t.runAfterDelay(176, () -> t.assertTrue(turning.stream().noneMatch(mob -> mob.getTarget() == player), "everyone should stop at once"));
 		t.runAfterDelay(300, () -> {
 			t.assertTrue(turning.stream().noneMatch(mob -> mob.getTarget() == player), "and not start again");
-			t.assertTrue(!village.isAngryAt(player) && !wolf.isAngryAt(player), "there should be no grudges");
-			t.assertTrue(wolf.isOwnedBy(player) && !wolf.unableToMoveToOwner(), "and the wolf should be theirs again");
+			t.assertTrue(!Game.isAngryAt(village, player) && !Game.isAngryAt(wolf, player), "there should be no grudges");
+			t.assertTrue(wolf.isOwnedBy(player) && !Game.staysBehind(wolf), "and the wolf should be theirs again");
 			turning.forEach(Mob::discard);
 			staying.forEach(Mob::discard);
 			t.succeed();
@@ -239,13 +237,12 @@ public class BlankTests {
 		ServerPlayer player = player(t, 3, 3);
 		onceTouchable(t, () -> {
 			TheBlank blank = statue(t, 3, 4), empty = statue(t, 5, 5);
-			blank.doHurtTarget(player);
+			Game.attack(blank, player);
 			Faceless.restore(player);
 			t.assertTrue(blank.requiresCustomPersistence() && !empty.requiresCustomPersistence(), "only a thief should be kept from despawning");
 
-			CompoundTag saved = blank.saveWithoutId(new CompoundTag());
-			TheBlank loaded = ModContent.THE_BLANK.create(t.getLevel());
-			loaded.load(saved);
+			TheBlank loaded = Game.create(ModContent.THE_BLANK, t.getLevel());
+			Game.load(loaded, Game.save(blank));
 			t.assertTrue(PlayerFaceItem.belongsTo(loaded.face(), player), "it should still have the face after loading");
 
 			MinecraftServer server = t.getLevel().getServer();
@@ -262,12 +259,17 @@ public class BlankTests {
 	public void itSpawnsWhereZombiesDo(Bench t) {
 		t.assertTrue(spawnsIn(t, Biomes.PLAINS) && spawnsIn(t, Biomes.DESERT) && spawnsIn(t, Biomes.DRIPSTONE_CAVES), "should spawn in ordinary biomes");
 		t.assertTrue(!spawnsIn(t, Biomes.MUSHROOM_FIELDS) && !spawnsIn(t, Biomes.DEEP_DARK) && !spawnsIn(t, Biomes.NETHER_WASTES), "but not in safe ones or other dimensions");
-		t.assertTrue(SpawnPlacements.getPlacementType(ModContent.THE_BLANK) == SpawnPlacementTypes.ON_GROUND, "should spawn on the ground");
+		t.assertTrue(SpawnPlacements.getPlacementType(ModContent.THE_BLANK) == TheBlank.PLACEMENT, "should spawn on the ground");
 		t.succeed();
 	}
 
 	private static boolean spawnsIn(Bench t, ResourceKey<Biome> biome) {
+		//? if >=26 {
+		/*return t.getLevel().registryAccess().lookupOrThrow(Registries.BIOME).getValueOrThrow(biome).getMobSettings().getMobs(MobCategory.MONSTER).unwrap().stream()
+			.anyMatch(spawner -> spawner.value().type() == ModContent.THE_BLANK);
+		*///?} else {
 		return t.getLevel().registryAccess().registryOrThrow(Registries.BIOME).getOrThrow(biome).getMobSettings().getMobs(MobCategory.MONSTER).unwrap().stream()
 			.anyMatch(spawner -> spawner.type == ModContent.THE_BLANK);
+		//?}
 	}
 }

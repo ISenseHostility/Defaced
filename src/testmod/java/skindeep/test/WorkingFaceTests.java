@@ -4,7 +4,6 @@ import com.mojang.serialization.DynamicOps;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
@@ -69,7 +68,7 @@ public class WorkingFaceTests {
 
 	private static ServerPlayer player(Bench t, ItemStack held) {
 		ServerPlayer player = t.join();
-		player.moveTo(Vec3.atBottomCenterOf(t.absolutePos(WALL.north(2).below())));
+		Game.move(player, Vec3.atBottomCenterOf(t.absolutePos(WALL.north(2).below())));
 		player.setItemInHand(InteractionHand.MAIN_HAND, held);
 		return player;
 	}
@@ -95,10 +94,10 @@ public class WorkingFaceTests {
 		t.assertTrue(barrel(t, Direction.SOUTH).isEmpty(), "two barrel faces on one block should not share their contents");
 
 		ChunkFaces live = ChunkFaces.of(t.getLevel().getChunkAt(t.absolutePos(WALL)));
-		DynamicOps<Tag> ops = t.getLevel().registryAccess().createSerializationContext(NbtOps.INSTANCE);
-		Tag saved = ChunkFaces.CODEC.encodeStart(ops, live).getOrThrow();
-		Tag again = ChunkFaces.CODEC.encodeStart(ops, ChunkFaces.CODEC.parse(ops, saved).getOrThrow()).getOrThrow();
-		t.assertTrue(again.toString().contains("emerald") && again.toString().contains("count:33"), "contents should survive saving");
+		DynamicOps<Tag> ops = Game.ops(t.getLevel());
+		Tag saved = Game.ok(ChunkFaces.CODEC.encodeStart(ops, live));
+		Tag again = Game.ok(ChunkFaces.CODEC.encodeStart(ops, Game.ok(ChunkFaces.CODEC.parse(ops, saved))));
+		t.assertTrue(again.toString().contains("emerald") && again.toString().contains("ount:33"), "contents should survive saving");
 
 		t.getLevel().destroyBlock(t.absolutePos(WALL), false);
 		t.assertTrue(dropped(t, Items.EMERALD) == 33, "contents should drop once: " + dropped(t, Items.EMERALD));
@@ -132,7 +131,8 @@ public class WorkingFaceTests {
 	@Test
 	public void peelingAnUnopenedBarrelKeepsItsLoot(Bench t) {
 		t.setBlock(WALL, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP));
-		t.<BarrelBlockEntity>getBlockEntity(WALL).setLootTable(BuiltInLootTables.SHIPWRECK_SUPPLY, 1);
+		BarrelBlockEntity barrel = t.getBlockEntity(WALL);
+		barrel.setLootTable(BuiltInLootTables.SHIPWRECK_SUPPLY/*? if <26 {*/, 1/*?}*/);
 		t.assertTrue(peel(t, WALL, Direction.NORTH) == null, "a barrel's face is its lid");
 		t.assertTrue(peel(t, WALL, Direction.UP) == FaceType.BARREL, "the lid should peel");
 		t.getLevel().destroyBlock(t.absolutePos(WALL), false);
@@ -280,7 +280,7 @@ public class WorkingFaceTests {
 		stick(t, WALL, Direction.NORTH, FaceType.TNT);
 		ServerPlayer player = player(t, new ItemStack(Items.FLINT_AND_STEEL));
 		click(t, player, WALL, Direction.NORTH);
-		t.assertTrue(lit(t).size() == 1 && lit(t).getFirst().getOwner() == player, "should light, and be the player's doing");
+		t.assertTrue(lit(t).size() == 1 && lit(t).get(0).getOwner() == player, "should light, and be the player's doing");
 		t.assertTrue(player.getMainHandItem().getDamageValue() == 1, "should wear out the flint and steel");
 		t.assertBlockPresent(Blocks.AIR, WALL.north());
 		lit(t).forEach(PrimedTnt::discard);
@@ -306,9 +306,9 @@ public class WorkingFaceTests {
 
 	private static void shoot(Bench t, BlockPos at, boolean burning) {
 		Vec3 from = Vec3.atCenterOf(t.absolutePos(at.north(3)));
-		Arrow arrow = new Arrow(t.getLevel(), from.x, from.y, from.z, new ItemStack(Items.ARROW), null);
+		Arrow arrow = new Arrow(t.getLevel(), from.x, from.y, from.z/*? if >=1.21 {*/, new ItemStack(Items.ARROW), null/*?}*/);
 		if (burning) {
-			arrow.igniteForSeconds(100);
+			Game.ignite(arrow, 100);
 		}
 		arrow.shoot(0, 0, 1, 2, 0);
 		t.getLevel().addFreshEntity(arrow);
@@ -321,7 +321,7 @@ public class WorkingFaceTests {
 		Vec3 near = Vec3.atCenterOf(t.absolutePos(WALL.south()));
 		t.getLevel().explode(null, near.x, near.y, near.z, 1.5F, Level.ExplosionInteraction.BLOCK);
 		t.assertBlockPresent(Blocks.AIR, WALL);
-		t.assertTrue(lit(t).size() == 1 && lit(t).getFirst().getFuse() < 40, "should go off soon after");
+		t.assertTrue(lit(t).size() == 1 && lit(t).get(0).getFuse() < 40, "should go off soon after");
 		t.assertTrue(dropped(t, ModContent.looseFace(FaceType.TNT).getItem()) == 0, "and not also drop");
 		lit(t).forEach(PrimedTnt::discard);
 		t.succeed();

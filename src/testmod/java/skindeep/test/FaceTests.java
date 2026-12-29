@@ -6,9 +6,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
-import net.minecraft.nbt.TagParser;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -18,8 +16,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.CraftingInput;
-import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.AbstractFurnaceBlock;
 import net.minecraft.world.level.block.Block;
@@ -31,6 +27,7 @@ import net.minecraft.world.phys.Vec3;
 import skindeep.ChunkFaces;
 import skindeep.FaceType;
 import skindeep.Faces;
+import skindeep.HeldFace;
 import skindeep.ModContent;
 import skindeep.StuckFace;
 import skindeep.furnace.FaceFurnace;
@@ -72,7 +69,7 @@ public class FaceTests {
 
 	private static ServerPlayer player(Bench t, ItemStack held) {
 		ServerPlayer player = t.join();
-		player.moveTo(Vec3.atCenterOf(t.absolutePos(new BlockPos(3, 2, 3))));
+		Game.move(player, Vec3.atCenterOf(t.absolutePos(new BlockPos(3, 2, 3))));
 		player.setItemInHand(InteractionHand.MAIN_HAND, held);
 		return player;
 	}
@@ -152,14 +149,14 @@ public class FaceTests {
 		ServerPlayer player = player(t, new ItemStack(ModContent.PEELER));
 
 		click(t, player, A, Direction.SOUTH);
-		t.assertTrue(!player.getMainHandItem().has(ModContent.HELD_FACE), "wrong side: nothing should happen");
+		t.assertTrue(HeldFace.block(player.getMainHandItem()) == null, "wrong side: nothing should happen");
 		click(t, player, A, Direction.NORTH);
 		t.assertTrue(player.containerMenu == player.inventoryMenu, "peeling should not open the furnace");
-		t.assertTrue(player.getMainHandItem().get(ModContent.HELD_FACE) == FaceType.FURNACE, "the face should be on the blade");
+		t.assertTrue(HeldFace.block(player.getMainHandItem()) == FaceType.FURNACE, "the face should be on the blade");
 
 		click(t, player, B, Direction.UP);
 		t.assertTrue(at(t, B, Direction.UP) == FaceType.FURNACE, "the face should be on the dirt");
-		t.assertTrue(!player.getMainHandItem().has(ModContent.HELD_FACE), "the blade should be empty again");
+		t.assertTrue(HeldFace.block(player.getMainHandItem()) == null, "the blade should be empty again");
 
 		player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
 		click(t, player, B, Direction.NORTH);
@@ -182,9 +179,7 @@ public class FaceTests {
 	@Test
 	public void peelerCanBeCrafted(Bench t) {
 		ItemStack iron = new ItemStack(Items.IRON_INGOT), stick = new ItemStack(Items.STICK), none = ItemStack.EMPTY;
-		CraftingInput grid = CraftingInput.of(3, 3, List.of(none, none, iron, none, iron, none, stick, none, none));
-		ItemStack made = t.getLevel().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, grid, t.getLevel())
-			.map(recipe -> recipe.value().assemble(grid, t.getLevel().registryAccess())).orElse(ItemStack.EMPTY);
+		ItemStack made = Game.craft(t.getLevel(), List.of(none, none, iron, none, iron, none, stick, none, none));
 		t.assertTrue(made.is(ModContent.PEELER), "two iron ingots and a stick should make a Peeler");
 		t.succeed();
 	}
@@ -267,7 +262,7 @@ public class FaceTests {
 	@Test
 	public void worldGenerationNeverWaitsForUs(Bench t) throws Exception {
 		BlockPos pos = t.absolutePos(A);
-		CompletableFuture.runAsync(() -> t.getLevel().onBlockStateChange(pos, Blocks.STONE.defaultBlockState(), Blocks.AIR.defaultBlockState()))
+		CompletableFuture.runAsync(() -> t.getLevel()./*? if >=26 {*//*updatePOIOnBlockStateChange*//*?} else {*/onBlockStateChange/*?}*/(pos, Blocks.STONE.defaultBlockState(), Blocks.AIR.defaultBlockState()))
 			.get(5, TimeUnit.SECONDS);
 		t.succeed();
 	}
@@ -309,18 +304,19 @@ public class FaceTests {
 		furnace(t, A, Direction.WEST).setItem(0, new ItemStack(Items.RAW_GOLD, 9));
 
 		BlockPos pos = t.absolutePos(A);
-		DynamicOps<Tag> ops = t.getLevel().registryAccess().createSerializationContext(NbtOps.INSTANCE);
+		DynamicOps<Tag> ops = Game.ops(t.getLevel());
 		ChunkFaces live = ChunkFaces.of(t.getLevel().getChunkAt(pos));
-		Tag saved = ChunkFaces.CODEC.encodeStart(ops, live).getOrThrow();
-		ChunkFaces loaded = ChunkFaces.CODEC.parse(ops, saved).getOrThrow();
+		Tag saved = Game.ok(ChunkFaces.CODEC.encodeStart(ops, live));
+		ChunkFaces loaded = Game.ok(ChunkFaces.CODEC.parse(ops, saved));
 		t.assertTrue(loaded.at(pos).get(Direction.UP).type() == FaceType.ICE, "ice should load");
 		StuckFace furnace = loaded.at(pos).get(Direction.WEST);
 		t.assertTrue(furnace.type() == FaceType.FURNACE, "furnace should load");
 		// Saving again before the furnace has been started must not lose what is inside.
-		t.assertTrue(ChunkFaces.CODEC.encodeStart(ops, loaded).getOrThrow().toString().contains("raw_gold"), "contents should survive");
+		t.assertTrue(Game.ok(ChunkFaces.CODEC.encodeStart(ops, loaded)).toString().contains("raw_gold"), "contents should survive");
 		t.succeed();
 	}
 
+	//? if >=1.21 {
 	/** Copied from a world saved by version 0.4.0. */
 	private static final String FROM_0_4_0 = """
 		[{side: "north", face: {type: "glass"}, pos: [I; -2, -58, 9]},
@@ -330,12 +326,13 @@ public class FaceTests {
 
 	@Test
 	public void facesFromOlderVersionsLoad(Bench t) throws Exception {
-		Tag old = TagParser.parseTag("{faces: " + FROM_0_4_0 + "}").get("faces");
-		DynamicOps<Tag> ops = t.getLevel().registryAccess().createSerializationContext(NbtOps.INSTANCE);
-		ChunkFaces loaded = ChunkFaces.CODEC.parse(ops, old).getOrThrow();
+		Tag old = Game.parse("{faces: " + FROM_0_4_0 + "}").get("faces");
+		DynamicOps<Tag> ops = Game.ops(t.getLevel());
+		ChunkFaces loaded = Game.ok(ChunkFaces.CODEC.parse(ops, old));
 		t.assertTrue(loaded.at(new BlockPos(-2, -58, 9)).get(Direction.NORTH).type() == FaceType.GLASS, "glass should load");
-		String saved = ChunkFaces.CODEC.encodeStart(ops, loaded).getOrThrow().toString();
+		String saved = Game.ok(ChunkFaces.CODEC.encodeStart(ops, loaded)).toString();
 		t.assertTrue(saved.contains("raw_iron") && saved.contains("BurnTime:653s"), "the furnace should keep its contents and its fire: " + saved);
 		t.succeed();
 	}
+	//?}
 }

@@ -15,6 +15,7 @@ import net.minecraft.world.level.LightLayer;
 import skindeep.ClientFaces;
 import skindeep.FaceSync;
 import skindeep.FaceType;
+import skindeep.HeldFace;
 import skindeep.MobFace;
 import skindeep.MobFaces;
 import skindeep.ModContent;
@@ -31,7 +32,7 @@ public class GuestDemo extends Script {
 	}
 
 	private void join() {
-		ConnectScreen.startConnecting(new TitleScreen(), client, ServerAddress.parseString(ADDRESS), new ServerData("Host", ADDRESS, ServerData.Type.OTHER), false, null);
+		ConnectScreen.startConnecting(new TitleScreen(), client, ServerAddress.parseString(ADDRESS), new ServerData("Host", ADDRESS, /*? if >=1.21 {*/ServerData.Type.OTHER/*?} else {*//*false*//*?}*/), false/*? if >=1.21 {*/, null/*?}*/);
 	}
 
 	private FaceType on(BlockPos pos) {
@@ -76,7 +77,7 @@ public class GuestDemo extends Script {
 			check(on(HostDemo.FREE) == FaceType.SLIME, "guest sees the host's new face");
 			click(HostDemo.FREE, Direction.NORTH);
 		});
-		after(10, () -> check(on(HostDemo.FREE) == null && client.player.getMainHandItem().get(ModContent.HELD_FACE) == FaceType.SLIME, "guest peels it off again"));
+		after(10, () -> check(on(HostDemo.FREE) == null && HeldFace.block(client.player.getMainHandItem()) == FaceType.SLIME, "guest peels it off again"));
 		say("peeled");
 
 		// 2. Both click the same face at once.
@@ -115,10 +116,10 @@ public class GuestDemo extends Script {
 		});
 		shoot("g2-faceless");
 		hear("thrown");
-		when("the face to be picked up", 200, () -> client.player.getInventory().contains(stack -> stack.is(ModContent.PLAYER_FACE)), () -> {
+		when("the face to be picked up", 200, () -> !Game.find(client.player, stack -> stack.is(ModContent.PLAYER_FACE)).isEmpty(), () -> {
 			int slot = client.player.getInventory().findSlotMatchingItem(PlayerFaceItem.of(client.player));
 			check(slot >= 0 && slot < 9, "guest picks up their own face");
-			client.player.getInventory().selected = Math.max(slot, 0);
+			Game.select(client.player, Math.max(slot, 0));
 		});
 		after(5, this::lookUpAndClick);
 		after(10, () -> check(!Faceless.is(client.player), "and puts it back on"));
@@ -128,9 +129,7 @@ public class GuestDemo extends Script {
 		hear("stolen again");
 		after(5, () -> {
 			check(Faceless.is(client.player), "guest is faceless again");
-			client.level.disconnect();
-			client.disconnect();
-			client.setScreen(new TitleScreen());
+			Game.leaveWorld(client);
 			check(ClientFaces.at(barrel).isEmpty() && ClientFaces.at(HostDemo.spot(FaceType.ICE)).isEmpty(), "guest forgets the wall on leaving");
 		});
 		say("left");

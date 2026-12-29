@@ -11,6 +11,7 @@ import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import skindeep.HeldFace;
 import skindeep.MobFace;
 import skindeep.MobFaces;
 import skindeep.ModContent;
@@ -56,15 +57,15 @@ public class MobDemo extends Script {
 			});
 			after(5, () -> click(ids[face.ordinal()]));
 			// The answer comes back from the server, which can take a moment on a busy computer.
-			when("the " + face + " to be peeled", 60, () -> lostOnClient(ids[face.ordinal()]) == face && client.player.getMainHandItem().has(ModContent.HELD_MOB_FACE), () -> {
+			when("the " + face + " to be peeled", 60, () -> lostOnClient(ids[face.ordinal()]) == face && HeldFace.mob(client.player.getMainHandItem()) != null, () -> {
 				check(lostOnClient(ids[face.ordinal()]) == face, "the " + face + " has a blank face on screen");
-				check(client.player.getMainHandItem().get(ModContent.HELD_MOB_FACE) == face, "and its face is on the Peeler");
+				check(HeldFace.mob(client.player.getMainHandItem()) == face, "and its face is on the Peeler");
 			});
 		}
 		after(2, () -> {
 			stand(0.5, GROUND, 3.6, 0, 4);
 			ItemStack peeler = new ItemStack(ModContent.PEELER);
-			peeler.set(ModContent.HELD_MOB_FACE, MobFace.CREEPER);
+			HeldFace.set(peeler, MobFace.CREEPER);
 			hold(peeler);
 		});
 		shoot("m2-mobs-after");
@@ -90,7 +91,7 @@ public class MobDemo extends Script {
 				inventory.clearContent();
 				for (MobFace face : MobFace.values()) {
 					ItemStack loaded = new ItemStack(ModContent.PEELER);
-					loaded.set(ModContent.HELD_MOB_FACE, face);
+					HeldFace.set(loaded, face);
 					inventory.setItem(9 + face.ordinal(), ModContent.looseFace(face));
 					inventory.setItem(19 + face.ordinal(), loaded);
 				}
@@ -138,7 +139,7 @@ public class MobDemo extends Script {
 		after(1, () -> onServer(level -> creeper.setNoAi(true)));
 		after(5, () -> {
 			stand(creeper.getX(), creeper.getY(), creeper.getZ() - 2.2, 0, 5);
-			onServer(level -> creeper.moveTo(creeper.getX(), creeper.getY(), creeper.getZ(), 180, 0));
+			onServer(level -> Game.move(creeper, creeper.getX(), creeper.getY(), creeper.getZ(), 180, 0));
 			onServer(level -> creeper.setYHeadRot(180));
 		});
 		shoot("m8-peeled-creeper");

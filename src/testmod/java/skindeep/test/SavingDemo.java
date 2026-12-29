@@ -2,9 +2,9 @@ package skindeep.test;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import skindeep.Compat;
 
 /** Builds something, walks away and comes back, in a world with no faces in it. What was built used to be lost. */
 public class SavingDemo extends Script {
@@ -57,6 +57,6 @@ public class SavingDemo extends Script {
 	}
 
 	private boolean onDisk(String block) {
-		return server().getChunkSource().chunkMap.read(new ChunkPos(FIRST)).join().map(chunk -> chunk.toString().contains(block)).orElse(false);
+		return server().getChunkSource().chunkMap.read(Compat.chunkAt(FIRST)).join().map(chunk -> chunk.toString().contains(block)).orElse(false);
 	}
 }

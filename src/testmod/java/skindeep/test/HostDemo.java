@@ -28,6 +28,7 @@ import skindeep.ClientFaces;
 import skindeep.FaceSync;
 import skindeep.FaceType;
 import skindeep.Faces;
+import skindeep.HeldFace;
 import skindeep.MobFace;
 import skindeep.MobFaces;
 import skindeep.ModContent;
@@ -65,7 +66,7 @@ public class HostDemo extends Script {
 	}
 
 	private void place(ServerPlayer player, double x, double z, float yaw) {
-		onServer(level -> player.teleportTo(level, x, GROUND, z, yaw, 0));
+		onServer(level -> Game.teleport(player, level, x, GROUND, z, yaw, 0));
 	}
 
 	private void give(ServerPlayer player, ItemStack stack) {
@@ -129,7 +130,7 @@ public class HostDemo extends Script {
 		hear("peeled");
 		after(10, () -> {
 			check(ClientFaces.get(client.level, FREE, Direction.NORTH) == null, "host sees it go when the guest peels it");
-			onServer(level -> check(guest().getMainHandItem().get(ModContent.HELD_FACE) == FaceType.SLIME, "and it is on the guest's Peeler"));
+			onServer(level -> check(HeldFace.block(guest().getMainHandItem()) == FaceType.SLIME, "and it is on the guest's Peeler"));
 		});
 
 		// 2. Both click the same face at once.
@@ -148,7 +149,7 @@ public class HostDemo extends Script {
 		hear("racing");
 		after(0, () -> click(RACE, Direction.NORTH));
 		after(20, () -> onServer(level -> {
-			boolean host = serverPlayer().getMainHandItem().has(ModContent.HELD_FACE), guest = guest().getMainHandItem().has(ModContent.HELD_FACE);
+			boolean host = HeldFace.block(serverPlayer().getMainHandItem()) != null, guest = HeldFace.block(guest().getMainHandItem()) != null;
 			check(host != guest && Faces.get(level, RACE, Direction.NORTH) == null, "when both peel the same face, exactly one gets it: the " + (host ? "host" : "guest"));
 			clear(level);
 			guest().getInventory().setItem(0, new ItemStack(Items.DIAMOND, 5));
@@ -197,7 +198,7 @@ public class HostDemo extends Script {
 				player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, -1, 3, false, false));
 				player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, -1, 0, false, false));
 			}
-			level.setDayTime(18000);
+			Game.setTime(level, 18000);
 		}));
 		after(1, () -> {
 			place(serverPlayer(), -20.5, -3, 0);
@@ -209,7 +210,7 @@ public class HostDemo extends Script {
 		after(10, () -> {
 			check(MobFaces.lost((Mob) client.level.getEntity(mob.getId())) == MobFace.ZOMBIE, "host sees the zombie that the guest peeled");
 			onServer(level -> {
-				check(guest().getMainHandItem().get(ModContent.HELD_MOB_FACE) == MobFace.ZOMBIE, "and the guest has its face");
+				check(HeldFace.mob(guest().getMainHandItem()) == MobFace.ZOMBIE, "and the guest has its face");
 				mob.discard();
 				guest().getInventory().clearContent();
 				guest().setItemSlot(EquipmentSlot.HEAD, ModContent.looseFace(MobFace.ZOMBIE));
@@ -224,7 +225,7 @@ public class HostDemo extends Script {
 			onServer(level -> {
 				mob.discard();
 				clear(level);
-				level.setDayTime(3000);
+				Game.setTime(level, 3000);
 			});
 		});
 
@@ -244,7 +245,7 @@ public class HostDemo extends Script {
 				thief.setYRot(180);
 				thief.setYBodyRot(180);
 				thief.setYHeadRot(180);
-				guest().teleportTo(level, -42, GROUND, 0, 180, 0);
+				Game.teleport(guest(), level, -42, GROUND, 0, 180, 0);
 				guest().setYHeadRot(180);
 			});
 			place(serverPlayer(), -40.5, -3.5, 0);
@@ -273,7 +274,7 @@ public class HostDemo extends Script {
 		after(10, () -> click(thief.getId()));
 		Predicate<ItemStack> face = stack -> stack.is(ModContent.PLAYER_FACE);
 		after(10, () -> {
-			ItemStack won = client.player.getInventory().items.stream().filter(face).findFirst().orElse(ItemStack.EMPTY);
+			ItemStack won = Game.find(client.player, face);
 			check(PlayerFaceItem.belongsTo(won, guestSeen()), "host peels the guest's face off the thief: " + won.getHoverName().getString());
 			onServer(level -> thief.discard());
 			hold(won);
@@ -290,7 +291,7 @@ public class HostDemo extends Script {
 		after(1, () -> client.player.setXRot(0));
 		after(5, () -> check(client.player.drop(true), "host throws it to the guest"));
 		after(50, () -> onServer(level -> level.getEntities(EntityType.ITEM, item -> face.test(item.getItem())).forEach(item ->
-			guest().teleportTo(level, item.getX(), item.getY(), item.getZ(), 0, 0))));
+			Game.teleport(guest(), level, item.getX(), item.getY(), item.getZ(), 0, 0))));
 		say("thrown");
 		hear("face back");
 		after(10, () -> {
@@ -307,7 +308,7 @@ public class HostDemo extends Script {
 			clear(level);
 			guest().invulnerableTime = 0;
 			thief = blank(guest().getX(), guest().getZ() + 1.5, true);
-			thief.doHurtTarget(guest());
+			Game.attack(thief, guest());
 			check(Faceless.is(guest()), "the guest's face is stolen again");
 		}));
 		say("stolen again");
@@ -323,7 +324,7 @@ public class HostDemo extends Script {
 		hear("back");
 		after(10, () -> {
 			check(Faceless.is(guestSeen()), "host sees that the returning guest still has no face");
-			onServer(level -> guest().teleportTo(level, 400, GROUND, 400, 0, 0));
+			onServer(level -> Game.teleport(guest(), level, 400, GROUND, 400, 0, 0));
 		});
 
 		// 7. Things change while the guest is far away.
@@ -332,7 +333,7 @@ public class HostDemo extends Script {
 		after(1, () -> onServer(level -> {
 			Faces.peel(level, FREE, Direction.NORTH);
 			Faces.stick(level, FREE.above(), Direction.UP, FaceType.JACK_O_LANTERN);
-			guest().teleportTo(level, -3.5, GROUND, 4, 0, 0);
+			Game.teleport(guest(), level, -3.5, GROUND, 4, 0, 0);
 			fill(level, BOMB.getX() - 3, GROUND, WALL_Z, BOMB.getX() + 3, GROUND + 3, WALL_Z, Blocks.STONE_BRICKS);
 			Faces.stick(level, BOMB, Direction.NORTH, FaceType.TNT);
 		}));

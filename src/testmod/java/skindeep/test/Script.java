@@ -21,37 +21,26 @@ import java.util.regex.Pattern;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
-import net.minecraft.client.gui.screens.GenericMessageScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.tutorial.TutorialSteps;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.GameRules;
-import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.LevelSettings;
-import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.entity.EntityTypeTest;
-import net.minecraft.world.level.levelgen.WorldOptions;
-import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.core.LogEvent;
 import org.apache.logging.log4j.core.Logger;
 import org.apache.logging.log4j.core.appender.AbstractAppender;
-import org.apache.logging.log4j.core.config.Property;
 import skindeep.loader.Mods;
 
 /** Plays the game in the real client from a list of steps, checks things and takes screenshots. */
@@ -93,6 +82,8 @@ public abstract class Script {
 	}
 
 	private void tick() {
+		//? if >=26
+		/*keepLooking();*/
 		Step step = steps.peek();
 		if (step == null) {
 			return;
@@ -135,7 +126,7 @@ public abstract class Script {
 	}
 
 	protected void stand(double x, double y, double z, float yaw, float pitch) {
-		onServer(level -> serverPlayer().teleportTo(level, x, y, z, yaw, pitch));
+		onServer(level -> Game.teleport(serverPlayer(), level, x, y, z, yaw, pitch));
 	}
 
 	protected void hold(ItemStack stack) {
@@ -148,22 +139,53 @@ public abstract class Script {
 	}
 
 	protected void shoot(String name) {
-		when("chunks for " + name, 400, () -> client.levelRenderer.hasRenderedAllSections(), () -> { });
-		after(30, () -> Screenshot.grab(client.gameDirectory, name + ".png", client.getMainRenderTarget(), message -> { }));
+		when("chunks for " + name, 400, () -> Game.hasDrawnEverything(client), () -> { });
+		after(30, () -> Screenshot.grab(client.gameDirectory, name + ".png", client.getMainRenderTarget()/*? if >=26 {*//*, 1*//*?}*/, message -> { }));
 	}
 
 	/** The colour in the middle of the screen, averaged over a few pixels. Hide the HUD first, or this is the crosshair. */
 	protected Vec3 middleOfScreen() {
-		try (NativeImage image = Screenshot.takeScreenshot(client.getMainRenderTarget())) {
-			Vec3 sum = Vec3.ZERO;
+		Vec3[] sum = {Vec3.ZERO};
+		look(image -> {
 			for (int x = -4; x <= 4; x++) {
 				for (int y = -4; y <= 4; y++) {
-					int abgr = image.getPixelRGBA(image.getWidth() / 2 + x, image.getHeight() / 2 + y);
-					sum = sum.add(abgr & 255, abgr >> 8 & 255, abgr >> 16 & 255);
+					int abgr = Game.pixel(image, image.getWidth() / 2 + x, image.getHeight() / 2 + y);
+					sum[0] = sum[0].add(abgr & 255, abgr >> 8 & 255, abgr >> 16 & 255);
 				}
 			}
-			return sum.scale(1 / 81.0);
+		});
+		return sum[0].scale(1 / 81.0);
+	}
+
+	//? if >=26 {
+	/*/^* What was on screen a moment ago. The newest versions only hand it over once the graphics card is done with it. ^/
+	private NativeImage seen;
+
+	private void keepLooking() {
+		if (client.level != null && watchesTheScreen()) {
+			Screenshot.takeScreenshot(client.getMainRenderTarget(), image -> {
+				if (seen != null) {
+					seen.close();
+				}
+				seen = image;
+			});
 		}
+	}
+	*///?}
+
+	/** Must be true for scripts that ask what is on screen. */
+	protected boolean watchesTheScreen() {
+		return false;
+	}
+
+	protected void look(Consumer<NativeImage> at) {
+		//? if >=26 {
+		/*at.accept(Objects.requireNonNull(seen));
+		*///?} else {
+		try (NativeImage image = Screenshot.takeScreenshot(client.getMainRenderTarget())) {
+			at.accept(image);
+		}
+		//?}
 	}
 
 	/** Puts the player's eyes at one point, looking at another. */
@@ -220,7 +242,7 @@ public abstract class Script {
 			client.options.tutorialStep = TutorialSteps.NONE;
 			client.options.renderDistance().set(6);
 			client.options.guiScale().set(3);
-			client.resizeDisplay();
+			client./*? if >=26 {*//*resizeGui*//*?} else {*/resizeDisplay/*?}*/();
 			client.setScreen(new TitleScreen());
 		});
 		when("title screen", 100, () -> client.screen instanceof TitleScreen, () -> { });
@@ -229,31 +251,21 @@ public abstract class Script {
 	/** Gets from the first screen into a new flat world. */
 	protected void openFlatWorld() {
 		openTitleScreen();
-		after(0, () ->
-			client.createWorldOpenFlows().createFreshLevel(world,
-				new LevelSettings(world, GameType.CREATIVE, false, Difficulty.NORMAL, true, new GameRules(), WorldDataConfiguration.DEFAULT),
-				new WorldOptions(1L, false, false),
-				registries -> registries.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions(),
-				client.screen));
+		after(0, () -> Game.createWorld(client, world, true));
 		when("world", 2400, this::inWorld, () -> onServer(level -> {
-			var server = level.getServer();
-			level.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, server);
-			level.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, server);
-			level.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, server);
-			level.setDayTime(3000);
+			Game.stopTheWorld(level);
+			Game.setTime(level, 3000);
 			// Flat worlds are full of slimes, and some will have spawned already.
 			level.getEntities(EntityTypeTest.forClass(Mob.class), any -> true).forEach(Mob::discard);
 		}));
 	}
 
 	protected void leaveWorld() {
-		client.level.disconnect();
-		client.disconnect(new GenericMessageScreen(Component.translatable("menu.savingLevel")));
-		client.setScreen(new TitleScreen());
+		Game.leaveWorld(client);
 	}
 
 	protected void reopenWorld() {
-		client.createWorldOpenFlows().openWorld(world, () -> client.setScreen(new TitleScreen()));
+		Game.openWorld(client, world);
 	}
 
 	protected boolean inWorld() {
@@ -265,7 +277,7 @@ public abstract class Script {
 
 	/** Collects errors the game logs instead of crashing, if this mod is anywhere in them. */
 	private static void watchLog() {
-		AbstractAppender appender = new AbstractAppender("skindeep-demo", null, null, true, Property.EMPTY_ARRAY) {
+		AbstractAppender appender = new AbstractAppender("skindeep-demo", null, null, true) {
 			@Override
 			public void append(LogEvent event) {
 				if (event.getLevel().isMoreSpecificThan(org.apache.logging.log4j.Level.WARN) && event.getThrown() != null) {

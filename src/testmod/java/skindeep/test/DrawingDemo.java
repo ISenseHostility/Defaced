@@ -22,6 +22,11 @@ public class DrawingDemo extends Script {
 	}
 
 	@Override
+	protected boolean watchesTheScreen() {
+		return true;
+	}
+
+	@Override
 	protected void script() {
 		openFlatWorld();
 		// Changing thousands of blocks while the world is still loading can leave the client with the wrong light. That

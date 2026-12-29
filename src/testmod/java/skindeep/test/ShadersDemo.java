@@ -1,7 +1,6 @@
 package skindeep.test;
 
 import com.mojang.blaze3d.platform.NativeImage;
-import net.minecraft.client.Screenshot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.GameType;
@@ -24,6 +23,11 @@ public class ShadersDemo extends Script {
 
 	public ShadersDemo() {
 		super("shaders");
+	}
+
+	@Override
+	protected boolean watchesTheScreen() {
+		return true;
 	}
 
 	@Override
@@ -52,9 +56,9 @@ public class ShadersDemo extends Script {
 			});
 			stand(0, GROUND + 1, 0, 0, 0);
 		});
-		when("shaders to load", 1200, () -> client.levelRenderer.hasRenderedAllSections(), () -> { });
+		when("shaders to load", 1200, () -> Game.hasDrawnEverything(client), () -> { });
 		for (boolean night : new boolean[] {false, true}) {
-			after(1, () -> onServer(level -> level.setDayTime(night ? 18000 : 5000)));
+			after(1, () -> onServer(level -> Game.setTime(level, night ? 18000 : 5000)));
 			for (FaceType type : FaceType.values()) {
 				Vec3 at = Vec3.atCenterOf(middle(type)).relative(Direction.NORTH, 0.5);
 				after(1, () -> stare(at.add(0, 0, -AWAY), at));
@@ -63,7 +67,7 @@ public class ShadersDemo extends Script {
 			}
 		}
 		after(1, () -> {
-			onServer(level -> level.setDayTime(5000));
+			onServer(level -> Game.setTime(level, 5000));
 			stand(72, GROUND + 6, -14, 0, 10);
 		});
 		shoot("s0-wall");
@@ -75,7 +79,7 @@ public class ShadersDemo extends Script {
 	}
 
 	private void compare(FaceType type, boolean night) {
-		try (NativeImage image = Screenshot.takeScreenshot(client.getMainRenderTarget())) {
+		look(image -> {
 			int[] left = pixels(image, APART), face = pixels(image, 0), right = pixels(image, -APART);
 			double middle = brightness(image, 0);
 			scale(left, middle / brightness(image, APART));
@@ -89,7 +93,7 @@ public class ShadersDemo extends Script {
 			} else {
 				check(difference < noise + 5, result);
 			}
-		}
+		});
 	}
 
 	/** The colours of the pixels of the texture this many blocks to the left of the middle of the screen, leaving out the edge. */
@@ -102,7 +106,7 @@ public class ShadersDemo extends Script {
 		int[] pixels = new int[14 * 14];
 		for (int i = 0; i < pixels.length; i++) {
 			double x = (i % 14 + 1.5) / 16 - 0.5 - left, y = (i / 14 + 1.5) / 16 - 0.5 - up;
-			pixels[i] = image.getPixelRGBA((int) (image.getWidth() / 2.0 + x * block), (int) (image.getHeight() / 2.0 + y * block));
+			pixels[i] = Game.pixel(image, (int) (image.getWidth() / 2.0 + x * block), (int) (image.getHeight() / 2.0 + y * block));
 		}
 		return pixels;
 	}

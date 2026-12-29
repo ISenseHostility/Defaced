@@ -24,6 +24,13 @@ stonecutter parameters {
 		replace("world.entity.animal.IronGolem", "world.entity.animal.golem.IronGolem")
 		replace("world.entity.animal.Wolf", "world.entity.animal.wolf.Wolf")
 		replace("world.entity.animal.Cat", "world.entity.animal.feline.Cat")
+		replace("world.entity.animal.Pig", "world.entity.animal.pig.Pig")
+		replace("world.entity.monster.Zombie", "world.entity.monster.zombie.Zombie")
+		replace("world.entity.monster.Drowned", "world.entity.monster.zombie.Drowned")
+		replace("world.entity.projectile.Arrow", "world.entity.projectile.arrow.Arrow")
+		replace("MobEffects.DAMAGE_RESISTANCE", "MobEffects.RESISTANCE")
+		replace("ClickType", "ContainerInput")
+		replace("handleInventoryMouseClick", "handleContainerInput")
 	}
 	// Sodium up to 0.5, and Embeddium.
 	replacements.string(current.parsed < "1.21") {

@@ -5,7 +5,6 @@ import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -22,6 +21,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import skindeep.FaceType;
 import skindeep.FaceInteractions;
+import skindeep.HeldFace;
 import skindeep.MobFace;
 import skindeep.MobFaces;
 import skindeep.ModContent;
@@ -31,7 +31,7 @@ public class MobFaceTests {
 		ServerPlayer player = t.join();
 		// So that a creeper doesn't end the test early, and mock players don't fall out of the world.
 		player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, -1, 4));
-		player.moveTo(Vec3.atBottomCenterOf(t.absolutePos(new BlockPos(3, 2, 3))));
+		Game.move(player, Vec3.atBottomCenterOf(t.absolutePos(new BlockPos(3, 2, 3))));
 		player.setItemInHand(InteractionHand.MAIN_HAND, held);
 		return player;
 	}
@@ -65,12 +65,12 @@ public class MobFaceTests {
 		ServerPlayer player = player(t, ItemStack.EMPTY);
 		TargetingConditions glance = TargetingConditions.forNonCombat().ignoreLineOfSight();
 		zombie.setTarget(player);
-		t.assertTrue(zombie.canAttack(player) && zombie.getTarget() == player && glance.test(zombie, player), "it should start out seeing the player");
+		t.assertTrue(zombie.canAttack(player) && zombie.getTarget() == player && Game.notices(glance, zombie, player), "it should start out seeing the player");
 
 		t.assertTrue(MobFaces.peel(zombie) == MobFace.ZOMBIE, "should give a zombie face");
 		zombie.setTarget(player);
 		t.assertTrue(!zombie.canAttack(player) && zombie.getTarget() == null, "without a face it should have no target");
-		t.assertTrue(!glance.test(zombie, player), "it shouldn't turn to look at the player either");
+		t.assertTrue(!Game.notices(glance, zombie, player), "it shouldn't turn to look at the player either");
 		zombie.setLastHurtByMob(player);
 		t.assertTrue(!zombie.canAttack(player), "even when hit");
 		t.assertTrue(MobFaces.peel(zombie) == null, "it only has one face");
@@ -195,7 +195,7 @@ public class MobFaceTests {
 		wear(player, MobFace.ZOMBIE);
 		Mob hit = mob(t, EntityType.ZOMBIE, 5, 5), friend = mob(t, EntityType.ZOMBIE, 5, 2);
 		// Not straight away: vanilla mobs don't notice being hit in the tick they spawn.
-		t.runAfterDelay(5, () -> hit.hurt(t.getLevel().damageSources().playerAttack(player), 1));
+		t.runAfterDelay(5, () -> Game.hurt(hit, t.getLevel().damageSources().playerAttack(player), 1));
 		t.runAfterDelay(20, () -> {
 			t.assertTrue(hit.getTarget() == player, "the one that was hit should fight back");
 			t.assertTrue(friend.getTarget() != player, "its friend should still be fooled");
@@ -219,22 +219,22 @@ public class MobFaceTests {
 		zombie.setNoAi(true);
 
 		click(player, creeper);
-		t.assertTrue(peeler.get(ModContent.HELD_MOB_FACE) == MobFace.CREEPER && MobFaces.lost(creeper) == MobFace.CREEPER, "should peel the creeper");
+		t.assertTrue(HeldFace.mob(peeler) == MobFace.CREEPER && MobFaces.lost(creeper) == MobFace.CREEPER, "should peel the creeper");
 		click(player, zombie);
-		t.assertTrue(peeler.get(ModContent.HELD_MOB_FACE) == MobFace.CREEPER && MobFaces.lost(zombie) == null, "a loaded Peeler shouldn't peel");
+		t.assertTrue(HeldFace.mob(peeler) == MobFace.CREEPER && MobFaces.lost(zombie) == null, "a loaded Peeler shouldn't peel");
 		click(player, creeper);
-		t.assertTrue(!peeler.has(ModContent.HELD_MOB_FACE) && MobFaces.lost(creeper) == null, "should give the face back");
+		t.assertTrue(HeldFace.mob(peeler) == null && MobFaces.lost(creeper) == null, "should give the face back");
 
-		peeler.set(ModContent.HELD_FACE, FaceType.SLIME);
+		HeldFace.set(peeler, FaceType.SLIME);
 		click(player, zombie);
-		t.assertTrue(peeler.get(ModContent.HELD_FACE) == FaceType.SLIME && MobFaces.lost(zombie) == null, "a block face shouldn't be lost on a mob");
+		t.assertTrue(HeldFace.block(peeler) == FaceType.SLIME && MobFaces.lost(zombie) == null, "a block face shouldn't be lost on a mob");
 
-		peeler.remove(ModContent.HELD_FACE);
+		HeldFace.clear(peeler);
 		click(player, creeper);
 		player.setShiftKeyDown(true);
 		peeler.use(t.getLevel(), player, InteractionHand.MAIN_HAND);
 		ItemStack face = ModContent.looseFace(MobFace.CREEPER);
-		t.assertTrue(!peeler.has(ModContent.HELD_MOB_FACE) && player.getInventory().contains(face), "sneaking should take the face off the blade");
+		t.assertTrue(HeldFace.mob(peeler) == null && player.getInventory().contains(face), "sneaking should take the face off the blade");
 
 		player.setShiftKeyDown(false);
 		player.setItemInHand(InteractionHand.MAIN_HAND, face);
@@ -261,15 +261,14 @@ public class MobFaceTests {
 	public void losingAFaceIsRemembered(Bench t) {
 		Mob creeper = mob(t, EntityType.CREEPER, 5, 5);
 		MobFaces.peel(creeper);
-		CompoundTag saved = creeper.saveWithoutId(new CompoundTag());
-		Mob loaded = EntityType.CREEPER.create(t.getLevel());
-		loaded.load(saved);
+		Mob loaded = Game.create(EntityType.CREEPER, t.getLevel());
+		Game.load(loaded, Game.save(creeper));
 		t.assertTrue(MobFaces.lost(loaded) == MobFace.CREEPER, "a saved mob should stay faceless");
 
 		// Otherwise freezing a peeled skeleton into a stray would give it a second face to peel.
 		Mob skeleton = mob(t, EntityType.SKELETON, 2, 5);
 		MobFaces.peel(skeleton);
-		Mob stray = skeleton.convertTo(EntityType.STRAY, true);
+		Mob stray = Game.convert(skeleton, EntityType.STRAY);
 		t.assertTrue(MobFaces.lost(stray) == MobFace.SKELETON, "a mob that turns into another should stay faceless");
 		t.assertTrue(MobFaces.peel(stray) == null, "and not grow a new face");
 		t.succeed();

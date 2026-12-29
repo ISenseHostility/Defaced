@@ -8,7 +8,6 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
@@ -16,20 +15,16 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.NaturalSpawner;
-import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.entity.EntityTypeTest;
-import net.minecraft.world.level.levelgen.WorldOptions;
-import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import skindeep.ClientFaces;
 import skindeep.FaceType;
 import skindeep.Faces;
+import skindeep.HeldFace;
 import skindeep.ModContent;
 import skindeep.furnace.FaceFurnace;
 
@@ -64,7 +59,7 @@ public class BlockDemo extends Script {
 			after(5, () -> click(source(type), Direction.NORTH));
 			after(5, () -> {
 				check(client.level.getBlockState(source(type)).is(ModContent.BLANK_BLOCK), type + " block goes blank");
-				check(client.player.getMainHandItem().get(ModContent.HELD_FACE) == type, type + " face is on the Peeler");
+				check(HeldFace.block(client.player.getMainHandItem()) == type, type + " face is on the Peeler");
 				click(target(type), Direction.NORTH);
 			});
 			after(5, () -> check(ClientFaces.get(client.level, target(type), Direction.NORTH) == type, type + " face is on the wall"));
@@ -155,18 +150,18 @@ public class BlockDemo extends Script {
 			inventory.setItem(0, new ItemStack(ModContent.PEELER));
 			for (FaceType type : FACES) {
 				ItemStack loaded = new ItemStack(ModContent.PEELER);
-				loaded.set(ModContent.HELD_FACE, type);
+				HeldFace.set(loaded, type);
 				inventory.setItem(1 + type.ordinal(), loaded);
 				inventory.setItem(9 + type.ordinal(), ModContent.looseFace(type));
 			}
 			serverPlayer().setGameMode(GameType.SURVIVAL);
-			serverPlayer().teleportTo(level, 0.5, GROUND, 3.2, 0, 8);
+			Game.teleport(serverPlayer(), level, 0.5, GROUND, 3.2, 0, 8);
 		}));
 		after(10, () -> client.setScreen(new InventoryScreen(client.player)));
 		shoot("7-items");
 		after(1, () -> {
 			client.setScreen(null);
-			client.player.getInventory().selected = 1;
+			Game.select(client.player, 1);
 		});
 		shoot("8-loaded-peeler");
 
@@ -174,7 +169,7 @@ public class BlockDemo extends Script {
 		after(1, () -> onServer(level -> {
 			ServerLevel nether = level.getServer().getLevel(Level.NETHER);
 			nether.setBlockAndUpdate(new BlockPos(0, 99, 3), Blocks.STONE.defaultBlockState());
-			serverPlayer().teleportTo(nether, 0.5, 100, 3.5, 0, 0);
+			Game.teleport(serverPlayer(), nether, 0.5, 100, 3.5, 0, 0);
 		}));
 		when("Nether", 600, () -> client.level.dimension() == Level.NETHER, () -> { });
 		after(20, () -> {
@@ -207,9 +202,7 @@ public class BlockDemo extends Script {
 		after(1, () -> {
 			leaveWorld();
 		});
-		after(20, () -> client.createWorldOpenFlows().createFreshLevel(NORMAL_WORLD,
-			new LevelSettings(NORMAL_WORLD, GameType.CREATIVE, false, Difficulty.NORMAL, true, new GameRules(), WorldDataConfiguration.DEFAULT),
-			new WorldOptions(1L, true, false), WorldPresets::createNormalWorldDimensions, client.screen));
+		after(20, () -> Game.createWorld(client, NORMAL_WORLD, false));
 		when("ordinary world", 2400, this::inWorld, () -> { });
 		shoot("10-ordinary-world");
 		after(1, () -> {
@@ -224,13 +217,13 @@ public class BlockDemo extends Script {
 	 * it takes several hundred for seeing none to mean that something is wrong.
 	 */
 	private void countSpawns(ServerLevel level) {
-		level.setDayTime(18000);
+		Game.setTime(level, 18000);
 		level.updateSkyBrightness();
 		Map<String, Integer> counts = new TreeMap<>();
 		ChunkPos middle = serverPlayer().chunkPosition();
 		for (int round = 0, seen = 0; round < 2000 && seen < 700; round++) {
 			ChunkPos.rangeClosed(middle, 4).forEach(pos -> {
-				LevelChunk chunk = level.getChunkSource().getChunkNow(pos.x, pos.z);
+				LevelChunk chunk = level.getChunkSource().getChunkNow(pos./*? if >=26 {*//*x(), pos.z()*//*?} else {*/x, pos.z/*?}*/);
 				if (chunk != null) {
 					NaturalSpawner.spawnCategoryForChunk(MobCategory.MONSTER, level, chunk, (type, at, access) -> true, (mob, access) -> { });
 				}
@@ -269,8 +262,8 @@ public class BlockDemo extends Script {
 		fill(level, 27, GROUND, 18, 27, GROUND + 4, 18, Blocks.OAK_LOG);
 		fill(level, 25, GROUND + 3, 16, 29, GROUND + 5, 20, Blocks.OAK_LEAVES);
 		for (int i = 0; i < 3; i++) {
-			Mob cow = EntityType.COW.create(level);
-			cow.moveTo(29.5 + i * 1.6, GROUND, 10.5 + i, 160 + i * 40, 0);
+			Mob cow = Game.create(EntityType.COW, level);
+			Game.move(cow, 29.5 + i * 1.6, GROUND, 10.5 + i, 160 + i * 40, 0);
 			cow.setNoAi(true);
 			level.addFreshEntity(cow);
 		}

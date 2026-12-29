@@ -30,5 +30,13 @@ dependencies {
 }
 
 obfuscation {
-	reobfuscate(tasks.named<Jar>("testmodJar"), sourceSets["main"]) { archiveClassifier = "tests-remapped" }
+	reobfuscate(tasks.named<Jar>("testmodJar"), sourceSets["main"]) {
+		archiveClassifier = "tests-remapped"
+		// Without these it can't tell which methods the tests call through the mod's own classes are really the game's.
+		libraries.from(sourceSets["main"].output)
+	}
+}
+
+tasks.jar {
+	manifest.attributes("MixinConfigs" to "skindeep.mixins.json,skindeep.client.mixins.json,skindeep.sodium.mixins.json")
 }

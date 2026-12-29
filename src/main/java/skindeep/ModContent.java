@@ -55,7 +55,7 @@ public final class ModContent {
 			.eyeHeight(1.62F)
 			.clientTrackingRange(8)
 			//? if >=26 {
-			/*.build(ResourceKey.create(Registries.ENTITY_TYPE, SkinDeep.id("the_blank"))));
+			/*.notInPeaceful().build(ResourceKey.create(Registries.ENTITY_TYPE, SkinDeep.id("the_blank"))));
 			*///?} else {
 			.build("the_blank"));
 			//?}
