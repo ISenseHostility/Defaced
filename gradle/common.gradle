@@ -115,3 +115,14 @@ tasks.register('testmodJar', Jar) {
 	archiveClassifier = 'tests'
 	from sourceSets.testmod.output
 }
+
+// Decompiling Minecraft takes gigabytes of memory, so that is done for one version at a time.
+abstract class Decompiler implements org.gradle.api.services.BuildService<org.gradle.api.services.BuildServiceParameters.None> {
+}
+
+def decompiler = gradle.sharedServices.registerIfAbsent("decompiler", Decompiler) {
+	maxParallelUsages = 1
+}
+tasks.matching { it.name == "createMinecraftArtifacts" }.configureEach {
+	usesService(decompiler)
+}

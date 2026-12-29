@@ -4,7 +4,9 @@ import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.phys.Vec3;
 import skindeep.FaceType;
 import skindeep.Faces;
@@ -20,6 +22,9 @@ public class ShadersDemo extends Script {
 	/** How far apart things are on the wall, and how far away the camera is. */
 	private static final int APART = 2;
 	private static final double AWAY = 2.6;
+	/** Draws only this face, or puts real blocks in the place of all faces, to find out where something comes from. */
+	private static final String ONLY = System.getProperty("skindeep.only", "");
+	private static final boolean REAL = Boolean.getBoolean("skindeep.real");
 
 	public ShadersDemo() {
 		super("shaders");
@@ -45,8 +50,9 @@ public class ShadersDemo extends Script {
 					for (int i = -1; i <= 1; i++) {
 						BlockPos pos = middle(type).east(i * APART);
 						// Leaves are drawn just before the block to the east of them. Shader packs make leaves sway and glow.
-						level.setBlockAndUpdate(pos.west(), Blocks.OAK_LEAVES.defaultBlockState());
-						if (i == 0) {
+						level.setBlockAndUpdate(pos.west(), Blocks.OAK_LEAVES.defaultBlockState()
+							.setValue(LeavesBlock.PERSISTENT, true));
+						if (i == 0 && !REAL) {
 							Faces.stick(level, pos, Direction.NORTH, type);
 						} else {
 							level.setBlockAndUpdate(pos, type.sourceState());
@@ -60,10 +66,22 @@ public class ShadersDemo extends Script {
 		for (boolean night : new boolean[] {false, true}) {
 			after(1, () -> onServer(level -> Game.setTime(level, night ? 18000 : 5000)));
 			for (FaceType type : FaceType.values()) {
+				if (!ONLY.isEmpty() && !ONLY.equals(type.getSerializedName())) {
+					continue;
+				}
 				Vec3 at = Vec3.atCenterOf(middle(type)).relative(Direction.NORTH, 0.5);
 				after(1, () -> stare(at.add(0, 0, -AWAY), at));
 				shoot("s-" + (night ? "night-" : "day-") + type.getSerializedName());
 				after(0, () -> compare(type, night));
+				if (night && type == FaceType.JACK_O_LANTERN) {
+					// Light takes many frames to arrive, and shader packs are slow here.
+					for (int i = 1; i <= 20; i++) {
+						int seconds = i * 3;
+						after(60, () -> { });
+						after(0, () -> lanternLight(middle(type), seconds, false));
+					}
+					after(1, () -> lanternLight(middle(type), 61, true));
+				}
 			}
 		}
 		after(1, () -> {
@@ -72,6 +90,30 @@ public class ShadersDemo extends Script {
 		});
 		shoot("s0-wall");
 		after(1, this::finish);
+	}
+
+	private boolean lit;
+
+	/** Whether the light of the lanterns is drawn on both sides of the edge between two chunks. */
+	private void lanternLight(BlockPos middle, int seconds, boolean last) {
+		if (lit) {
+			return;
+		}
+		StringBuilder light = new StringBuilder();
+		for (int i = 4; i >= -4; i--) {
+			light.append(client.level.getBrightness(LightLayer.BLOCK, middle.north().above().east(i))).append(' ');
+		}
+		look(image -> {
+			double left = brightness(image, APART), right = brightness(image, -APART);
+			lit = Math.min(left, right) > 0.8 * Math.max(left, right) && light.toString().startsWith("11 12 13 12 13 12 13 12 11");
+			String result = String.format("the lanterns light the wall on both sides after %d s: %.0f and %.0f, light %s, %d fps",
+				seconds, left, right, light, client.getFps());
+			if (lit || last) {
+				check(lit, result);
+			} else {
+				System.out.println("[DEMO] SEE  not yet, " + result);
+			}
+		});
 	}
 
 	private static BlockPos middle(FaceType type) {
