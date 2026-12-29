@@ -4,7 +4,7 @@
 
 - Skin Deep now runs on Minecraft 1.20.1, 1.21.1 and 26.1.2, on Fabric, Forge and NeoForge. These are its LTS versions: every update comes out for all of them.
 - Works with Embeddium and Oculus on 1.20.1, and with Sodium 0.9 on 26.1.2.
-- Faces, blank blocks and stolen faces from 0.1.0 to 0.5.0 are kept when you update.
+- Everything in your world is kept when you update from an older version, and when the world moves to a newer Minecraft: faces and what is inside them, blank blocks, peeled mobs and stolen faces.
 - Fixed: after leaving a world, the faces in it stayed in memory until you opened another one.
 - The mod is now open source under the MIT license, and has a new look.
 

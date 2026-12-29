@@ -271,6 +271,9 @@ public abstract class Script {
 			client.options.tutorialStep = TutorialSteps.NONE;
 			client.options.renderDistance().set(6);
 			client.options.guiScale().set(3);
+			// Newer versions fade in everything that comes into view.
+			//? if >=26
+			/*client.options.chunkSectionFadeInTime().set(0.0);*/
 			client./*? if >=26 {*//*resizeGui*//*?} else {*/resizeDisplay/*?}*/();
 			client.setScreen(new TitleScreen());
 		});

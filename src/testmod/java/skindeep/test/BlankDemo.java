@@ -96,6 +96,9 @@ public class BlankDemo extends Script {
 				wolf.tame(serverPlayer());
 				golem = (IronGolem) spawn(EntityType.IRON_GOLEM, -2.5, -5, 180, false);
 				golem.setPlayerCreated(true);
+				// If one happens to hit the other, they fight that out instead.
+				wolf.setInvulnerable(true);
+				golem.setInvulnerable(true);
 			});
 			stand(0.5, GROUND, -14.5, 0, 0);
 		});
