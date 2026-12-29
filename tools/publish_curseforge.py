@@ -22,7 +22,7 @@ NAMES = {"fabric": "Fabric", "forge": "Forge", "neoforge": "NeoForge"}
 
 
 def call(path, token, data=None, kind=None):
-    headers = {"X-Api-Token": token, "User-Agent": "skin-deep-publisher", "Accept": "application/json"}
+    headers = {"X-Api-Token": token, "User-Agent": "defaced-publisher", "Accept": "application/json"}
     if kind:
         headers["Content-Type"] = kind
     try:
@@ -36,7 +36,7 @@ def call(path, token, data=None, kind=None):
 
 
 def what_is_in(jar, version):
-    match = re.fullmatch(rf"skin-deep-(fabric|forge|neoforge)-([\d.]+)-{re.escape(version)}\.jar", jar.name)
+    match = re.fullmatch(rf"defaced-(fabric|forge|neoforge)-([\d.]+)-{re.escape(version)}\.jar", jar.name)
     if not match:
         sys.exit(f"Don't know what {jar.name} is for. Is it from another version?")
     loader, minecraft = match.groups()
@@ -107,7 +107,7 @@ def main():
         loader, minecraft, loaders = what_is_in(jar, options.version)
         marks = [("minecraft", minecraft), (JAVA, JAVA_FOR.get(minecraft, NEWER_JAVA)), (ENVIRONMENT, "Client"), (ENVIRONMENT, "Server")]
         uploads.append((f"{minecraft}-{loader}", jar, marks + [(LOADERS, NAMES[name]) for name in loaders], {
-            "displayName": f"Skin Deep {options.version} for {' and '.join(NAMES[name] for name in loaders)} {minecraft} (LTS)",
+            "displayName": f"Defaced {options.version} for {' and '.join(NAMES[name] for name in loaders)} {minecraft} (LTS)",
             "changelog": changes(options.version), "changelogType": "markdown", "releaseType": options.type,
             **({"relations": {"projects": [{"slug": "fabric-api", "type": "requiredDependency"}]}} if loader == "fabric" else {}),
         }))
@@ -120,7 +120,7 @@ def main():
 
     # Everything that can go wrong before the first upload should.
     known = ids({mark for upload in uploads for mark in upload[2]}, token) if token else None
-    report(f"### Skin Deep {options.version} ({options.type}){', dry run: nothing is uploaded' if options.dry_run else ''}\n")
+    report(f"### Defaced {options.version} ({options.type}){', dry run: nothing is uploaded' if options.dry_run else ''}\n")
     report("| File | Marked as | |\n|---|---|---|")
     done = []
     for name, jar, marks, metadata in uploads:

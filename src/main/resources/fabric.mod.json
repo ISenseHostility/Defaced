@@ -1,26 +1,26 @@
 {
   "schemaVersion": 1,
-  "id": "skindeep",
+  "id": "defaced",
   "version": "${version}",
-  "name": "Skin Deep",
+  "name": "Defaced",
   "description": "Peel the face off any block, stick it on another, and it still works.",
   "authors": ["ISenseHostility"],
   "contact": {
-    "homepage": "https://github.com/ISenseHostility/Skin-Deep",
-    "sources": "https://github.com/ISenseHostility/Skin-Deep",
-    "issues": "https://github.com/ISenseHostility/Skin-Deep/issues"
+    "homepage": "https://github.com/ISenseHostility/Defaced",
+    "sources": "https://github.com/ISenseHostility/Defaced",
+    "issues": "https://github.com/ISenseHostility/Defaced/issues"
   },
   "license": "MIT",
-  "icon": "assets/skindeep/icon.png",
+  "icon": "assets/defaced/icon.png",
   "environment": "*",
   "entrypoints": {
-    "main": ["skindeep.loader.fabric.SkinDeepFabric"],
-    "client": ["skindeep.loader.fabric.SkinDeepFabricClient"]
+    "main": ["defaced.loader.fabric.DefacedFabric"],
+    "client": ["defaced.loader.fabric.DefacedFabricClient"]
   },
   "mixins": [
-    "skindeep.mixins.json",
-    { "config": "skindeep.client.mixins.json", "environment": "client" },
-    { "config": "skindeep.sodium.mixins.json", "environment": "client" }
+    "defaced.mixins.json",
+    { "config": "defaced.client.mixins.json", "environment": "client" },
+    { "config": "defaced.sodium.mixins.json", "environment": "client" }
   ],
   "depends": {
     "fabricloader": ">=0.16.0",

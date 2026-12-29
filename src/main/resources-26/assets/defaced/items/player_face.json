@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "defaced:item/player_face",
+    "model": {
+      "type": "defaced:player_face"
+    }
+  }
+}

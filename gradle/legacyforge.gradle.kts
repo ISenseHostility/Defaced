@@ -10,16 +10,16 @@ legacyForge {
 	version = "${stonecutter.current.version}-${property("forge_version")}"
 	addModdingDependenciesTo(sourceSets["testmod"])
 	mods {
-		create("skindeep") { sourceSet(sourceSets["main"]) }
-		create("skindeep_test") { sourceSet(sourceSets["testmod"]) }
+		create("defaced") { sourceSet(sourceSets["main"]) }
+		create("defaced_test") { sourceSet(sourceSets["testmod"]) }
 	}
 }
 
 mixin {
-	add(sourceSets["main"], "skindeep.refmap.json")
-	config("skindeep.mixins.json")
-	config("skindeep.client.mixins.json")
-	config("skindeep.sodium.mixins.json")
+	add(sourceSets["main"], "defaced.refmap.json")
+	config("defaced.mixins.json")
+	config("defaced.client.mixins.json")
+	config("defaced.sodium.mixins.json")
 }
 
 dependencies {
@@ -38,5 +38,5 @@ obfuscation {
 }
 
 tasks.jar {
-	manifest.attributes("MixinConfigs" to "skindeep.mixins.json,skindeep.client.mixins.json,skindeep.sodium.mixins.json")
+	manifest.attributes("MixinConfigs" to "defaced.mixins.json,defaced.client.mixins.json,defaced.sodium.mixins.json")
 }

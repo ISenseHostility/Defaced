@@ -1,26 +1,26 @@
 modLoader = "javafml"
 loaderVersion = "[${forge_major},)"
 license = "MIT"
-issueTrackerURL = "https://github.com/ISenseHostility/Skin-Deep/issues"
+issueTrackerURL = "https://github.com/ISenseHostility/Defaced/issues"
 
 [[mods]]
-modId = "skindeep"
+modId = "defaced"
 version = "${version}"
-displayName = "Skin Deep"
+displayName = "Defaced"
 authors = "ISenseHostility"
-displayURL = "https://github.com/ISenseHostility/Skin-Deep"
-logoFile = "assets/skindeep/icon.png"
+displayURL = "https://github.com/ISenseHostility/Defaced"
+logoFile = "assets/defaced/icon.png"
 logoBlur = false
 description = "Peel the face off any block, stick it on another, and it still works."
 
-[[dependencies.skindeep]]
+[[dependencies.defaced]]
 modId = "forge"
 mandatory = true
 versionRange = "[${forge_major},)"
 ordering = "NONE"
 side = "BOTH"
 
-[[dependencies.skindeep]]
+[[dependencies.defaced]]
 modId = "minecraft"
 mandatory = true
 versionRange = "[${minecraft}]"

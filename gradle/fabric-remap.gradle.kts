@@ -15,8 +15,8 @@ dependencies {
 }
 
 loom.mods {
-	create("skindeep") { sourceSet(sourceSets["main"]) }
-	create("skindeep_test") { sourceSet(sourceSets["testmod"]) }
+	create("defaced") { sourceSet(sourceSets["main"]) }
+	create("defaced_test") { sourceSet(sourceSets["testmod"]) }
 }
 
 tasks.register<net.fabricmc.loom.task.RemapJarTask>("remapTestmodJar") {

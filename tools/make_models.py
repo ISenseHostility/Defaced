@@ -1,7 +1,7 @@
 """Writes the item models for every face. Run from the project root: python3 tools/make_models.py
 
 The order of both lists must match FaceType and MobFace. Block faces are numbered from 1 and mob faces from 51,
-in hundredths, which is how SkinDeepClient tells the Peeler which face to show.
+in hundredths, which is how DefacedClient tells the Peeler which face to show.
 
 Some versions of the game want other files as well or instead. Those go in resources-<version>, see gradle/common.gradle.
 
@@ -14,7 +14,7 @@ from pathlib import Path
 RESOURCES = Path("src/main/resources")
 FOR_1_20 = Path("src/main/resources-1.20.1")  # no bogged yet
 FOR_26 = Path("src/main/resources-26")  # an extra file for each item says which model to use when
-MODELS = "assets/skindeep/models/item"
+MODELS = "assets/defaced/models/item"
 
 BLOCKS = [
     ("furnace", "furnace_front"), ("glass", "glass"), ("slime", "slime_block"), ("ice", "ice"), ("magma", "magma"),
@@ -85,18 +85,18 @@ def mob_panels(name, low, high):
 
 
 def mob_textures(name):
-    textures = {"face": f"skindeep:face/{name}", "particle": f"skindeep:face/{name}"}
+    textures = {"face": f"defaced:face/{name}", "particle": f"defaced:face/{name}"}
     if name == "enderman":
-        textures |= {"jaw": "skindeep:face/enderman_jaw", "eyes": "skindeep:face/enderman_eyes"}
+        textures |= {"jaw": "defaced:face/enderman_jaw", "eyes": "defaced:face/enderman_eyes"}
     return textures
 
 
 def item(name, model):
-    write(f"assets/skindeep/items/{name}.json", {"model": model}, FOR_26)
+    write(f"assets/defaced/items/{name}.json", {"model": model}, FOR_26)
 
 
 def model(name):
-    return {"type": "minecraft:model", "model": f"skindeep:item/{name}"}
+    return {"type": "minecraft:model", "model": f"defaced:item/{name}"}
 
 
 overrides = []
@@ -106,15 +106,15 @@ def peeler(name, number, textures, panels):
     # A model can't mix pictures from the items atlas with pictures from the blocks atlas, so "face/peeler" is a copy of
     # "item/peeler" that is always in the latter.
     write(f"{MODELS}/peeler_{name}.json", {
-        "gui_light": "front", "textures": {"peeler": "skindeep:face/peeler", **textures},
+        "gui_light": "front", "textures": {"peeler": "defaced:face/peeler", **textures},
         "elements": [flat([0, 0, 7.5], [16, 16, 8.5], "#peeler"), *panels], "display": PEELER_DISPLAY})
-    overrides.append({"predicate": {"skindeep:held_face": number / 100}, "model": f"skindeep:item/peeler_{name}"})
+    overrides.append({"predicate": {"defaced:held_face": number / 100}, "model": f"defaced:item/peeler_{name}"})
 
 
 BLADE = ([8, 8, 7], [16, 16, 9])
 for i, (name, texture) in enumerate(BLOCKS):
     write(f"{MODELS}/{name}_face.json", {"parent": "minecraft:item/generated", "textures": {"layer0": f"minecraft:block/{texture}"}})
-    peeler(name, 1 + i, {"face": f"minecraft:block/{texture}", "particle": "skindeep:face/peeler"}, [flat(*BLADE, "#face")])
+    peeler(name, 1 + i, {"face": f"minecraft:block/{texture}", "particle": "defaced:face/peeler"}, [flat(*BLADE, "#face")])
 for i, (name, *_) in enumerate(MOBS):
     write(f"{MODELS}/{name}_face.json", {
         "gui_light": "front", "textures": mob_textures(name),
@@ -127,20 +127,20 @@ for name, *_ in BLOCKS + MOBS:
 # Drawn by PlayerFaceRenderer, because the picture depends on whose face it is.
 write(f"{MODELS}/player_face.json", {"parent": "minecraft:builtin/entity", "gui_light": "front", "display": MASK_DISPLAY})
 write(f"{MODELS}/player_face.json", {"textures": {"particle": "minecraft:block/soul_sand"}, "gui_light": "front", "display": MASK_DISPLAY}, FOR_26)
-item("player_face", {"type": "minecraft:special", "base": "skindeep:item/player_face", "model": {"type": "skindeep:player_face"}})
+item("player_face", {"type": "minecraft:special", "base": "defaced:item/player_face", "model": {"type": "defaced:player_face"}})
 
 write(f"{MODELS}/the_blank_spawn_egg.json", {"parent": "minecraft:item/template_spawn_egg"})
-write(f"{MODELS}/the_blank_spawn_egg.json", {"parent": "minecraft:item/generated", "textures": {"layer0": "skindeep:item/the_blank_spawn_egg"}}, FOR_26)
+write(f"{MODELS}/the_blank_spawn_egg.json", {"parent": "minecraft:item/generated", "textures": {"layer0": "defaced:item/the_blank_spawn_egg"}}, FOR_26)
 item("the_blank_spawn_egg", model("the_blank_spawn_egg"))
 
-PEELER = {"parent": "minecraft:item/handheld", "textures": {"layer0": "skindeep:item/peeler"}, "display": FIRST_PERSON}
+PEELER = {"parent": "minecraft:item/handheld", "textures": {"layer0": "defaced:item/peeler"}, "display": FIRST_PERSON}
 write(f"{MODELS}/peeler.json", {**PEELER, "overrides": overrides})
 write(f"{MODELS}/peeler.json", {**PEELER, "overrides": [it for it in overrides if "bogged" not in it["model"]]}, FOR_1_20)
 write(f"{MODELS}/peeler.json", PEELER, FOR_26)
 
 
 def by_component(component, faces, otherwise):
-    return {"type": "minecraft:select", "property": "minecraft:component", "component": f"skindeep:{component}",
+    return {"type": "minecraft:select", "property": "minecraft:component", "component": f"defaced:{component}",
             "cases": [{"when": name, "model": model(f"peeler_{name}")} for name, *_ in faces], "fallback": otherwise}
 
 
@@ -149,13 +149,13 @@ item("peeler", by_component("held_face", BLOCKS, by_component("held_mob_face", M
 
 def cut(texture, height, **regions):
     return {"type": "minecraft:unstitch", "resource": f"minecraft:entity/{texture}", "divisor_x": 64, "divisor_y": height,
-            "regions": [{"sprite": f"skindeep:face/{sprite}", "x": x, "y": y, "width": 16, "height": 16} for sprite, (x, y) in regions.items()]}
+            "regions": [{"sprite": f"defaced:face/{sprite}", "x": x, "y": y, "width": 16, "height": 16} for sprite, (x, y) in regions.items()]}
 
 
 cuts = {name: cut(texture, 64 if name in TALL else 32, **{name: (x, y)}) for name, texture, x, y in MOBS}
 cuts["enderman"] = cut("enderman/enderman", 32, enderman=(8, 8), enderman_jaw=(8, 16))
 cuts["enderman's eyes"] = cut("enderman/enderman_eyes", 32, enderman_eyes=(8, 8))
-copy = {"type": "minecraft:single", "resource": "skindeep:item/peeler", "sprite": "skindeep:face/peeler"}
+copy = {"type": "minecraft:single", "resource": "defaced:item/peeler", "sprite": "defaced:face/peeler"}
 write("assets/minecraft/atlases/blocks.json", {"sources": [copy, *cuts.values()]})
 write("assets/minecraft/atlases/blocks.json", {"sources": [copy, *(it for name, it in cuts.items() if name != "bogged")]}, FOR_1_20)
 
@@ -165,6 +165,6 @@ def recipe(ingredient, result):
             "key": {"I": ingredient("minecraft:iron_ingot"), "S": ingredient("minecraft:stick")}, "result": result}
 
 
-write("data/skindeep/recipe/peeler.json", recipe(lambda it: {"item": it}, {"id": "skindeep:peeler", "count": 1}))
-write("data/skindeep/recipes/peeler.json", recipe(lambda it: {"item": it}, {"item": "skindeep:peeler"}), FOR_1_20)
-write("data/skindeep/recipe/peeler.json", recipe(lambda it: it, {"id": "skindeep:peeler"}), FOR_26)
+write("data/defaced/recipe/peeler.json", recipe(lambda it: {"item": it}, {"id": "defaced:peeler", "count": 1}))
+write("data/defaced/recipes/peeler.json", recipe(lambda it: {"item": it}, {"item": "defaced:peeler"}), FOR_1_20)
+write("data/defaced/recipe/peeler.json", recipe(lambda it: it, {"id": "defaced:peeler"}), FOR_26)

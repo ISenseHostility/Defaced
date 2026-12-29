@@ -33,10 +33,11 @@ abstract class MixinConfigs extends DefaultTask {
 	@TaskAction
 	void write() {
 		def configs = [
-			skindeep           : ['skindeep.mixin', 'mixins'],
-			'skindeep.client'  : ['skindeep.client.mixin', 'client'],
-			'skindeep.sodium' : ['skindeep.client.sodium.mixin', 'client'],
+			defaced         : ['defaced.mixin', 'mixins'],
+			'defaced.client': ['defaced.client.mixin', 'client'],
+			'defaced.sodium': ['defaced.client.sodium.mixin', 'client'],
 		]
+		output.get().asFile.listFiles()*.delete()
 		configs.each { name, about ->
 			def (packageName, side) = about
 			def mixins = sources.files.findAll { file ->
@@ -50,8 +51,8 @@ abstract class MixinConfigs extends DefaultTask {
 			if (refmap.get()) {
 				json.refmap = refmap.get()
 			}
-			if (name == 'skindeep.sodium') {
-				json.plugin = 'skindeep.client.sodium.SodiumOnly'
+			if (name == 'defaced.sodium') {
+				json.plugin = 'defaced.client.sodium.SodiumOnly'
 			}
 			json[side] = mixins
 			json.injectors = [defaultRequire: 1]
@@ -62,7 +63,7 @@ abstract class MixinConfigs extends DefaultTask {
 def mixinConfigs = tasks.register('mixinConfigs', MixinConfigs) {
 	sources.from(sourceSets.main.java)
 	it.javaVersion = Math.min(javaVersion, 21)
-	refmap = "$minecraft-$loader" == '1.20.1-forge' ? 'skindeep.refmap.json' : ''
+	refmap = "$minecraft-$loader" == '1.20.1-forge' ? 'defaced.refmap.json' : ''
 	output = layout.buildDirectory.dir('generated/mixinConfigs')
 }
 sourceSets.main.resources.srcDir(mixinConfigs)
@@ -79,7 +80,7 @@ def metadata = [fabric: 'fabric.mod.json', forge: 'META-INF/mods.toml', neoforge
 			pack_format: packFormat,
 			// The first full releases of NeoForge for these versions.
 			neoforge_min: minecraft == '1.21.1' ? '21.1.0' : "${minecraft}.0-beta".toString(),
-			// Versions of Sodium that are too different on the inside for skindeep.client.sodium.
+			// Versions of Sodium that are too different on the inside for defaced.client.sodium.
 			broken_sodium: [
 				'1.20.1': '["<0.5.0"]', '1.21.1': '["<0.6.0", ">=0.9.0"]'
 			].getOrDefault(minecraft, '["<0.9.0"]'),
@@ -96,10 +97,10 @@ def metadata = [fabric: 'fabric.mod.json', forge: 'META-INF/mods.toml', neoforge
 			from rootProject.file("src/main/resources-${minecraft.startsWith('1.') ? minecraft : '26'}")
 			duplicatesStrategy = DuplicatesStrategy.INCLUDE
 			if (minecraft == '1.20.1') {
-				exclude('data/skindeep/recipe/**', '**/*bogged*')
+				exclude('data/defaced/recipe/**', '**/*bogged*')
 			}
 		}
-		exclude(['forge', 'neoforge'].findAll { it != loader }.collect { "data/skindeep/$it/**" })
+		exclude(['forge', 'neoforge'].findAll { it != loader }.collect { "data/defaced/$it/**" })
 	}
 }
 

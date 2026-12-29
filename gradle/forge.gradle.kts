@@ -41,5 +41,5 @@ dependencies {
 }
 
 tasks.named<Jar>("jar") {
-	manifest.attributes["MixinConfigs"] = "skindeep.mixins.json,skindeep.client.mixins.json"
+	manifest.attributes["MixinConfigs"] = "defaced.mixins.json,defaced.client.mixins.json"
 }

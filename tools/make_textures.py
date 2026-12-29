@@ -1,10 +1,10 @@
-"""Draws Skin Deep's own textures. Run from the project root: python3 tools/make_textures.py"""
+"""Draws Defaced's own textures. Run from the project root: python3 tools/make_textures.py"""
 import random
 from pathlib import Path
 from PIL import Image
 
-OUT = Path("src/main/resources/assets/skindeep/textures")
-OUT_26 = Path("src/main/resources-26/assets/skindeep/textures")
+OUT = Path("src/main/resources/assets/defaced/textures")
+OUT_26 = Path("src/main/resources-26/assets/defaced/textures")
 
 
 def blank():

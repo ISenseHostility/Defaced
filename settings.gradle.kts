@@ -14,7 +14,7 @@ plugins {
 	id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
 
-rootProject.name = "skin-deep"
+rootProject.name = "defaced"
 
 // One source tree for every version and loader. Differences are marked in the code with //? comments; see README.md.
 stonecutter {

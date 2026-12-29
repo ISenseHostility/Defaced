@@ -1,35 +1,35 @@
 modLoader = "javafml"
 loaderVersion = "[1,)"
 license = "MIT"
-issueTrackerURL = "https://github.com/ISenseHostility/Skin-Deep/issues"
+issueTrackerURL = "https://github.com/ISenseHostility/Defaced/issues"
 
 [[mods]]
-modId = "skindeep"
+modId = "defaced"
 version = "${version}"
-displayName = "Skin Deep"
+displayName = "Defaced"
 authors = "ISenseHostility"
-displayURL = "https://github.com/ISenseHostility/Skin-Deep"
-logoFile = "assets/skindeep/icon.png"
+displayURL = "https://github.com/ISenseHostility/Defaced"
+logoFile = "assets/defaced/icon.png"
 logoBlur = false
 description = "Peel the face off any block, stick it on another, and it still works."
 
 [[mixins]]
-config = "skindeep.mixins.json"
+config = "defaced.mixins.json"
 
 [[mixins]]
-config = "skindeep.client.mixins.json"
+config = "defaced.client.mixins.json"
 
 [[mixins]]
-config = "skindeep.sodium.mixins.json"
+config = "defaced.sodium.mixins.json"
 
-[[dependencies.skindeep]]
+[[dependencies.defaced]]
 modId = "neoforge"
 type = "required"
 versionRange = "[${neoforge_min},)"
 ordering = "NONE"
 side = "BOTH"
 
-[[dependencies.skindeep]]
+[[dependencies.defaced]]
 modId = "minecraft"
 type = "required"
 versionRange = "[${minecraft}]"

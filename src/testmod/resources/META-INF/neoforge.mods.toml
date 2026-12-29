@@ -3,6 +3,6 @@ loaderVersion = "[1,)"
 license = "MIT"
 
 [[mods]]
-modId = "skindeep_test"
+modId = "defaced_test"
 version = "1.0.0"
-displayName = "Skin Deep tests"
+displayName = "Defaced tests"

@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="branding/banner.gif" alt="Skin Deep. The skin of the title is peeled off with a Peeler, and the letters put on the faces of mobs. Peel it. Stick it. It works." width="100%">
+<img src="branding/banner.gif" alt="Defaced. The skin of the title is peeled off with a Peeler, and the letters put on the faces of mobs. Peel it. Stick it. It works." width="100%">
 
 **Peel the face off any block, stick it on another, and it still works.**
 
@@ -12,10 +12,10 @@
 [![Forge](https://img.shields.io/badge/Forge-8a93a6?style=for-the-badge&logoColor=white)](#versions)
 [![NeoForge](https://img.shields.io/badge/NeoForge-e68c37?style=for-the-badge&logoColor=white)](#versions)
 
-[![Build](https://github.com/ISenseHostility/Skin-Deep/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/ISenseHostility/Skin-Deep/actions/workflows/build.yml)
-[![License: MIT](https://img.shields.io/github/license/ISenseHostility/Skin-Deep?color=ec8f7f&labelColor=241833)](LICENSE)
-[![Issues](https://img.shields.io/github/issues/ISenseHostility/Skin-Deep?color=ec8f7f&labelColor=241833)](https://github.com/ISenseHostility/Skin-Deep/issues)
-[![Stars](https://img.shields.io/github/stars/ISenseHostility/Skin-Deep?color=ec8f7f&labelColor=241833)](https://github.com/ISenseHostility/Skin-Deep/stargazers)
+[![Build](https://github.com/ISenseHostility/Defaced/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/ISenseHostility/Defaced/actions/workflows/build.yml)
+[![License: MIT](https://img.shields.io/github/license/ISenseHostility/Defaced?color=ec8f7f&labelColor=241833)](LICENSE)
+[![Issues](https://img.shields.io/github/issues/ISenseHostility/Defaced?color=ec8f7f&labelColor=241833)](https://github.com/ISenseHostility/Defaced/issues)
+[![Stars](https://img.shields.io/github/stars/ISenseHostility/Defaced?color=ec8f7f&labelColor=241833)](https://github.com/ISenseHostility/Defaced/stargazers)
 <!-- Once the project is on CurseForge, put its number in place of PROJECT_ID and take this out of the comment:
 [![CurseForge](https://img.shields.io/curseforge/dt/PROJECT_ID?logo=curseforge&label=CurseForge&color=f16436&labelColor=241833)](https://www.curseforge.com/projects/PROJECT_ID)
 -->
@@ -121,7 +121,7 @@ A thief never despawns, and the face it drops never despawns or burns.
 
 ## Versions
 
-The versions marked LTS have long-term support: every update of Skin Deep comes out for all of them, on every loader.
+The versions marked LTS have long-term support: every update of Defaced comes out for all of them, on every loader.
 
 | Minecraft | | Fabric | Forge | NeoForge | Java |
 |---|---|:---:|:---:|:---:|:---:|
@@ -129,7 +129,7 @@ The versions marked LTS have long-term support: every update of Skin Deep comes 
 | **1.21.1** | ![LTS](https://img.shields.io/badge/LTS-5b8c3a) | ✅ | ✅ | ✅ | 21 |
 | **1.20.1** | ![LTS](https://img.shields.io/badge/LTS-5b8c3a) | ✅ | ✅ | ✅ same file as Forge | 17 |
 
-On Fabric you also need [Fabric API](https://modrinth.com/mod/fabric-api). In multiplayer, the server and every player need Skin Deep.
+On Fabric you also need [Fabric API](https://modrinth.com/mod/fabric-api). In multiplayer, the server and every player need Defaced.
 
 **Works with** these renderers, which need nothing extra:
 
@@ -149,7 +149,7 @@ On 26.1.2, Iris 1.11.4 doesn't start with Sodium 0.9.4 yet. Use Sodium 0.9.2 wit
 </details>
 <details>
 <summary><b>Can I add it to a world I already have, or update from an older version?</b></summary>
-<br>Yes. Faces, blank blocks and stolen faces from every earlier version are kept, also when the world moves to a newer Minecraft. Do make a backup first, as you should with any mod.
+<br>Yes. Faces, blank blocks and stolen faces from every earlier version are kept, also when the world moves to a newer Minecraft, and also from when this mod was called Skin Deep. Do make a backup first, as you should with any mod.
 </details>
 <details>
 <summary><b>What happens if I take it out?</b></summary>
@@ -167,7 +167,7 @@ On 26.1.2, Iris 1.11.4 doesn't start with Sodium 0.9.4 yet. Use Sodium 0.9.2 wit
 
 </details>
 
-Found something else? [Tell me about it](https://github.com/ISenseHostility/Skin-Deep/issues), with your version of Minecraft, your loader and the log if you can.
+Found something else? [Tell me about it](https://github.com/ISenseHostility/Defaced/issues), with your version of Minecraft, your loader and the log if you can.
 
 ## Building
 
@@ -197,7 +197,7 @@ What you see uncommented is the active version, 1.21.1 on Fabric. Switch with `.
 
 | Where | What |
 |---|---|
-| `src/main/java/skindeep` | The mod. Everything about a loader is in `loader`, and everything about Sodium in `client/sodium` |
+| `src/main/java/defaced` | The mod. Everything about a loader is in `loader`, and everything about Sodium in `client/sodium` |
 | `src/main/resources-*` | Files that only one version of Minecraft needs |
 | `src/testmod` | A second mod that plays the first: tests on a server, and scripted demos in the real game. It never ends up in a release |
 | `versions/*/gradle.properties` | Versions of what each target is built with |

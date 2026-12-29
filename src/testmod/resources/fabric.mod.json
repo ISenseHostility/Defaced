@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "id": "skindeep_test",
+  "id": "defaced_test",
   "version": "1.0.0",
-  "name": "Skin Deep tests",
+  "name": "Defaced tests",
   "license": "MIT",
   "entrypoints": {
-    "client": ["skindeep.test.TestMod"]
+    "client": ["defaced.test.TestMod"]
   },
-  "depends": { "skindeep": "*", "fabric-api": "*" }
+  "depends": { "defaced": "*", "fabric-api": "*" }
 }

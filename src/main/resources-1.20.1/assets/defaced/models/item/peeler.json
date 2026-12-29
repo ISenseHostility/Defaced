@@ -1,0 +1,164 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "defaced:item/peeler"
+  },
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -90,
+        25
+      ],
+      "translation": [
+        1.13,
+        2.4,
+        1.13
+      ],
+      "scale": [
+        0.48,
+        0.48,
+        0.48
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        90,
+        -25
+      ],
+      "translation": [
+        1.13,
+        2.4,
+        1.13
+      ],
+      "scale": [
+        0.48,
+        0.48,
+        0.48
+      ]
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "defaced:held_face": 0.01
+      },
+      "model": "defaced:item/peeler_furnace"
+    },
+    {
+      "predicate": {
+        "defaced:held_face": 0.02
+      },
+      "model": "defaced:item/peeler_glass"
+    },
+    {
+      "predicate": {
+        "defaced:held_face": 0.03
+      },
+      "model": "defaced:item/peeler_slime"
+    },
+    {
+      "predicate": {
+        "defaced:held_face": 0.04
+      },
+      "model": "defaced:item/peeler_ice"
+    },
+    {
+      "predicate": {
+        "defaced:held_face": 0.05
+      },
+      "model": "defaced:item/peeler_magma"
+    },
+    {
+      "predicate": {
+        "defaced:held_face": 0.06
+      },
+      "model": "defaced:item/peeler_crafting_table"
+    },
+    {
+      "predicate": {
+        "defaced:held_face": 0.07
+      },
+      "model": "defaced:item/peeler_barrel"
+    },
+    {
+      "predicate": {
+        "defaced:held_face": 0.08
+      },
+      "model": "defaced:item/peeler_jack_o_lantern"
+    },
+    {
+      "predicate": {
+        "defaced:held_face": 0.09
+      },
+      "model": "defaced:item/peeler_redstone"
+    },
+    {
+      "predicate": {
+        "defaced:held_face": 0.1
+      },
+      "model": "defaced:item/peeler_tnt"
+    },
+    {
+      "predicate": {
+        "defaced:held_face": 0.11
+      },
+      "model": "defaced:item/peeler_honey"
+    },
+    {
+      "predicate": {
+        "defaced:held_face": 0.51
+      },
+      "model": "defaced:item/peeler_creeper"
+    },
+    {
+      "predicate": {
+        "defaced:held_face": 0.52
+      },
+      "model": "defaced:item/peeler_zombie"
+    },
+    {
+      "predicate": {
+        "defaced:held_face": 0.53
+      },
+      "model": "defaced:item/peeler_husk"
+    },
+    {
+      "predicate": {
+        "defaced:held_face": 0.54
+      },
+      "model": "defaced:item/peeler_drowned"
+    },
+    {
+      "predicate": {
+        "defaced:held_face": 0.55
+      },
+      "model": "defaced:item/peeler_skeleton"
+    },
+    {
+      "predicate": {
+        "defaced:held_face": 0.56
+      },
+      "model": "defaced:item/peeler_stray"
+    },
+    {
+      "predicate": {
+        "defaced:held_face": 0.58
+      },
+      "model": "defaced:item/peeler_spider"
+    },
+    {
+      "predicate": {
+        "defaced:held_face": 0.59
+      },
+      "model": "defaced:item/peeler_cave_spider"
+    },
+    {
+      "predicate": {
+        "defaced:held_face": 0.6
+      },
+      "model": "defaced:item/peeler_enderman"
+    }
+  ]
+}

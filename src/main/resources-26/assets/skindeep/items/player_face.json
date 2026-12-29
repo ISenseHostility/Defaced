@@ -1,9 +1,0 @@
-{
-  "model": {
-    "type": "minecraft:special",
-    "base": "skindeep:item/player_face",
-    "model": {
-      "type": "skindeep:player_face"
-    }
-  }
-}

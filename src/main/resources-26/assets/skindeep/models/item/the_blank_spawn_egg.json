@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "skindeep:item/the_blank_spawn_egg"
-  }
-}

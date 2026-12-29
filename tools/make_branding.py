@@ -1,4 +1,4 @@
-"""Draws Skin Deep's animated pixel art for the README and CurseForge. Run from the project root: python3 tools/make_branding.py
+"""Draws Defaced's animated pixel art for the README and CurseForge. Run from the project root: python3 tools/make_branding.py
 
 Everything is drawn at one pixel per pixel and only made bigger at the very end, so nothing is ever blurred or off the grid.
 """
@@ -455,28 +455,23 @@ def width_of(text):
 # ---- the title ----
 
 BIG = {
-    "S": ["#######", "#######", "##.....", "##.....", "#######", "#######", ".....##", ".....##", "#######", "#######"],
-    "K": ["##...##", "##..###", "##.###.", "#####..", "####...", "####...", "#####..", "##.###.", "##..###", "##...##"],
-    "I": ["####", "####", ".##.", ".##.", ".##.", ".##.", ".##.", ".##.", "####", "####"],
-    "N": ["##...##", "###..##", "###..##", "####.##", "#######", "#######", "##.####", "##..###", "##..###", "##...##"],
     "D": ["#####..", "######.", "##.####", "##..###", "##...##", "##...##", "##..###", "##.####", "######.", "#####.."],
     "E": ["#######", "#######", "##.....", "##.....", "######.", "######.", "##.....", "##.....", "#######", "#######"],
-    "P": ["######.", "#######", "##...##", "##...##", "##...##", "#######", "######.", "##.....", "##.....", "##....."],
+    "F": ["#######", "#######", "##.....", "##.....", "######.", "######.", "##.....", "##.....", "##.....", "##....."],
+    "A": [".#####.", "#######", "###.###", "##...##", "##...##", "#######", "#######", "##...##", "##...##", "##...##"],
+    "C": [".######", "#######", "###....", "##.....", "##.....", "##.....", "##.....", "###....", "#######", ".######"],
 }
-M, DEPTH = 3, 4
+M, DEPTH, GAP = 3, 4, 5
 
 
 def letters():
     """Where each letter of the title starts, with its shape."""
     out, x = [], 0
-    for c in "SKIN DEEP":
-        if c == " ":
-            x += 11
-            continue
+    for c in "DEFACED":
         shape = np.array([[p == "#" for p in row] for row in BIG[c]]).repeat(M, 0).repeat(M, 1)
         out.append((x, shape))
-        x += shape.shape[1] + 3
-    return out, x - 3
+        x += shape.shape[1] + GAP
+    return out, x - GAP
 
 
 LETTERS, TITLE_W = letters()
@@ -507,12 +502,9 @@ def title_face(i, kind, t):
     """What letter i of the title wears."""
     x, shape = LETTERS[i]
     if kind == "blocks":
-        tile = [magma, furnace, ice, slime, tnt, honey, redstone, jack][i](t)
-        if i == 1:
-            tile = furnace(t)
-        return carve(tile, shape)
+        return carve([magma, furnace, slime, tnt, ice, honey, jack][i](t), shape)
     if kind == "mobs":
-        name = ["creeper", "enderman", "skeleton", "spider", "zombie", "drowned", "husk", "stray"][i]
+        name = ["creeper", "enderman", "skeleton", "spider", "zombie", "drowned", "husk"][i]
         skin = HEADS[name][0]
         img = carve(noise(28, 30, skin, 40 + i), shape)
         if name == "enderman":
@@ -524,20 +516,15 @@ def title_face(i, kind, t):
         elif name == "creeper":
             fill(img, 4, 1, 3, 3, (16, 26, 16)), fill(img, 14, 1, 3, 3, (16, 26, 16)), fill(img, 8, 3, 5, 2, (16, 26, 16))
         elif name == "skeleton":
-            fill(img, 2, 2, 3, 3, (54, 54, 56)), fill(img, 7, 2, 3, 3, (54, 54, 56))
+            fill(img, 3, 1, 4, 4, (54, 54, 56)), fill(img, 13, 1, 4, 4, (54, 54, 56))
         elif name == "drowned":
             fill(img, 4, 2, 2, 2, (170, 255, 240)), fill(img, 13, 2, 2, 2, (170, 255, 240))
-        elif name == "stray":
-            fill(img, 3, 2, 3, 3, (40, 48, 56)), fill(img, 12, 2, 3, 3, (40, 48, 56))
         else:
             fill(img, 4, 2, 2, 2, (14, 16, 14)), fill(img, 13, 2, 2, 2, (14, 16, 14))
         return img
     # Nothing: bare skin, with eyes that open now and then.
     img = carve(noise(28, 30, BLANK, 50 + i, [3, 1, 1]), shape)
-    left, right = (1, 8) if i == 2 else (3, 12)
-    if i == 3 or i == 1:
-        left, right = 1, 15
-    for ex in (left, right):
+    for ex in (3, 12):
         if kind == "awake":
             fill(img, ex, 2, 3, 3, (255, 255, 255))
             fill(img, ex + 1, 2, 1, 3, INK)
@@ -832,7 +819,7 @@ def icon():
             frames.append(img)
     save("icon.gif", frames, 10)
     still("icon.png", frames[8], 10)
-    still("../src/main/resources/assets/skindeep/icon.png", frames[8], 4)
+    still("../src/main/resources/assets/defaced/icon.png", frames[8], 4)
     return frames
 
 
@@ -1020,7 +1007,7 @@ def small():
             frames.append(img)
         save(f"faces/{name}.gif", frames, 8)
     save("faces/the_blank.gif", [head("blank", t) for t in range(40)], 8)
-    still("faces/peeler.png", np.array(Image.open("src/main/resources/assets/skindeep/textures/item/peeler.png").convert("RGBA")), 4)
+    still("faces/peeler.png", np.array(Image.open("src/main/resources/assets/defaced/textures/item/peeler.png").convert("RGBA")), 4)
 
 
 if __name__ == "__main__":
