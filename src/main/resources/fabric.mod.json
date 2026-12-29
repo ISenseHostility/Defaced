@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "skindeep",
+  "version": "${version}",
+  "name": "Skin Deep",
+  "description": "Peel the face off any block, stick it on another, and it still works.",
+  "license": "All-Rights-Reserved",
+  "icon": "assets/skindeep/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["skindeep.SkinDeep"],
+    "client": ["skindeep.client.SkinDeepClient"]
+  },
+  "mixins": [
+    "skindeep.mixins.json",
+    { "config": "skindeep.client.mixins.json", "environment": "client" },
+    { "config": "skindeep.sodium.mixins.json", "environment": "client" }
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "breaks": {
+    "sodium": ["<0.6.0", ">=0.9.0"]
+  }
+}

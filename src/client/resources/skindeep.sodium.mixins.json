@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "skindeep.client.sodium.mixin",
+  "plugin": "skindeep.client.sodium.SodiumOnly",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "BlockOcclusionCacheMixin",
+    "ChunkBuilderMeshingTaskMixin",
+    "LightDataAccessMixin"
+  ],
+  "injectors": { "defaultRequire": 1 }
+}

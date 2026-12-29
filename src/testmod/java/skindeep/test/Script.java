@@ -1,0 +1,272 @@
+package skindeep.test;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.blaze3d.platform.NativeImage;
+import java.io.PrintWriter;
+import java.io.StringWriter;
+import java.util.ArrayDeque;
+import java.util.Objects;
+import java.util.Queue;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.GenericMessageScreen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.tutorial.TutorialSteps;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.entity.EntityTypeTest;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.core.LogEvent;
+import org.apache.logging.log4j.core.Logger;
+import org.apache.logging.log4j.core.appender.AbstractAppender;
+import org.apache.logging.log4j.core.config.Property;
+
+/** Plays the game in the real client from a list of steps, checks things and takes screenshots. */
+public abstract class Script implements ClientModInitializer {
+	protected static final int GROUND = -60;
+	private static final Queue<String> ERRORS = new ConcurrentLinkedQueue<>();
+
+	private record Step(BooleanSupplier ready, int timeout, String name, Runnable run) {
+	}
+
+	private final String name;
+	private final String world;
+	protected final Minecraft client = Minecraft.getInstance();
+	private final Queue<Step> steps = new ArrayDeque<>();
+	private int waited;
+	private int failures;
+
+	protected Script(String name) {
+		this.name = name;
+		this.world = "skin-deep-" + name;
+	}
+
+	protected abstract void script();
+
+	@Override
+	public void onInitializeClient() {
+		if (name.equals(System.getProperty("skindeep.demo"))) {
+			watchLog();
+			System.out.println("[DEMO] playing " + name + ", Sodium: " + FabricLoader.getInstance().getModContainer("sodium")
+				.map(mod -> mod.getMetadata().getVersion().getFriendlyString()).orElse("none"));
+			script();
+			ClientTickEvents.END_CLIENT_TICK.register(c -> tick());
+		}
+	}
+
+	private void tick() {
+		Step step = steps.peek();
+		if (step == null) {
+			return;
+		}
+		if (step.ready.getAsBoolean()) {
+			steps.poll();
+			waited = 0;
+			step.run.run();
+		} else if (++waited > step.timeout) {
+			steps.poll();
+			waited = 0;
+			check(false, "timed out: " + step.name);
+			step.run.run();
+		}
+	}
+
+	// ---- tiny scripting language ----
+
+	protected void when(String name, int timeout, BooleanSupplier ready, Runnable run) {
+		steps.add(new Step(ready, timeout, name, run));
+	}
+
+	protected void after(int ticks, Runnable run) {
+		int[] left = {ticks};
+		when("wait", ticks + 10, () -> left[0]-- <= 0, run);
+	}
+
+	protected void check(boolean ok, String what) {
+		failures += ok ? 0 : 1;
+		System.out.println("[DEMO] " + (ok ? "PASS " : "FAIL ") + what);
+	}
+
+	protected void onServer(Consumer<ServerLevel> work) {
+		var server = client.getSingleplayerServer();
+		server.submit(() -> work.accept(server.overworld())).join();
+	}
+
+	protected ServerPlayer serverPlayer() {
+		return client.getSingleplayerServer().getPlayerList().getPlayers().getFirst();
+	}
+
+	protected void stand(double x, double y, double z, float yaw, float pitch) {
+		onServer(level -> serverPlayer().teleportTo(level, x, y, z, yaw, pitch));
+	}
+
+	protected void hold(ItemStack stack) {
+		onServer(level -> serverPlayer().setItemInHand(InteractionHand.MAIN_HAND, stack));
+	}
+
+	protected void click(BlockPos pos, Direction side) {
+		BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos).relative(side, 0.5), side, pos, false);
+		client.gameMode.useItemOn(client.player, InteractionHand.MAIN_HAND, hit);
+	}
+
+	protected void shoot(String name) {
+		when("chunks for " + name, 400, () -> client.levelRenderer.hasRenderedAllSections(), () -> { });
+		after(30, () -> Screenshot.grab(client.gameDirectory, name + ".png", client.getMainRenderTarget(), message -> { }));
+	}
+
+	/** The colour in the middle of the screen, averaged over a few pixels. Hide the HUD first, or this is the crosshair. */
+	protected Vec3 middleOfScreen() {
+		try (NativeImage image = Screenshot.takeScreenshot(client.getMainRenderTarget())) {
+			Vec3 sum = Vec3.ZERO;
+			for (int x = -4; x <= 4; x++) {
+				for (int y = -4; y <= 4; y++) {
+					int abgr = image.getPixelRGBA(image.getWidth() / 2 + x, image.getHeight() / 2 + y);
+					sum = sum.add(abgr & 255, abgr >> 8 & 255, abgr >> 16 & 255);
+				}
+			}
+			return sum.scale(1 / 81.0);
+		}
+	}
+
+	/** Puts the player's eyes at one point, looking at another. */
+	protected void stare(Vec3 eyes, Vec3 at) {
+		Vec3 way = at.subtract(eyes);
+		float yaw = (float) Math.toDegrees(Math.atan2(-way.x, way.z)), pitch = (float) -Math.toDegrees(Math.atan2(way.y, way.horizontalDistance()));
+		stand(eyes.x, eyes.y - client.player.getEyeHeight(), eyes.z, yaw, pitch);
+	}
+
+	protected static void fill(ServerLevel level, int x1, int y1, int z1, int x2, int y2, int z2, Block block) {
+		BlockPos.betweenClosed(x1, y1, z1, x2, y2, z2).forEach(p -> level.setBlockAndUpdate(p.immutable(), block.defaultBlockState()));
+	}
+
+	// ---- parts every script needs ----
+
+	/** Gets from the first screen into a new flat world. */
+	protected void openFlatWorld() {
+		// On a first launch this may be the accessibility welcome screen rather than the title.
+		when("first screen", 2400, () -> client.screen != null && client.getOverlay() == null, () -> {
+			client.options.pauseOnLostFocus = false;
+			client.options.tutorialStep = TutorialSteps.NONE;
+			client.options.renderDistance().set(6);
+			client.options.guiScale().set(3);
+			client.resizeDisplay();
+			client.setScreen(new TitleScreen());
+		});
+		when("title screen", 100, () -> client.screen instanceof TitleScreen, () ->
+			client.createWorldOpenFlows().createFreshLevel(world,
+				new LevelSettings(world, GameType.CREATIVE, false, Difficulty.NORMAL, true, new GameRules(), WorldDataConfiguration.DEFAULT),
+				new WorldOptions(1L, false, false),
+				registries -> registries.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions(),
+				client.screen));
+		when("world", 2400, this::inWorld, () -> onServer(level -> {
+			var server = level.getServer();
+			level.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, server);
+			level.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, server);
+			level.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, server);
+			level.setDayTime(3000);
+			// Flat worlds are full of slimes, and some will have spawned already.
+			level.getEntities(EntityTypeTest.forClass(Mob.class), any -> true).forEach(Mob::discard);
+		}));
+	}
+
+	protected void leaveWorld() {
+		client.level.disconnect();
+		client.disconnect(new GenericMessageScreen(Component.translatable("menu.savingLevel")));
+		client.setScreen(new TitleScreen());
+	}
+
+	protected void reopenWorld() {
+		client.createWorldOpenFlows().openWorld(world, () -> client.setScreen(new TitleScreen()));
+	}
+
+	protected boolean inWorld() {
+		return client.level != null && client.player != null && client.screen == null && client.getOverlay() == null;
+	}
+
+	/** Collects errors the game logs instead of crashing, if this mod is anywhere in them. */
+	private static void watchLog() {
+		AbstractAppender appender = new AbstractAppender("skindeep-demo", null, null, true, Property.EMPTY_ARRAY) {
+			@Override
+			public void append(LogEvent event) {
+				if (event.getLevel().isMoreSpecificThan(org.apache.logging.log4j.Level.WARN) && event.getThrown() != null) {
+					StringWriter trace = new StringWriter();
+					event.getThrown().printStackTrace(new PrintWriter(trace));
+					if (trace.toString().contains("skindeep.")) {
+						ERRORS.add(event.getMessage().getFormattedMessage());
+					}
+				}
+			}
+		};
+		appender.start();
+		((Logger) LogManager.getRootLogger()).addAppender(appender);
+	}
+
+	protected void finish() {
+		check(ERRORS.isEmpty(), "the game logged no errors from this mod" + (ERRORS.isEmpty() ? "" : ", but " + ERRORS.size() + ", such as: " + ERRORS.peek()));
+		System.out.println("[DEMO] finished with " + failures + " failures");
+		client.stop();
+	}
+
+	/** Looks at something every tick for a while. */
+	protected void watch(int ticks, Runnable look) {
+		for (int i = 0; i < ticks; i++) {
+			after(0, look);
+		}
+	}
+
+	protected Mob spawn(EntityType<?> type, double x, double z, float yaw, boolean statue) {
+		var level = client.getSingleplayerServer().overworld();
+		Mob mob = (Mob) type.create(level);
+		mob.moveTo(x, GROUND, z, yaw, 0);
+		mob.setYBodyRot(yaw);
+		mob.setYHeadRot(yaw);
+		mob.setNoAi(statue);
+		mob.setPersistenceRequired();
+		level.addFreshEntity(mob);
+		return mob;
+	}
+
+	protected void wear(ItemStack face) {
+		onServer(level -> serverPlayer().setItemSlot(EquipmentSlot.HEAD, face));
+	}
+
+	/** Aims at a mob and presses the right mouse button. */
+	protected void click(int id) {
+		Vec3 middle = Objects.requireNonNull(client.level.getEntity(id), "mob is gone").getBoundingBox().getCenter();
+		client.player.lookAt(EntityAnchorArgument.Anchor.EYES, middle);
+		KeyMapping.click(InputConstants.Type.MOUSE.getOrCreate(InputConstants.MOUSE_BUTTON_RIGHT));
+	}
+
+	/** Right-clicks the air, to put on the face in hand. */
+	protected void lookUpAndClick() {
+		client.player.setXRot(-90);
+		KeyMapping.click(InputConstants.Type.MOUSE.getOrCreate(InputConstants.MOUSE_BUTTON_RIGHT));
+	}
+}

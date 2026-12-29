@@ -1,0 +1,23 @@
+{
+  "required": true,
+  "package": "skindeep.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "AbstractFurnaceBlockEntityMixin",
+    "EntityMixin",
+    "ItemEntityMixin",
+    "LivingEntityMixin",
+    "LoyalMobMixin",
+    "MobMixin",
+    "PlayerChunkSenderMixin",
+    "RangedAttackGoalMixin",
+    "ServerLevelMixin",
+    "ServerPlayerMixin",
+    "SwellGoalMixin",
+    "TamableAnimalMixin",
+    "TargetingConditionsMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

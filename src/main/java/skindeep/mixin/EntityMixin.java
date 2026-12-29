@@ -1,0 +1,26 @@
+package skindeep.mixin;
+
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import skindeep.Faces;
+
+/**
+ * Wherever vanilla asks "which block is this entity standing on?", the answer is the face stuck to its top.
+ * Vanilla's own slime, ice and magma code then does the rest. This one covers landing, bouncing, burning and footsteps.
+ */
+@Mixin(Entity.class)
+public class EntityMixin {
+	@WrapOperation(
+		method = {"move", "spawnSprintParticle"},
+		at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;getBlockState(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;")
+	)
+	private BlockState skindeep$standOnFace(Level level, BlockPos pos, Operation<BlockState> original) {
+		return Faces.floor(level, pos, original.call(level, pos));
+	}
+}

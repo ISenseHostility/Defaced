@@ -1,0 +1,294 @@
+{
+  "gui_light": "front",
+  "textures": {
+    "face": "skindeep:face/enderman",
+    "particle": "skindeep:face/enderman",
+    "jaw": "skindeep:face/enderman_jaw",
+    "eyes": "skindeep:face/enderman_eyes"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        7.5
+      ],
+      "to": [
+        16,
+        16,
+        8.5
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#jaw"
+        },
+        "north": {
+          "uv": [
+            0,
+            8,
+            8,
+            16
+          ],
+          "texture": "#jaw"
+        },
+        "up": {
+          "uv": [
+            0,
+            8,
+            8,
+            8.5
+          ],
+          "texture": "#jaw"
+        },
+        "down": {
+          "uv": [
+            0,
+            15.5,
+            8,
+            16
+          ],
+          "texture": "#jaw"
+        },
+        "west": {
+          "uv": [
+            0,
+            8,
+            0.5,
+            16
+          ],
+          "texture": "#jaw"
+        },
+        "east": {
+          "uv": [
+            7.5,
+            8,
+            8,
+            16
+          ],
+          "texture": "#jaw"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        7.45
+      ],
+      "to": [
+        16,
+        16,
+        8.55
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#face"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#face"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            8,
+            0.5
+          ],
+          "texture": "#face"
+        },
+        "down": {
+          "uv": [
+            0,
+            7.5,
+            8,
+            8
+          ],
+          "texture": "#face"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0.5,
+            8
+          ],
+          "texture": "#face"
+        },
+        "east": {
+          "uv": [
+            7.5,
+            0,
+            8,
+            8
+          ],
+          "texture": "#face"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        7.4
+      ],
+      "to": [
+        16,
+        16,
+        8.6
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#eyes"
+        },
+        "north": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#eyes"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            8,
+            0.5
+          ],
+          "texture": "#eyes"
+        },
+        "down": {
+          "uv": [
+            0,
+            7.5,
+            8,
+            8
+          ],
+          "texture": "#eyes"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            0.5,
+            8
+          ],
+          "texture": "#eyes"
+        },
+        "east": {
+          "uv": [
+            7.5,
+            0,
+            8,
+            8
+          ],
+          "texture": "#eyes"
+        }
+      }
+    }
+  ],
+  "display": {
+    "ground": {
+      "translation": [
+        0,
+        2,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    },
+    "thirdperson_righthand": {
+      "translation": [
+        0,
+        3,
+        1
+      ],
+      "scale": [
+        0.55,
+        0.55,
+        0.55
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -75,
+        15
+      ],
+      "translation": [
+        -1.2,
+        3.2,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        75,
+        -15
+      ],
+      "translation": [
+        -1.2,
+        3.2,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ]
+    },
+    "head": {
+      "translation": [
+        0,
+        0,
+        -7.7
+      ],
+      "scale": [
+        0.82,
+        0.82,
+        0.82
+      ]
+    }
+  }
+}

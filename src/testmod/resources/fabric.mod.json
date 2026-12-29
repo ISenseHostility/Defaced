@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "skindeep_test",
+  "version": "1.0.0",
+  "name": "Skin Deep tests",
+  "entrypoints": {
+    "fabric-gametest": ["skindeep.test.FaceTests", "skindeep.test.MobFaceTests", "skindeep.test.BlankTests"],
+    "client": ["skindeep.test.BlockDemo", "skindeep.test.MobDemo", "skindeep.test.BlankDemo", "skindeep.test.SavingDemo", "skindeep.test.DrawingDemo"]
+  },
+  "depends": { "skindeep": "*" }
+}

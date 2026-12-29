@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "skindeep:block/blank_block"
+    }
+  }
+}

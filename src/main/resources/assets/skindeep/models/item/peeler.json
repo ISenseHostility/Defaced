@@ -1,0 +1,134 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "skindeep:item/peeler"
+  },
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        -90,
+        25
+      ],
+      "translation": [
+        1.13,
+        2.4,
+        1.13
+      ],
+      "scale": [
+        0.48,
+        0.48,
+        0.48
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        90,
+        -25
+      ],
+      "translation": [
+        1.13,
+        2.4,
+        1.13
+      ],
+      "scale": [
+        0.48,
+        0.48,
+        0.48
+      ]
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "skindeep:held_face": 0.01
+      },
+      "model": "skindeep:item/peeler_furnace"
+    },
+    {
+      "predicate": {
+        "skindeep:held_face": 0.02
+      },
+      "model": "skindeep:item/peeler_glass"
+    },
+    {
+      "predicate": {
+        "skindeep:held_face": 0.03
+      },
+      "model": "skindeep:item/peeler_slime"
+    },
+    {
+      "predicate": {
+        "skindeep:held_face": 0.04
+      },
+      "model": "skindeep:item/peeler_ice"
+    },
+    {
+      "predicate": {
+        "skindeep:held_face": 0.05
+      },
+      "model": "skindeep:item/peeler_magma"
+    },
+    {
+      "predicate": {
+        "skindeep:held_face": 0.11
+      },
+      "model": "skindeep:item/peeler_creeper"
+    },
+    {
+      "predicate": {
+        "skindeep:held_face": 0.12
+      },
+      "model": "skindeep:item/peeler_zombie"
+    },
+    {
+      "predicate": {
+        "skindeep:held_face": 0.13
+      },
+      "model": "skindeep:item/peeler_husk"
+    },
+    {
+      "predicate": {
+        "skindeep:held_face": 0.14
+      },
+      "model": "skindeep:item/peeler_drowned"
+    },
+    {
+      "predicate": {
+        "skindeep:held_face": 0.15
+      },
+      "model": "skindeep:item/peeler_skeleton"
+    },
+    {
+      "predicate": {
+        "skindeep:held_face": 0.16
+      },
+      "model": "skindeep:item/peeler_stray"
+    },
+    {
+      "predicate": {
+        "skindeep:held_face": 0.17
+      },
+      "model": "skindeep:item/peeler_bogged"
+    },
+    {
+      "predicate": {
+        "skindeep:held_face": 0.18
+      },
+      "model": "skindeep:item/peeler_spider"
+    },
+    {
+      "predicate": {
+        "skindeep:held_face": 0.19
+      },
+      "model": "skindeep:item/peeler_cave_spider"
+    },
+    {
+      "predicate": {
+        "skindeep:held_face": 0.2
+      },
+      "model": "skindeep:item/peeler_enderman"
+    }
+  ]
+}
