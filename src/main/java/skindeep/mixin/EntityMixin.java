@@ -26,7 +26,16 @@ public class EntityMixin {
 	}
 
 	//? if >=26 {
-	/*/^* Burning. In older versions that is part of moving. ^/
+	/*/^* Fall damage for players, who don't get it from moving. In older versions this is in ServerPlayer. ^/
+	@WrapOperation(
+		method = "doCheckFallDamage",
+		at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;getBlockState(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;")
+	)
+	private BlockState skindeep$landOnFace(Level level, BlockPos pos, Operation<BlockState> original) {
+		return Faces.floor(level, pos, original.call(level, pos));
+	}
+
+	/^* Burning. In older versions that is part of moving. ^/
 	@WrapOperation(
 		method = "applyEffectsFromBlocks(Ljava/util/List;)V",
 		at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;getBlockState(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;", ordinal = 0)

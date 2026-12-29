@@ -132,7 +132,7 @@ public class MobDemo extends Script {
 			hold(new ItemStack(ModContent.PEELER));
 		});
 		when("the creeper to hiss again", 100, () -> creeper.getSwellDir() > 0, () -> click(creeper.getId()));
-		after(3, () -> check(creeper.isAlive() && lostOnClient(creeper.getId()) == MobFace.CREEPER, "right-clicking a hissing creeper peels it"));
+		when("right-clicking a hissing creeper to peel it", 25, () -> lostOnClient(creeper.getId()) == MobFace.CREEPER, () -> check(creeper.isAlive(), "in time"));
 		after(3, () -> hissed[0] = false);
 		watch(80, () -> hissed[0] |= creeper.getSwellDir() > 0);
 		// Hold it still for the picture.

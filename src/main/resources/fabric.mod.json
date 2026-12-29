@@ -6,9 +6,9 @@
   "description": "Peel the face off any block, stick it on another, and it still works.",
   "authors": ["ISenseHostility"],
   "contact": {
-    "homepage": "https://github.com/ISenseHostility/skin-deep",
-    "sources": "https://github.com/ISenseHostility/skin-deep",
-    "issues": "https://github.com/ISenseHostility/skin-deep/issues"
+    "homepage": "https://github.com/ISenseHostility/Skin-Deep",
+    "sources": "https://github.com/ISenseHostility/Skin-Deep",
+    "issues": "https://github.com/ISenseHostility/Skin-Deep/issues"
   },
   "license": "MIT",
   "icon": "assets/skindeep/icon.png",

@@ -62,7 +62,7 @@ public class BlockDemo extends Script {
 				check(HeldFace.block(client.player.getMainHandItem()) == type, type + " face is on the Peeler");
 				click(target(type), Direction.NORTH);
 			});
-			after(5, () -> check(ClientFaces.get(client.level, target(type), Direction.NORTH) == type, type + " face is on the wall"));
+			when(type + " face to be on the wall", 40, () -> ClientFaces.get(client.level, target(type), Direction.NORTH) == type, () -> { });
 		}
 
 		// 2. Use the furnace that is now in the dirt wall.

@@ -22,7 +22,6 @@ import skindeep.FaceSync;
 import skindeep.ModContent;
 import skindeep.SkinDeep;
 import skindeep.blank.TheBlank;
-import skindeep.loader.BesideZombies;
 
 @Mod(SkinDeep.MOD_ID)
 public final class SkinDeepNeoForge {

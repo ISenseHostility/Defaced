@@ -1,0 +1,32 @@
+# Changelog
+
+## 0.6.0
+
+- Skin Deep now runs on Minecraft 1.20.1, 1.21.1 and 26.1.2, on Fabric, Forge and NeoForge. These are its LTS versions: every update comes out for all of them.
+- Works with Embeddium and Oculus on 1.20.1, and with Sodium 0.9 on 26.1.2.
+- Faces, blank blocks and stolen faces from 0.1.0 to 0.5.0 are kept when you update.
+- Fixed: after leaving a world, the faces in it stayed in memory until you opened another one.
+- The mod is now open source under the MIT license, and has a new look.
+
+## 0.5.0
+
+- Six more block faces: crafting table, barrel, jack o'lantern, redstone block, TNT and honey.
+- Faces look right with shader packs through Iris.
+- Fixed: in multiplayer, a face that was peeled while you were far away could still be there for you when you came back.
+
+## 0.4.0
+
+- Works with Sodium.
+
+## 0.3.0
+
+- The Blank: a mob with no face that wants yours.
+- Fixed: blocks placed shortly before leaving an area could be lost.
+
+## 0.2.0
+
+- Mob faces: peel them, wear them, and the mob's own kind doesn't notice you.
+
+## 0.1.0
+
+- The Peeler, and the first five faces: furnace, glass, slime, ice and magma.

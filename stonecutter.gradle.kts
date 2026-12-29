@@ -39,3 +39,18 @@ stonecutter parameters {
 		replace("LevelSlice", "WorldSlice")
 	}
 }
+
+/** Puts the finished jars of all versions and loaders together in build/release. */
+tasks.register<Sync>("release") {
+	group = "build"
+	val name = providers.gradleProperty("archives_base_name").get()
+	val version = providers.gradleProperty("mod_version").get()
+	stonecutter.versions.forEach { target ->
+		val (minecraft, loader) = target.project.split('-')
+		dependsOn(":${target.project}:assemble")
+		from("versions/${target.project}/build/libs") {
+			include("$name-$loader-$minecraft-$version.jar")
+		}
+	}
+	into(layout.buildDirectory.dir("release"))
+}

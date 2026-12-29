@@ -244,6 +244,17 @@ final class Game {
 		//?}
 	}
 
+	/** Newer versions ignore whatever a player does until their game has finished loading. */
+	static boolean takesOrders(Minecraft client) {
+		//? if >=26 {
+		/*var server = client.getSingleplayerServer();
+		var player = server == null ? null : server.getPlayerList().getPlayer(client.player.getUUID());
+		return server == null || player != null && player.connection.hasClientLoaded();
+		*///?} else {
+		return true;
+		//?}
+	}
+
 	// ---- the screen ----
 
 	static boolean hasDrawnEverything(Minecraft client) {

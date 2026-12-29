@@ -95,7 +95,7 @@ public abstract class Script {
 		} else if (++waited > step.timeout) {
 			steps.poll();
 			waited = 0;
-			check(false, "timed out: " + step.name);
+			check(false, "timed out: " + step.name + ", on screen: " + (client.screen == null ? "nothing" : client.screen.getClass().getSimpleName() + ", " + client.screen.getTitle().getString()) + lookingAt());
 			step.run.run();
 		}
 	}
@@ -107,8 +107,23 @@ public abstract class Script {
 	}
 
 	protected void after(int ticks, Runnable run) {
-		int[] left = {ticks};
-		when("wait", ticks + 10, () -> left[0]-- <= 0, run);
+		// On a busy computer the server can fall behind, so this waits for both.
+		int[] waited = {0}, from = {-1};
+		when("wait", ticks + 200, () -> {
+			var server = client.getSingleplayerServer();
+			if (server != null && from[0] < 0) {
+				from[0] = server.getTickCount();
+			}
+			return waited[0]++ >= ticks && (server == null || client.isPaused() || server.getTickCount() - from[0] >= ticks || waited[0] > ticks + 150);
+		}, run);
+	}
+
+	private String lookingAt() {
+		if (client.player == null || client.hitResult == null) {
+			return "";
+		}
+		String at = client.hitResult instanceof net.minecraft.world.phys.EntityHitResult hit ? hit.getEntity().toString() : client.hitResult.getType().toString();
+		return ", looking at " + at + " from " + client.player.position() + " and " + client.player.getXRot() + " down";
 	}
 
 	protected void check(boolean ok, String what) {
@@ -269,7 +284,7 @@ public abstract class Script {
 	}
 
 	protected boolean inWorld() {
-		return client.level != null && client.player != null && client.screen == null && client.getOverlay() == null;
+		return client.level != null && client.player != null && client.screen == null && client.getOverlay() == null && Game.takesOrders(client);
 	}
 
 	/** This mod's own classes and what it adds to the game's, but not these scripts, which are in the way whenever they open a world. */

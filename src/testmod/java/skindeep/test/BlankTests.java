@@ -264,12 +264,14 @@ public class BlankTests {
 	}
 
 	private static boolean spawnsIn(Bench t, ResourceKey<Biome> biome) {
+		var registries = t.getLevel().registryAccess();
 		//? if >=26 {
-		/*return t.getLevel().registryAccess().lookupOrThrow(Registries.BIOME).getValueOrThrow(biome).getMobSettings().getMobs(MobCategory.MONSTER).unwrap().stream()
-			.anyMatch(spawner -> spawner.value().type() == ModContent.THE_BLANK);
+		/*var monsters = registries.lookupOrThrow(Registries.BIOME).getValueOrThrow(biome).getMobSettings().getMobs(MobCategory.MONSTER);
 		*///?} else {
-		return t.getLevel().registryAccess().registryOrThrow(Registries.BIOME).getOrThrow(biome).getMobSettings().getMobs(MobCategory.MONSTER).unwrap().stream()
-			.anyMatch(spawner -> spawner.type == ModContent.THE_BLANK);
+		var monsters = registries.registryOrThrow(Registries.BIOME).getOrThrow(biome).getMobSettings().getMobs(MobCategory.MONSTER);
 		//?}
+		//? if forge
+		/*monsters = net.minecraftforge.event.ForgeEventFactory.getPotentialSpawns(t.getLevel(), MobCategory.MONSTER, net.minecraft.core.BlockPos.ZERO, monsters);*/
+		return monsters.unwrap().stream().anyMatch(spawner -> spawner./*? if >=26 {*//*value().type()*//*?} else {*/type/*?}*/ == ModContent.THE_BLANK);
 	}
 }

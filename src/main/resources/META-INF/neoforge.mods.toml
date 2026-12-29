@@ -1,14 +1,14 @@
 modLoader = "javafml"
 loaderVersion = "[1,)"
 license = "MIT"
-issueTrackerURL = "https://github.com/ISenseHostility/skin-deep/issues"
+issueTrackerURL = "https://github.com/ISenseHostility/Skin-Deep/issues"
 
 [[mods]]
 modId = "skindeep"
 version = "${version}"
 displayName = "Skin Deep"
 authors = "ISenseHostility"
-displayURL = "https://github.com/ISenseHostility/skin-deep"
+displayURL = "https://github.com/ISenseHostility/Skin-Deep"
 logoFile = "assets/skindeep/icon.png"
 logoBlur = false
 description = "Peel the face off any block, stick it on another, and it still works."
