@@ -12,6 +12,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
+import net.minecraft.nbt.TagParser;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -58,7 +59,7 @@ public class FaceTests implements FabricGameTest {
 	}
 
 	private static FaceFurnace furnace(GameTestHelper t, BlockPos pos, Direction side) {
-		return Faces.getStuck(t.getLevel(), t.absolutePos(pos), side).furnace();
+		return (FaceFurnace) Faces.getStuck(t.getLevel(), t.absolutePos(pos), side).container();
 	}
 
 	private static int dropped(GameTestHelper t, Item item) {
@@ -202,11 +203,11 @@ public class FaceTests implements FabricGameTest {
 		stick(t, A, Direction.NORTH, FaceType.FURNACE);
 		furnace(t, A, Direction.NORTH).setItem(0, new ItemStack(Items.RAW_IRON));
 		furnace(t, A, Direction.NORTH).setItem(1, new ItemStack(Items.STICK, 3));
-		t.runAfterDelay(20, () -> t.assertTrue(furnace(t, A, Direction.NORTH).isBurning(), "should be lit"));
+		t.runAfterDelay(20, () -> t.assertTrue(furnace(t, A, Direction.NORTH).isActive(), "should be lit"));
 		t.runAfterDelay(320, () -> {
 			FaceFurnace furnace = furnace(t, A, Direction.NORTH);
 			t.assertTrue(furnace.getItem(2).is(Items.IRON_INGOT), "should have smelted an ingot");
-			t.assertTrue(!furnace.isBurning(), "should have gone out");
+			t.assertTrue(!furnace.isActive(), "should have gone out");
 			t.assertBlockPresent(Blocks.DIRT, A);
 			t.succeed();
 		});
@@ -323,6 +324,24 @@ public class FaceTests implements FabricGameTest {
 		t.assertTrue(furnace.type() == FaceType.FURNACE, "furnace should load");
 		// Saving again before the furnace has been started must not lose what is inside.
 		t.assertTrue(ChunkFaces.CODEC.encodeStart(ops, loaded).getOrThrow().toString().contains("raw_gold"), "contents should survive");
+		t.succeed();
+	}
+
+	/** Copied from a world saved by version 0.4.0. */
+	private static final String FROM_0_4_0 = """
+		[{side: "north", face: {type: "glass"}, pos: [I; -2, -58, 9]},
+		{side: "north", face: {furnace: {CookTime: 148s, BurnTime: 653s, Items: [{count: 12, Slot: 0b, id: "minecraft:raw_iron"},
+		{count: 3, Slot: 1b, id: "minecraft:coal"}, {count: 4, Slot: 2b, id: "minecraft:iron_ingot"}], CookTimeTotal: 200s,
+		RecipesUsed: {"minecraft:iron_ingot_from_smelting_raw_iron": 4}}, type: "furnace"}, pos: [I; -4, -58, 9]}]""";
+
+	@GameTest(template = EMPTY_STRUCTURE)
+	public void facesFromOlderVersionsLoad(GameTestHelper t) throws Exception {
+		Tag old = TagParser.parseTag("{faces: " + FROM_0_4_0 + "}").get("faces");
+		DynamicOps<Tag> ops = t.getLevel().registryAccess().createSerializationContext(NbtOps.INSTANCE);
+		ChunkFaces loaded = ChunkFaces.CODEC.parse(ops, old).getOrThrow();
+		t.assertTrue(loaded.at(new BlockPos(-2, -58, 9)).get(Direction.NORTH).type() == FaceType.GLASS, "glass should load");
+		String saved = ChunkFaces.CODEC.encodeStart(ops, loaded).getOrThrow().toString();
+		t.assertTrue(saved.contains("raw_iron") && saved.contains("BurnTime:653s"), "the furnace should keep its contents and its fire: " + saved);
 		t.succeed();
 	}
 }

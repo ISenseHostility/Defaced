@@ -2,9 +2,10 @@
 
 Peel the face off any block, stick it on another, and it still works.
 
-Prototype for **Minecraft 1.21.1 (Fabric)**. Needs [Fabric API](https://modrinth.com/mod/fabric-api). Works with and without [Sodium](https://modrinth.com/mod/sodium), versions 0.6.0 to 0.8.x.
+Prototype for **Minecraft 1.21.1 (Fabric)**. Needs [Fabric API](https://modrinth.com/mod/fabric-api). Works with and without [Sodium](https://modrinth.com/mod/sodium), versions 0.6.0 to 0.8.x, and with shader packs through [Iris](https://modrinth.com/mod/iris). In multiplayer, the server and every player need the mod.
 
-**Use 0.3.0 or later.** Versions 0.1.0 and 0.2.0 could lose blocks placed shortly before leaving an area.
+**Update to 0.5.0.** Versions 0.1.0 and 0.2.0 could lose blocks placed shortly before leaving an area. Up to 0.4.0, a face
+that was peeled while you were far away could still be there for you when you came back.
 
 ## How to play
 
@@ -20,10 +21,16 @@ Craft a **Peeler** from two iron ingots and a stick, laid out diagonally (iron, 
 | Face | What it does |
 |---|---|
 | Furnace (peel the front) | Smelts in any wall. Right-click to open |
+| Crafting table (any side) | Right-click to craft |
+| Barrel (peel the lid) | Holds 27 stacks. Right-click to open |
+| Jack o'lantern (peel the front) | Lights up the side it is on, and only that side |
+| Redstone block | Powers whatever touches that side |
+| TNT | Light it, power it or shoot it with a burning arrow, and the block it is on goes up with it |
 | Glass | See out through a wall that looks solid from the other side |
 | Slime | Bounces, and breaks falls. Goes on top of a floor |
 | Ice | Slippery. Goes on top of a floor |
 | Magma | Burns whatever stands on it. Goes on top of a floor |
+| Honey | Sticky: you walk slowly, barely jump and fall softer. Goes on top of a floor |
 
 Faces stick to full blocks only, one per side. Break the block and the face drops. Break a blank block and it is gone for good.
 
@@ -67,10 +74,11 @@ A thief never despawns, and the face it drops never despawns or burns.
 - `./gradlew build` makes the jar in `build/libs`
 - `./gradlew runClient` starts the game with the mod
 - `./gradlew runGametest` runs the server tests
-- `./gradlew runBlocksDemo`, `runMobsDemo`, `runBlankDemo`, `runSavingDemo` and `runDrawingDemo` play scripted demos in the real client and save screenshots under `build/demo`. Add `-Psodium` to play them with Sodium installed
+- `./gradlew runBlocksDemo`, `runWorkshopDemo`, `runMobsDemo`, `runBlankDemo`, `runSavingDemo`, `runDrawingDemo` and `runShadersDemo` play scripted demos in the real client and save screenshots under `build/demo`. Add `-Psodium` to play them with Sodium installed
+- `./gradlew runHostDemo` and, in another terminal right after it, `./gradlew runGuestDemo` play a scripted game for two
 
-To add a face, start in `FaceType`. Anything that works by being stood on needs only a line there, a texture in
-`FaceRenderer`, two item models and a name.
+To add a face, start in `FaceType`. Anything that works by being stood on, or that glows, needs only a line there, a texture
+in `FaceRenderer`, a line in `tools/make_models.py` and a name. Anything that opens is a `FaceContainer`.
 
 To add a mob face, add a line to `MobFace` and to `tools/make_models.py`, run that script, and give the item a name. The
 blank face is drawn on any mob whose model has a part called `head`.

@@ -44,6 +44,9 @@ public class SkinDeepClient implements ClientModInitializer {
 			}
 		});
 		ClientChunkEvents.CHUNK_UNLOAD.register((level, chunk) -> ClientFaces.forgetChunk(level, chunk.getPos()));
+		// After a long teleport the game keeps the chunks it has left without saying so. When one of them is sent again, the
+		// faces it has now come right after it, and any that were peeled in the meantime have to go.
+		ClientChunkEvents.CHUNK_LOAD.register((level, chunk) -> ClientFaces.forgetChunk(level, chunk.getPos()));
 		// Otherwise faces would turn up at the same coordinates in the next world or dimension.
 		ClientWorldEvents.AFTER_CLIENT_WORLD_CHANGE.register((client, level) -> ClientFaces.clear());
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClientFaces.clear());
@@ -62,7 +65,7 @@ public class SkinDeepClient implements ClientModInitializer {
 		ItemProperties.register(ModContent.PEELER, SkinDeep.id("held_face"), (stack, level, entity, seed) -> {
 			FaceType block = stack.get(ModContent.HELD_FACE);
 			MobFace mob = stack.get(ModContent.HELD_MOB_FACE);
-			return block != null ? (1 + block.ordinal()) / 100.0F : mob != null ? (11 + mob.ordinal()) / 100.0F : 0.0F;
+			return block != null ? (1 + block.ordinal()) / 100.0F : mob != null ? (51 + mob.ordinal()) / 100.0F : 0.0F;
 		});
 	}
 

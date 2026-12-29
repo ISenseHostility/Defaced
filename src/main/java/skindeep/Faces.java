@@ -23,6 +23,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import org.jetbrains.annotations.Nullable;
@@ -49,8 +50,13 @@ public final class Faces {
 
 	@Nullable
 	public static StuckFace getStuck(Level level, BlockPos pos, Direction side) {
+		return on(level, pos).get(side);
+	}
+
+	/** Every face stuck to this block, on the server. Do not modify. */
+	static Map<Direction, StuckFace> on(Level level, BlockPos pos) {
 		ChunkFaces faces = inChunk(level, pos);
-		return faces == null ? null : faces.at(pos).get(side);
+		return faces == null ? Map.of() : faces.at(pos);
 	}
 
 	/** What an entity standing on this block is really standing on: the face stuck to its top, if there is one. */
@@ -76,7 +82,6 @@ public final class Faces {
 	public static FaceType peel(ServerLevel level, BlockPos pos, Direction side) {
 		StuckFace stuck = remove(level, pos, side);
 		if (stuck != null) {
-			spillFurnace(level, pos, side, stuck);
 			play(level, pos, SoundEvents.AXE_STRIP);
 			return stuck.type();
 		}
@@ -87,8 +92,12 @@ public final class Faces {
 			return null;
 		}
 		BlockEntity blockEntity = level.getBlockEntity(pos);
+		if (blockEntity instanceof RandomizableContainerBlockEntity container) {
+			// Barrels in villages and wrecks are only filled when someone first opens them.
+			container.unpackLootTable(null);
+		}
 		CompoundTag contents = blockEntity == null ? new CompoundTag() : blockEntity.saveWithoutMetadata(level.registryAccess());
-		// Taken away first so the furnace doesn't spill its contents: the blank block looks after them.
+		// Taken away first so that it doesn't spill its contents: the blank block looks after them.
 		level.removeBlockEntity(pos);
 		level.setBlock(pos, ModContent.BLANK_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
 		if (level.getBlockEntity(pos) instanceof BlankBlockEntity blank) {
@@ -118,7 +127,20 @@ public final class Faces {
 		start(level, pos, side, face);
 		changed(level, pos);
 		play(level, pos, SoundEvents.SLIME_BLOCK_PLACE);
+		powerChanged(level, pos, side, type);
+		FaceTnt.lightIfPowered(level, pos);
 		return true;
+	}
+
+	/** A redstone face powers whatever is in front of it, and nothing else. */
+	public static boolean powers(Level level, BlockPos pos, Direction side) {
+		return get(level, pos, side) == FaceType.REDSTONE;
+	}
+
+	private static void powerChanged(ServerLevel level, BlockPos pos, Direction side, FaceType type) {
+		if (type == FaceType.REDSTONE) {
+			level.neighborChanged(pos.relative(side), level.getBlockState(pos).getBlock(), pos);
+		}
 	}
 
 	/** Faces only stick to full cubes. */
@@ -134,13 +156,20 @@ public final class Faces {
 		}
 		for (Direction side : List.copyOf(faces.at(pos).keySet())) {
 			StuckFace face = remove(level, pos, side);
-			spillFurnace(level, pos, side, face);
 			Block.popResource(level, pos, ModContent.looseFace(face.type()));
 		}
 	}
 
+	/** Called whenever something next to a block changes, which is how redstone tells a block that it is powered. */
+	public static void onNeighborChanged(ServerLevel level, BlockPos pos) {
+		if (!on(level, pos).isEmpty()) {
+			FaceTnt.lightIfPowered(level, pos);
+		}
+	}
+
+	/** Takes a face away for good, along with anything it was doing. What was inside drops. */
 	@Nullable
-	private static StuckFace remove(ServerLevel level, BlockPos pos, Direction side) {
+	static StuckFace remove(ServerLevel level, BlockPos pos, Direction side) {
 		LevelChunk chunk = level.getChunkAt(pos);
 		ChunkFaces faces = chunk.getAttached(ModContent.CHUNK_FACES);
 		StuckFace removed = faces == null ? null : faces.remove(pos, side);
@@ -149,18 +178,15 @@ public final class Faces {
 				chunk.removeAttached(ModContent.CHUNK_FACES);
 			}
 			changed(level, pos);
+			if (removed.container() != null) {
+				if (removed.container() instanceof FaceFurnace furnace && FURNACES.containsKey(level)) {
+					FURNACES.get(level).remove(furnace);
+				}
+				removed.container().takeDown(pos.relative(side));
+			}
+			powerChanged(level, pos, side, removed.type());
 		}
 		return removed;
-	}
-
-	private static void spillFurnace(ServerLevel level, BlockPos pos, Direction side, StuckFace face) {
-		if (face.furnace() != null) {
-			Set<FaceFurnace> furnaces = FURNACES.get(level);
-			if (furnaces != null) {
-				furnaces.remove(face.furnace());
-			}
-			face.furnace().takeDown(pos.relative(side));
-		}
 	}
 
 	private static void play(ServerLevel level, BlockPos pos, SoundEvent sound) {
@@ -171,16 +197,23 @@ public final class Faces {
 
 	private static void start(ServerLevel level, BlockPos pos, Direction side, StuckFace face) {
 		face.attach(level, pos, side);
-		if (face.furnace() != null) {
-			FURNACES.computeIfAbsent(level, l -> new HashSet<>()).add(face.furnace());
+		if (face.container() instanceof FaceFurnace furnace) {
+			FURNACES.computeIfAbsent(level, l -> new HashSet<>()).add(furnace);
 		}
 	}
 
-	/** Marks the chunk to be saved and tells everyone nearby what this block looks like now. */
+	private static void updateLight(ServerLevel level, BlockPos pos, Map<Direction, StuckFace> faces) {
+		for (Direction side : Direction.values()) {
+			StuckFace face = faces.get(side);
+			FaceLight.set(level, pos, side, face == null ? 0 : face.type().sourceState(face.isActive()).getLightEmission());
+		}
+	}
+
+	/** Marks the chunk to be saved, updates the light and tells everyone nearby what this block looks like now. */
 	public static void changed(ServerLevel level, BlockPos pos) {
 		level.getChunkAt(pos).setUnsaved(true);
-		ChunkFaces faces = inChunk(level, pos);
-		FaceSync sync = new FaceSync(List.of(FaceSync.BlockFaces.of(pos.immutable(), faces == null ? Map.of() : faces.at(pos))));
+		updateLight(level, pos, on(level, pos));
+		FaceSync sync = new FaceSync(List.of(FaceSync.BlockFaces.of(pos.immutable(), on(level, pos))));
 		for (ServerPlayer player : PlayerLookup.tracking(level, pos)) {
 			ServerPlayNetworking.send(player, sync);
 		}
@@ -199,7 +232,10 @@ public final class Faces {
 		ServerChunkEvents.CHUNK_LOAD.register((level, chunk) -> {
 			ChunkFaces faces = chunk.getAttached(ModContent.CHUNK_FACES);
 			if (faces != null) {
-				faces.all().forEach((pos, sides) -> sides.forEach((side, face) -> start(level, pos, side, face)));
+				faces.all().forEach((pos, sides) -> {
+					sides.forEach((side, face) -> start(level, pos, side, face));
+					updateLight(level, pos, sides);
+				});
 			}
 		});
 		// Vanilla saves the chunk straight after this, so anything thrown here would lose what was built in it.
@@ -208,8 +244,15 @@ public final class Faces {
 			if (furnaces != null) {
 				furnaces.removeIf(furnace -> chunk.getPos().equals(new ChunkPos(furnace.getBlockPos())));
 			}
+			ChunkFaces faces = chunk.getAttached(ModContent.CHUNK_FACES);
+			if (faces != null) {
+				faces.all().keySet().forEach(pos -> FaceLight.forget(level, pos));
+			}
 		});
-		ServerWorldEvents.UNLOAD.register((server, level) -> FURNACES.remove(level));
+		ServerWorldEvents.UNLOAD.register((server, level) -> {
+			FURNACES.remove(level);
+			FaceLight.forget(level);
+		});
 		ServerTickEvents.END_WORLD_TICK.register(level -> {
 			for (FaceFurnace furnace : List.copyOf(FURNACES.getOrDefault(level, Set.of()))) {
 				if (level.shouldTickBlocksAt(furnace.getBlockPos())) {

@@ -12,12 +12,13 @@ import skindeep.Faces;
 
 /**
  * Wherever vanilla asks "which block is this entity standing on?", the answer is the face stuck to its top.
- * Vanilla's own slime, ice and magma code then does the rest. This one covers landing, bouncing, burning and footsteps.
+ * Vanilla's own slime, ice and magma code then does the rest. This one covers landing, bouncing, burning, footsteps and
+ * wading through honey.
  */
 @Mixin(Entity.class)
 public class EntityMixin {
 	@WrapOperation(
-		method = {"move", "spawnSprintParticle"},
+		method = {"move", "spawnSprintParticle", "getBlockSpeedFactor", "getBlockJumpFactor"},
 		at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;getBlockState(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;")
 	)
 	private BlockState skindeep$standOnFace(Level level, BlockPos pos, Operation<BlockState> original) {

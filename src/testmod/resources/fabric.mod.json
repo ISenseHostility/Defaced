@@ -4,8 +4,10 @@
   "version": "1.0.0",
   "name": "Skin Deep tests",
   "entrypoints": {
-    "fabric-gametest": ["skindeep.test.FaceTests", "skindeep.test.MobFaceTests", "skindeep.test.BlankTests"],
-    "client": ["skindeep.test.BlockDemo", "skindeep.test.MobDemo", "skindeep.test.BlankDemo", "skindeep.test.SavingDemo", "skindeep.test.DrawingDemo"]
+    "fabric-gametest": ["skindeep.test.FaceTests",
+      "skindeep.test.WorkingFaceTests", "skindeep.test.MobFaceTests", "skindeep.test.BlankTests"],
+    "client": ["skindeep.test.BlockDemo", "skindeep.test.MobDemo", "skindeep.test.BlankDemo", "skindeep.test.SavingDemo", "skindeep.test.DrawingDemo",
+      "skindeep.test.WorkshopDemo", "skindeep.test.ShadersDemo", "skindeep.test.HostDemo", "skindeep.test.GuestDemo"]
   },
   "depends": { "skindeep": "*" }
 }

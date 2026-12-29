@@ -48,7 +48,7 @@ public abstract class SectionCompilerMixin {
 		@Local(ordinal = 2) BlockPos pos, @Local Map<RenderType, BufferBuilder> layers
 	) {
 		if (!ClientFaces.at(pos).isEmpty()) {
-			FaceRenderer.render(region, pos, getOrBeginLayer(layers, buffers, RenderType.cutout()));
+			FaceRenderer.render(region, pos, block -> getOrBeginLayer(layers, buffers, RenderType.cutout()));
 		}
 	}
 }

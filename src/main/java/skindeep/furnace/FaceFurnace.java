@@ -12,13 +12,14 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.entity.FurnaceBlockEntity;
 import net.minecraft.world.phys.Vec3;
+import skindeep.FaceContainer;
 import skindeep.Faces;
 
 /**
  * A real furnace that lives behind a face instead of in a block. It reuses vanilla's furnace, so recipes, fuel,
  * experience and the screen all behave normally. The level doesn't know about it, so {@link Faces} ticks it.
  */
-public final class FaceFurnace extends FurnaceBlockEntity {
+public final class FaceFurnace extends FurnaceBlockEntity implements FaceContainer {
 	private final ServerLevel serverLevel;
 	private final Direction side;
 	private boolean takenDown;
@@ -30,14 +31,15 @@ public final class FaceFurnace extends FurnaceBlockEntity {
 		setLevel(level);
 	}
 
-	public boolean isBurning() {
+	@Override
+	public boolean isActive() {
 		return dataAccess.get(DATA_LIT_TIME) > 0;
 	}
 
 	public void tick() {
-		boolean wasBurning = isBurning();
+		boolean wasBurning = isActive();
 		AbstractFurnaceBlockEntity.serverTick(serverLevel, worldPosition, getBlockState(), this);
-		if (isBurning()) {
+		if (isActive()) {
 			serverLevel.getChunkAt(worldPosition).setUnsaved(true);
 			if (serverLevel.random.nextInt(12) == 0) {
 				Vec3 front = Vec3.atCenterOf(worldPosition).relative(side, 0.55);
@@ -45,16 +47,22 @@ public final class FaceFurnace extends FurnaceBlockEntity {
 				serverLevel.sendParticles(ParticleTypes.FLAME, front.x, front.y - 0.2, front.z, 1, 0.1, 0.0, 0.1, 0.0);
 			}
 		}
-		if (wasBurning != isBurning()) {
+		if (wasBurning != isActive()) {
 			Faces.changed(serverLevel, worldPosition);
 		}
 	}
 
+	@Override
 	public CompoundTag save() {
 		return saveCustomOnly(serverLevel.registryAccess());
 	}
 
-	/** Drops everything inside and closes any open screens. */
+	@Override
+	public void load(CompoundTag saved) {
+		loadCustomOnly(saved, serverLevel.registryAccess());
+	}
+
+	@Override
 	public void takeDown(BlockPos dropAt) {
 		takenDown = true;
 		Containers.dropContents(serverLevel, dropAt, this);

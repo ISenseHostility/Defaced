@@ -1,5 +1,6 @@
 package skindeep.test;
 
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import net.minecraft.client.gui.screens.inventory.FurnaceScreen;
@@ -30,11 +31,13 @@ import skindeep.ClientFaces;
 import skindeep.FaceType;
 import skindeep.Faces;
 import skindeep.ModContent;
+import skindeep.furnace.FaceFurnace;
 
-/** Peels and sticks every block face, uses them, and checks what a player would notice. */
+/** Peels and sticks the first five block faces, uses them, and checks what a player would notice. WorkshopDemo has the rest. */
 public class BlockDemo extends Script {
 	private static final String NORMAL_WORLD = "skin-deep-normal";
 	private static final int WALL_Z = 9;
+	private static final List<FaceType> FACES = List.of(FaceType.FURNACE, FaceType.GLASS, FaceType.SLIME, FaceType.ICE, FaceType.MAGMA);
 
 	public BlockDemo() {
 		super("blocks");
@@ -45,7 +48,7 @@ public class BlockDemo extends Script {
 		openFlatWorld();
 		after(1, () -> onServer(level -> {
 			fill(level, -6, GROUND, WALL_Z, 6, GROUND + 3, WALL_Z, Blocks.DIRT);
-			for (FaceType type : FaceType.values()) {
+			for (FaceType type : FACES) {
 				level.setBlockAndUpdate(source(type), type.sourceState());
 			}
 		}));
@@ -53,7 +56,7 @@ public class BlockDemo extends Script {
 		// 1. Peel all five blocks and stick their faces on a dirt wall, by actually right-clicking.
 		after(5, () -> stand(0.5, GROUND, 3.2, 0, 8));
 		shoot("1-before");
-		for (FaceType type : FaceType.values()) {
+		for (FaceType type : FACES) {
 			after(2, () -> {
 				stand(source(type).getX() + 0.5, GROUND, 5.5, 0, 0);
 				hold(new ItemStack(ModContent.PEELER));
@@ -74,7 +77,7 @@ public class BlockDemo extends Script {
 		after(5, () -> {
 			check(client.screen instanceof FurnaceScreen, "right-clicking the furnace face opens a furnace");
 			onServer(level -> {
-				var furnace = Faces.getStuck(level, target(FaceType.FURNACE), Direction.NORTH).furnace();
+				var furnace = (FaceFurnace) Faces.getStuck(level, target(FaceType.FURNACE), Direction.NORTH).container();
 				furnace.setItem(0, new ItemStack(Items.RAW_IRON, 16));
 				furnace.setItem(1, new ItemStack(Items.COAL, 4));
 			});
@@ -150,7 +153,7 @@ public class BlockDemo extends Script {
 			var inventory = serverPlayer().getInventory();
 			inventory.clearContent();
 			inventory.setItem(0, new ItemStack(ModContent.PEELER));
-			for (FaceType type : FaceType.values()) {
+			for (FaceType type : FACES) {
 				ItemStack loaded = new ItemStack(ModContent.PEELER);
 				loaded.set(ModContent.HELD_FACE, type);
 				inventory.setItem(1 + type.ordinal(), loaded);
@@ -189,13 +192,13 @@ public class BlockDemo extends Script {
 		after(20, () -> reopenWorld());
 		when("world again", 2400, this::inWorld, () -> { });
 		after(60, () -> {
-			for (FaceType type : FaceType.values()) {
+			for (FaceType type : FACES) {
 				check(ClientFaces.get(client.level, target(type), Direction.NORTH) == type, type + " face is still there after reloading");
 			}
 			onServer(level -> {
-				var furnace = Faces.getStuck(level, target(FaceType.FURNACE), Direction.NORTH).furnace();
+				var furnace = (FaceFurnace) Faces.getStuck(level, target(FaceType.FURNACE), Direction.NORTH).container();
 				check(furnace.getItem(2).is(Items.IRON_INGOT), "the furnace face kept its " + furnace.getItem(2));
-				check(furnace.isBurning(), "and is still burning");
+				check(furnace.isActive(), "and is still burning");
 			});
 		});
 		shoot("9-reloaded");

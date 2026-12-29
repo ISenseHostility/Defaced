@@ -6,12 +6,18 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
@@ -128,16 +134,49 @@ final class FaceInteractions {
 			return InteractionResult.SUCCESS;
 		}
 
+		FaceType face = Faces.get(level, pos, side);
 		// Sneaking with something in hand places blocks against the face, just like a normal furnace.
 		boolean placing = player.isSecondaryUseActive() && !(player.getMainHandItem().isEmpty() && player.getOffhandItem().isEmpty());
-		if (!placing && Faces.get(level, pos, side) == FaceType.FURNACE) {
-			StuckFace face = level.isClientSide ? null : Faces.getStuck(level, pos, side);
-			if (face != null && face.furnace() != null) {
-				player.openMenu(face.furnace());
+		if (face == null || placing) {
+			return InteractionResult.PASS;
+		}
+		if (face == FaceType.TNT && (stack.is(Items.FLINT_AND_STEEL) || stack.is(Items.FIRE_CHARGE))) {
+			if (level instanceof ServerLevel serverLevel && level.mayInteract(player, pos)) {
+				player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
+				FaceTnt.light(serverLevel, pos, side, player);
+				if (stack.is(Items.FLINT_AND_STEEL)) {
+					stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
+				} else {
+					stack.consume(1, player);
+				}
+			}
+			return InteractionResult.SUCCESS;
+		}
+		if (face.opens()) {
+			if (!level.isClientSide) {
+				open(player, level, pos, side);
 			}
 			return InteractionResult.SUCCESS;
 		}
 		return InteractionResult.PASS;
+	}
+
+	private static void open(Player player, Level level, BlockPos pos, Direction side) {
+		StuckFace face = Faces.getStuck(level, pos, side);
+		if (face == null) {
+			return;
+		}
+		if (face.type() == FaceType.CRAFTING_TABLE) {
+			player.openMenu(new SimpleMenuProvider((id, inventory, user) -> new CraftingMenu(id, inventory, ContainerLevelAccess.create(level, pos)) {
+				@Override
+				public boolean stillValid(Player user) {
+					return Faces.getStuck(level, pos, side) == face && user.canInteractWithBlock(pos, 4.0);
+				}
+			}, Component.translatable("container.crafting")));
+			player.awardStat(Stats.INTERACT_WITH_CRAFTING_TABLE);
+		} else if (face.container() != null) {
+			player.openMenu(face.container());
+		}
 	}
 
 	private static void usePeeler(Player player, ServerLevel level, ItemStack peeler, BlockPos pos, Direction side) {

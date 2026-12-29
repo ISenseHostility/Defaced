@@ -4,8 +4,11 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "AbstractFurnaceBlockEntityMixin",
+    "BlockLightEngineMixin",
+    "BlockStateBaseMixin",
     "EntityMixin",
     "ItemEntityMixin",
+    "LightEngineAccessor",
     "LivingEntityMixin",
     "LoyalMobMixin",
     "MobMixin",

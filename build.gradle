@@ -38,8 +38,8 @@ loom {
 			vmArg "-Dfabric-api.gametest.report-file=${layout.buildDirectory.get()}/gametest.xml"
 			runDir 'build/gametest'
 		}
-		// Plays scripted demos in the real client and saves screenshots: runBlocksDemo, runMobsDemo, runBlankDemo, runSavingDemo, runDrawingDemo
-		['blocks', 'mobs', 'blank', 'saving', 'drawing'].each { script ->
+		// Plays scripted demos in the real client and saves screenshots: runBlocksDemo, runWorkshopDemo and so on. Host and guest play together.
+		['blocks', 'workshop', 'mobs', 'blank', 'saving', 'drawing', 'shaders', 'host', 'guest'].each { script ->
 			create("${script}Demo") {
 				client()
 				name "Scripted demo: ${script}"

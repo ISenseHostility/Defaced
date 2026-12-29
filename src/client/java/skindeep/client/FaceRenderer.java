@@ -1,6 +1,7 @@
 package skindeep.client;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.util.function.Function;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -18,8 +19,6 @@ import skindeep.FaceType;
 
 /** Draws stuck faces into the chunk mesh, in place of the side of the block they cover. */
 public final class FaceRenderer {
-	private static final int FULL_BRIGHT = 0xF000F0;
-
 	// Corners per side as x,y,z: top left, bottom left, bottom right, top right, as seen from the front.
 	private static final float[][] CORNERS = {
 		{0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 1}, // down
@@ -56,13 +55,16 @@ public final class FaceRenderer {
 		return window == null ? pos : pos.relative(window);
 	}
 
-	public static void render(BlockAndTintGetter region, BlockPos pos, VertexConsumer buffer) {
+	/** @param buffers where to draw a face that came from this block */
+	public static void render(BlockAndTintGetter region, BlockPos pos, Function<BlockState, VertexConsumer> buffers) {
 		for (FaceSync.Side face : ClientFaces.at(pos)) {
 			BlockPos front = pos.relative(face.side());
 			BlockState inFront = region.getBlockState(front);
 			if (!inFront.isSolidRender(region, front) || ClientFaces.windowSide(front) != null) {
-				int light = face.type() == FaceType.MAGMA || face.lit() ? FULL_BRIGHT : LevelRenderer.getLightColor(region, front);
-				quad(buffer, pos, face.side(), sprite(face), region.getShade(face.side(), true), light);
+				// As bright as the block it came from would be in this light: a jack o'lantern glows and magma is always bright.
+				BlockState source = face.type().sourceState(face.active());
+				int light = LevelRenderer.getLightColor(region, source, front);
+				quad(buffers.apply(source), pos, face.side(), sprite(face), region.getShade(face.side(), true), light);
 			}
 		}
 	}
@@ -85,11 +87,17 @@ public final class FaceRenderer {
 
 	private static TextureAtlasSprite sprite(FaceSync.Side face) {
 		String texture = switch (face.type()) {
-			case FURNACE -> face.lit() ? "furnace_front_on" : "furnace_front";
+			case FURNACE -> face.active() ? "furnace_front_on" : "furnace_front";
 			case GLASS -> "glass";
 			case SLIME -> "slime_block";
 			case ICE -> "ice";
 			case MAGMA -> "magma";
+			case CRAFTING_TABLE -> "crafting_table_front";
+			case BARREL -> face.active() ? "barrel_top_open" : "barrel_top";
+			case JACK_O_LANTERN -> "jack_o_lantern";
+			case REDSTONE -> "redstone_block";
+			case TNT -> "tnt_side";
+			case HONEY -> "honey_block_top";
 		};
 		return Minecraft.getInstance().getModelManager().getAtlas(TextureAtlas.LOCATION_BLOCKS)
 			.getSprite(ResourceLocation.withDefaultNamespace("block/" + texture));

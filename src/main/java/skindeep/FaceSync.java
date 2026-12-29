@@ -12,11 +12,11 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /** Tells a client the complete set of faces on each listed block. An empty list of sides clears that block. */
 public record FaceSync(List<BlockFaces> blocks) implements CustomPacketPayload {
-	public record Side(Direction side, FaceType type, boolean lit) {
+	public record Side(Direction side, FaceType type, boolean active) {
 		static final StreamCodec<RegistryFriendlyByteBuf, Side> STREAM_CODEC = StreamCodec.composite(
 			Direction.STREAM_CODEC, Side::side,
 			FaceType.STREAM_CODEC, Side::type,
-			ByteBufCodecs.BOOL, Side::lit,
+			ByteBufCodecs.BOOL, Side::active,
 			Side::new);
 	}
 
@@ -28,7 +28,7 @@ public record FaceSync(List<BlockFaces> blocks) implements CustomPacketPayload {
 
 		public static BlockFaces of(BlockPos pos, Map<Direction, StuckFace> faces) {
 			List<Side> sides = new ArrayList<>();
-			faces.forEach((side, face) -> sides.add(new Side(side, face.type(), face.isLit())));
+			faces.forEach((side, face) -> sides.add(new Side(side, face.type(), face.isActive())));
 			return new BlockFaces(pos, sides);
 		}
 	}

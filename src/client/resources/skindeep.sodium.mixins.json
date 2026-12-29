@@ -6,6 +6,7 @@
   "client": [
     "BlockOcclusionCacheMixin",
     "ChunkBuilderMeshingTaskMixin",
+    "ChunkVertexConsumerAccessor",
     "LightDataAccessMixin"
   ],
   "injectors": { "defaultRequire": 1 }

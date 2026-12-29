@@ -27,6 +27,7 @@ public final class ClientFaces {
 	private ClientFaces() {
 	}
 
+	/** Called on the client's main thread. */
 	public static void accept(Level current, FaceSync.BlockFaces block) {
 		if (level != current) {
 			clear();
@@ -37,6 +38,15 @@ public final class ClientFaces {
 		} else {
 			MAYBE[cube(block.pos().getX(), block.pos().getY(), block.pos().getZ())] = true;
 			FACES.put(block.pos().immutable(), List.copyOf(block.sides()));
+		}
+		for (Direction side : Direction.values()) {
+			int emission = 0;
+			for (FaceSync.Side face : block.sides()) {
+				if (face.side() == side) {
+					emission = face.type().sourceState(face.active()).getLightEmission();
+				}
+			}
+			FaceLight.set(current, block.pos(), side, emission);
 		}
 	}
 
@@ -82,13 +92,22 @@ public final class ClientFaces {
 
 	public static void forgetChunk(Level from, ChunkPos chunk) {
 		if (from == level) {
-			FACES.keySet().removeIf(pos -> chunk.equals(new ChunkPos(pos)));
+			FACES.keySet().removeIf(pos -> {
+				boolean gone = chunk.equals(new ChunkPos(pos));
+				if (gone) {
+					FaceLight.forget(from, pos);
+				}
+				return gone;
+			});
 		}
 	}
 
 	public static void clear() {
 		FACES.clear();
 		Arrays.fill(MAYBE, false);
+		if (level != null) {
+			FaceLight.forget(level);
+		}
 		level = null;
 	}
 }

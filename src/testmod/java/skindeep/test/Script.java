@@ -2,14 +2,20 @@ package skindeep.test;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.NativeImage;
+import java.io.File;
+import java.io.IOException;
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.Objects;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.regex.Pattern;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.loader.api.FabricLoader;
@@ -120,7 +126,7 @@ public abstract class Script implements ClientModInitializer {
 	}
 
 	protected ServerPlayer serverPlayer() {
-		return client.getSingleplayerServer().getPlayerList().getPlayers().getFirst();
+		return client.getSingleplayerServer().getPlayerList().getPlayer(client.player.getUUID());
 	}
 
 	protected void stand(double x, double y, double z, float yaw, float pitch) {
@@ -166,10 +172,43 @@ public abstract class Script implements ClientModInitializer {
 		BlockPos.betweenClosed(x1, y1, z1, x2, y2, z2).forEach(p -> level.setBlockAndUpdate(p.immutable(), block.defaultBlockState()));
 	}
 
+	// ---- two games playing together ----
+
+	private static Path signal(String word) {
+		return Path.of(System.getProperty("skindeep.signals", "../signals"), word);
+	}
+
+	/** Clears what was said in earlier games. */
+	protected void forgetSignals() {
+		after(0, () -> {
+			File[] old = signal("").toFile().listFiles(File::isFile);
+			for (File word : old == null ? new File[0] : old) {
+				word.delete();
+			}
+		});
+	}
+
+	/** Tells the other game that this one has got this far. */
+	protected void say(String word) {
+		after(0, () -> {
+			try {
+				Files.createDirectories(signal(word).getParent());
+				Files.writeString(signal(word), "");
+			} catch (IOException e) {
+				throw new UncheckedIOException(e);
+			}
+		});
+	}
+
+	/** Waits until the other game has said this. */
+	protected void hear(String word) {
+		when("the other player: " + word, 3000, () -> Files.exists(signal(word)), () -> { });
+	}
+
 	// ---- parts every script needs ----
 
-	/** Gets from the first screen into a new flat world. */
-	protected void openFlatWorld() {
+	/** Waits for the game to start, and picks settings that suit a script. */
+	protected void openTitleScreen() {
 		// On a first launch this may be the accessibility welcome screen rather than the title.
 		when("first screen", 2400, () -> client.screen != null && client.getOverlay() == null, () -> {
 			client.options.pauseOnLostFocus = false;
@@ -179,7 +218,13 @@ public abstract class Script implements ClientModInitializer {
 			client.resizeDisplay();
 			client.setScreen(new TitleScreen());
 		});
-		when("title screen", 100, () -> client.screen instanceof TitleScreen, () ->
+		when("title screen", 100, () -> client.screen instanceof TitleScreen, () -> { });
+	}
+
+	/** Gets from the first screen into a new flat world. */
+	protected void openFlatWorld() {
+		openTitleScreen();
+		after(0, () ->
 			client.createWorldOpenFlows().createFreshLevel(world,
 				new LevelSettings(world, GameType.CREATIVE, false, Difficulty.NORMAL, true, new GameRules(), WorldDataConfiguration.DEFAULT),
 				new WorldOptions(1L, false, false),
@@ -210,6 +255,9 @@ public abstract class Script implements ClientModInitializer {
 		return client.level != null && client.player != null && client.screen == null && client.getOverlay() == null;
 	}
 
+	/** This mod's own classes and what it adds to the game's, but not these scripts, which are in the way whenever they open a world. */
+	private static final Pattern OURS = Pattern.compile("skindeep(?!\\.test\\.)[.$]");
+
 	/** Collects errors the game logs instead of crashing, if this mod is anywhere in them. */
 	private static void watchLog() {
 		AbstractAppender appender = new AbstractAppender("skindeep-demo", null, null, true, Property.EMPTY_ARRAY) {
@@ -218,7 +266,7 @@ public abstract class Script implements ClientModInitializer {
 				if (event.getLevel().isMoreSpecificThan(org.apache.logging.log4j.Level.WARN) && event.getThrown() != null) {
 					StringWriter trace = new StringWriter();
 					event.getThrown().printStackTrace(new PrintWriter(trace));
-					if (trace.toString().contains("skindeep.")) {
+					if (OURS.matcher(trace.toString()).find()) {
 						ERRORS.add(event.getMessage().getFormattedMessage());
 					}
 				}

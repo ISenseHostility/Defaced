@@ -1,6 +1,6 @@
 """Writes the item models for every face. Run from the project root: python3 tools/make_models.py
 
-The order of both lists must match FaceType and MobFace. Block faces are numbered from 1 and mob faces from 11,
+The order of both lists must match FaceType and MobFace. Block faces are numbered from 1 and mob faces from 51,
 in hundredths, which is how SkinDeepClient tells the Peeler which face to show.
 
 Mob faces are cut out of the player's own copy of the game (see atlases/blocks.json), so none of Mojang's art is
@@ -12,7 +12,11 @@ from pathlib import Path
 ASSETS = Path("src/main/resources/assets")
 MODELS = ASSETS / "skindeep/models/item"
 
-BLOCKS = [("furnace", "furnace_front"), ("glass", "glass"), ("slime", "slime_block"), ("ice", "ice"), ("magma", "magma")]
+BLOCKS = [
+    ("furnace", "furnace_front"), ("glass", "glass"), ("slime", "slime_block"), ("ice", "ice"), ("magma", "magma"),
+    ("crafting_table", "crafting_table_front"), ("barrel", "barrel_top"), ("jack_o_lantern", "jack_o_lantern"),
+    ("redstone", "redstone_block"), ("tnt", "tnt_side"), ("honey", "honey_block_top"),
+]
 # name, texture, where the front of the head starts
 MOBS = [
     ("creeper", "creeper/creeper", 8, 8), ("zombie", "zombie/zombie", 8, 8), ("husk", "zombie/husk", 8, 8),
@@ -100,7 +104,7 @@ for i, (name, *_) in enumerate(MOBS):
     write(MODELS / f"{name}_face.json", {
         "gui_light": "front", "textures": mob_textures(name),
         "elements": mob_panels(name, [0, 0, 7.5], [16, 16, 8.5]), "display": MASK_DISPLAY})
-    peeler(name, 11 + i, mob_textures(name), mob_panels(name, *BLADE))
+    peeler(name, 51 + i, mob_textures(name), mob_panels(name, *BLADE))
 
 # Drawn by PlayerFaceRenderer, because the picture depends on whose face it is.
 write(MODELS / "player_face.json", {"parent": "minecraft:builtin/entity", "gui_light": "front", "display": MASK_DISPLAY})
