@@ -2,7 +2,7 @@
 
 ## 0.6.0
 
-- The mod is now called Defaced. It used to be Skin Deep. Take the old file out when you put this one in, and your worlds keep everything.
+- The mod is now called Defaced. It used to be Skin Deep. Take the old file out when you put this one in. Your worlds keep all faces, blank blocks and items from it.
 - It now runs on Minecraft 1.20.1, 1.21.1 and 26.1.2, on Fabric, Forge and NeoForge. These are its LTS versions: every update comes out for all of them.
 - Works with Embeddium and Oculus on 1.20.1, and with Sodium 0.9 on 26.1.2.
 - Everything in your world is kept when you update from an older version, and when the world moves to a newer Minecraft: faces and what is inside them, blank blocks, peeled mobs and stolen faces.
