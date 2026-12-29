@@ -1,6 +1,7 @@
 package skindeep.blank;
 
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -29,6 +30,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
+import skindeep.Compat;
 import skindeep.MobFaceItem;
 
 /**
@@ -36,6 +38,12 @@ import skindeep.MobFaceItem;
  * so saving it and showing it to players is left to vanilla.
  */
 public class TheBlank extends Monster {
+	/** Only on solid ground. */
+	//? if >=1.21 {
+	public static final net.minecraft.world.entity.SpawnPlacementType PLACEMENT = net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND;
+	//?} else {
+	/*public static final net.minecraft.world.entity.SpawnPlacements.Type PLACEMENT = net.minecraft.world.entity.SpawnPlacements.Type.ON_GROUND;
+	*///?}
 	/** How long the outline of a fleeing thief shows through walls. */
 	private static final int GLOW_TICKS = 20 * 20;
 	/** How long one that has had its face peeled off waits before trying again. */
@@ -63,7 +71,7 @@ public class TheBlank extends Monster {
 		goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 12));
 		goalSelector.addGoal(7, new RandomLookAroundGoal(this));
 		targetSelector.addGoal(1, new HurtByTargetGoal(this));
-		targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, target -> wants((Player) target)));
+		targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, (target/*? if >=26 {*//*, level*//*?}*/) -> wants((Player) target)));
 	}
 
 	// ---- wanting and taking faces ----
@@ -92,11 +100,11 @@ public class TheBlank extends Monster {
 		}
 		if (wearsMobFace(player)) {
 			ItemStack worn = player.getItemBySlot(EquipmentSlot.HEAD).copyAndClear();
-			player.displayClientMessage(Component.translatable("message.skindeep.lost_mask", worn.getHoverName()), true);
+			Compat.tell(player, Component.translatable("message.skindeep.lost_mask", worn.getHoverName()));
 			putOn(worn);
 		} else if (!Faceless.is(player)) {
 			Faceless.loseFace(player);
-			player.displayClientMessage(Component.translatable("message.skindeep.lost_face"), true);
+			Compat.tell(player, Component.translatable("message.skindeep.lost_face"));
 			putOn(PlayerFaceItem.of(player));
 			addEffect(new MobEffectInstance(MobEffects.GLOWING, GLOW_TICKS));
 		}
@@ -119,8 +127,8 @@ public class TheBlank extends Monster {
 	}
 
 	@Override
-	public boolean doHurtTarget(Entity target) {
-		boolean touched = super.doHurtTarget(target);
+	public boolean doHurtTarget(/*? if >=26 {*//*ServerLevel level, *//*?}*/Entity target) {
+		boolean touched = super.doHurtTarget(/*? if >=26 {*//*level, *//*?}*/target);
 		if (touched && target instanceof ServerPlayer player && player.isAlive()) {
 			takeFace(player);
 		}
@@ -134,8 +142,8 @@ public class TheBlank extends Monster {
 	}
 
 	@Override
-	protected void customServerAiStep() {
-		super.customServerAiStep();
+	protected void customServerAiStep(/*? if >=26 {*//*ServerLevel level*//*?}*/) {
+		super.customServerAiStep(/*? if >=26 {*//*level*//*?}*/);
 		if (sulking > 0) {
 			sulking--;
 		}
@@ -150,22 +158,29 @@ public class TheBlank extends Monster {
 
 	@Override
 	public void checkDespawn() {
-		if (level().getDifficulty() == Difficulty.PEACEFUL) {
-			dropFace();
+		if (level().getDifficulty() == Difficulty.PEACEFUL && level() instanceof ServerLevel level) {
+			dropFace(level);
 		}
 		super.checkDespawn();
 	}
 
 	/** Runs whether or not mobs are allowed to drop loot. */
 	@Override
+	//? if >=26 {
+	/*protected void dropEquipment(ServerLevel level) {
+		super.dropEquipment(level);
+	*///?} else {
 	protected void dropEquipment() {
 		super.dropEquipment();
-		dropFace();
+	//?}
+		if (level() instanceof ServerLevel here) {
+			dropFace(here);
+		}
 	}
 
-	private void dropFace() {
+	private void dropFace(ServerLevel level) {
 		if (hasFace()) {
-			ItemEntity dropped = spawnAtLocation(face().copyAndClear());
+			ItemEntity dropped = spawnAtLocation(/*? if >=26 {*//*level, *//*?}*/face().copyAndClear());
 			if (dropped != null) {
 				dropped.setUnlimitedLifetime();
 			}

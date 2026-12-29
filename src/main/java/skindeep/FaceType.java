@@ -1,18 +1,13 @@
 package skindeep;
 
 import com.mojang.serialization.Codec;
-import io.netty.buffer.ByteBuf;
-import java.util.function.IntFunction;
 import net.minecraft.core.Direction;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.util.ByIdMap;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.Property;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -35,16 +30,14 @@ public enum FaceType implements StringRepresentable {
 	HONEY("honey", Blocks.HONEY_BLOCK, null);
 
 	public static final Codec<FaceType> CODEC = StringRepresentable.fromEnum(FaceType::values);
-	private static final IntFunction<FaceType> BY_ID = ByIdMap.continuous(FaceType::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
-	public static final StreamCodec<ByteBuf, FaceType> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, FaceType::ordinal);
 
 	private final String name;
 	private final Block source;
 	/** Says which side of the source block has the face on it. Null if they all do. */
 	@Nullable
-	private final DirectionProperty front;
+	private final Property<Direction> front;
 
-	FaceType(String name, Block source, @Nullable DirectionProperty front) {
+	FaceType(String name, Block source, @Nullable Property<Direction> front) {
 		this.name = name;
 		this.source = source;
 		this.front = front;

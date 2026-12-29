@@ -15,7 +15,7 @@ public final class MobFaces {
 	/** The face this mob has lost, or null if it still has it. Known to clients too. */
 	@Nullable
 	public static MobFace lost(LivingEntity mob) {
-		return mob.getAttached(ModContent.LOST_FACE);
+		return ((FaceOwner) mob).skindeep$lostFace();
 	}
 
 	/** Peels a mob's face off, leaving it blind. Null if it has none, or none that comes off. */
@@ -25,7 +25,7 @@ public final class MobFaces {
 		if (face == null || lost(mob) != null) {
 			return null;
 		}
-		mob.setAttached(ModContent.LOST_FACE, face);
+		FaceOwner.change(mob, face, false);
 		mob.setTarget(null);
 		mob.setLastHurtByMob(null);
 		play(mob, SoundEvents.AXE_STRIP);
@@ -37,7 +37,7 @@ public final class MobFaces {
 		if (lost(mob) != face) {
 			return false;
 		}
-		mob.removeAttached(ModContent.LOST_FACE);
+		FaceOwner.change(mob, null, false);
 		play(mob, SoundEvents.SLIME_BLOCK_PLACE);
 		return true;
 	}

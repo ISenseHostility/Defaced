@@ -56,6 +56,16 @@ public final class ClientFaces {
 			|| MAYBE[cube(pos.getX() + side.getStepX(), pos.getY() + side.getStepY(), pos.getZ() + side.getStepZ())];
 	}
 
+	/** The same for all sides of this block at once. */
+	public static boolean maybeAround(BlockPos pos) {
+		for (Direction side : Direction.values()) {
+			if (maybeAt(pos, side)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	public static List<FaceSync.Side> at(BlockPos pos) {
 		return MAYBE[cube(pos.getX(), pos.getY(), pos.getZ())] ? FACES.getOrDefault(pos, List.of()) : List.of();
 	}
@@ -93,7 +103,7 @@ public final class ClientFaces {
 	public static void forgetChunk(Level from, ChunkPos chunk) {
 		if (from == level) {
 			FACES.keySet().removeIf(pos -> {
-				boolean gone = chunk.equals(new ChunkPos(pos));
+				boolean gone = chunk.equals(Compat.chunkAt(pos));
 				if (gone) {
 					FaceLight.forget(from, pos);
 				}

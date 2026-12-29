@@ -1,7 +1,5 @@
 package skindeep;
 
-import net.fabricmc.fabric.api.event.player.UseBlockCallback;
-import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -11,7 +9,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerLevelAccess;
@@ -20,21 +17,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.EntityHitResult;
-import org.jetbrains.annotations.Nullable;
 import skindeep.blank.TheBlank;
 
-/** Right-clicks. These run before the block's own, so a Peeler can work on a furnace without opening it. */
-final class FaceInteractions {
+/** Right-clicks, on both sides. Anything but PASS is final. These run before the block's own, so a Peeler can work on a furnace without opening it. */
+public final class FaceInteractions {
 	private FaceInteractions() {
 	}
 
-	static void register() {
-		UseBlockCallback.EVENT.register(FaceInteractions::onUseBlock);
-		UseEntityCallback.EVENT.register(FaceInteractions::onUseEntity);
-	}
-
-	private static InteractionResult onUseEntity(Player player, Level level, InteractionHand hand, Entity entity, @Nullable EntityHitResult hit) {
+	public static InteractionResult onUseEntity(Player player, Level level, InteractionHand hand, Entity entity) {
 		if (player.isSpectator() || !(entity instanceof Mob mob) || !mob.isAlive()) {
 			return InteractionResult.PASS;
 		}
@@ -43,13 +33,13 @@ final class FaceInteractions {
 			return onUseBlank(player, level, blank, stack);
 		}
 		if (stack.getItem() instanceof MobFaceItem item && MobFaces.lost(mob) != null) {
-			if (!level.isClientSide && giveBack(player, mob, item.face())) {
-				stack.consume(1, player);
+			if (!level.isClientSide() && giveBack(player, mob, item.face())) {
+				Compat.useOne(stack, player);
 			}
 			return InteractionResult.SUCCESS;
 		}
 		if (stack.getItem() instanceof PeelerItem) {
-			if (!level.isClientSide) {
+			if (!level.isClientSide()) {
 				usePeeler(player, mob, stack);
 			}
 			// Leaves riding, trading and so on alone for mobs a Peeler can't do anything with.
@@ -60,20 +50,21 @@ final class FaceInteractions {
 
 	/** The Blank can be peeled again and again, and takes any face it is offered. */
 	private static InteractionResult onUseBlank(Player player, Level level, TheBlank blank, ItemStack stack) {
-		boolean offered = stack.getItem() instanceof MobFaceItem || stack.has(ModContent.HELD_MOB_FACE);
+		boolean offered = stack.getItem() instanceof MobFaceItem || HeldFace.mob(stack) != null;
 		if (!offered && !(stack.getItem() instanceof PeelerItem)) {
 			return InteractionResult.PASS;
 		}
-		if (level.isClientSide) {
+		if (level.isClientSide()) {
 			return InteractionResult.SUCCESS;
 		}
 		if (offered && blank.hasFace()) {
 			tell(player, "message.skindeep.mob_has_face");
-		} else if (stack.has(ModContent.HELD_MOB_FACE)) {
-			blank.putOn(ModContent.looseFace(stack.remove(ModContent.HELD_MOB_FACE)));
+		} else if (HeldFace.mob(stack) != null) {
+			blank.putOn(HeldFace.asItem(stack));
+			HeldFace.clear(stack);
 		} else if (offered) {
-			blank.putOn(stack.consumeAndReturn(1, player));
-		} else if (stack.has(ModContent.HELD_FACE)) {
+			blank.putOn(Compat.useOne(stack, player));
+		} else if (HeldFace.block(stack) != null) {
 			tell(player, "message.skindeep.block_face_on_mob");
 		} else if (blank.hasFace()) {
 			player.getInventory().placeItemBackInInventory(blank.peel());
@@ -84,18 +75,18 @@ final class FaceInteractions {
 	}
 
 	private static void usePeeler(Player player, Mob mob, ItemStack peeler) {
-		MobFace held = peeler.get(ModContent.HELD_MOB_FACE);
+		MobFace held = HeldFace.mob(peeler);
 		if (held != null) {
 			if (giveBack(player, mob, held)) {
-				peeler.remove(ModContent.HELD_MOB_FACE);
+				HeldFace.clear(peeler);
 			}
-		} else if (peeler.has(ModContent.HELD_FACE)) {
+		} else if (HeldFace.block(peeler) != null) {
 			tell(player, "message.skindeep.block_face_on_mob");
 		} else {
 			boolean faceless = MobFaces.lost(mob) != null;
 			MobFace peeled = MobFaces.peel(mob);
 			if (peeled != null) {
-				peeler.set(ModContent.HELD_MOB_FACE, peeled);
+				HeldFace.set(peeler, peeled);
 			} else {
 				tell(player, faceless ? "message.skindeep.already_faceless" : "message.skindeep.wont_come_off");
 			}
@@ -110,7 +101,7 @@ final class FaceInteractions {
 		return false;
 	}
 
-	private static InteractionResult onUseBlock(Player player, Level level, InteractionHand hand, BlockHitResult hit) {
+	public static InteractionResult onUseBlock(Player player, Level level, InteractionHand hand, BlockHitResult hit) {
 		if (player.isSpectator()) {
 			return InteractionResult.PASS;
 		}
@@ -125,7 +116,7 @@ final class FaceInteractions {
 			if (level instanceof ServerLevel serverLevel) {
 				if (stack.getItem() instanceof FaceItem face) {
 					if (stick(player, serverLevel, pos, side, face.type())) {
-						stack.consume(1, player);
+						Compat.useOne(stack, player);
 					}
 				} else {
 					usePeeler(player, serverLevel, stack, pos, side);
@@ -145,15 +136,21 @@ final class FaceInteractions {
 				player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
 				FaceTnt.light(serverLevel, pos, side, player);
 				if (stack.is(Items.FLINT_AND_STEEL)) {
-					stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
+					//? if >=26 {
+					/*stack.hurtAndBreak(1, player, hand);
+					*///?} elif >=1.21 {
+					stack.hurtAndBreak(1, player, net.minecraft.world.entity.LivingEntity.getSlotForHand(hand));
+					//?} else {
+					/*stack.hurtAndBreak(1, player, user -> user.broadcastBreakEvent(hand));
+					*///?}
 				} else {
-					stack.consume(1, player);
+					Compat.useOne(stack, player);
 				}
 			}
 			return InteractionResult.SUCCESS;
 		}
 		if (face.opens()) {
-			if (!level.isClientSide) {
+			if (!level.isClientSide()) {
 				open(player, level, pos, side);
 			}
 			return InteractionResult.SUCCESS;
@@ -170,7 +167,7 @@ final class FaceInteractions {
 			player.openMenu(new SimpleMenuProvider((id, inventory, user) -> new CraftingMenu(id, inventory, ContainerLevelAccess.create(level, pos)) {
 				@Override
 				public boolean stillValid(Player user) {
-					return Faces.getStuck(level, pos, side) == face && user.canInteractWithBlock(pos, 4.0);
+					return Faces.getStuck(level, pos, side) == face && Compat.canReach(user, pos);
 				}
 			}, Component.translatable("container.crafting")));
 			player.awardStat(Stats.INTERACT_WITH_CRAFTING_TABLE);
@@ -180,20 +177,20 @@ final class FaceInteractions {
 	}
 
 	private static void usePeeler(Player player, ServerLevel level, ItemStack peeler, BlockPos pos, Direction side) {
-		if (peeler.has(ModContent.HELD_MOB_FACE)) {
+		if (HeldFace.mob(peeler) != null) {
 			tell(player, "message.skindeep.mob_face_on_block");
 			return;
 		}
-		FaceType held = peeler.get(ModContent.HELD_FACE);
+		FaceType held = HeldFace.block(peeler);
 		if (held != null) {
 			if (stick(player, level, pos, side, held)) {
-				peeler.remove(ModContent.HELD_FACE);
+				HeldFace.clear(peeler);
 			}
 			return;
 		}
 		FaceType peeled = Faces.peel(level, pos, side);
 		if (peeled != null) {
-			peeler.set(ModContent.HELD_FACE, peeled);
+			HeldFace.set(peeler, peeled);
 		} else {
 			boolean wrongSide = FaceType.from(level.getBlockState(pos)) != null;
 			tell(player, wrongSide ? "message.skindeep.wrong_side" : "message.skindeep.nothing_to_peel");
@@ -209,6 +206,6 @@ final class FaceInteractions {
 	}
 
 	private static void tell(Player player, String key) {
-		player.displayClientMessage(Component.translatable(key), true);
+		Compat.tell(player, Component.translatable(key));
 	}
 }

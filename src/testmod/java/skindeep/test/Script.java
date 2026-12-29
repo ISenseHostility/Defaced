@@ -10,15 +10,14 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 import java.util.regex.Pattern;
-import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -53,9 +52,10 @@ import org.apache.logging.log4j.core.LogEvent;
 import org.apache.logging.log4j.core.Logger;
 import org.apache.logging.log4j.core.appender.AbstractAppender;
 import org.apache.logging.log4j.core.config.Property;
+import skindeep.loader.Mods;
 
 /** Plays the game in the real client from a list of steps, checks things and takes screenshots. */
-public abstract class Script implements ClientModInitializer {
+public abstract class Script {
 	protected static final int GROUND = -60;
 	private static final Queue<String> ERRORS = new ConcurrentLinkedQueue<>();
 
@@ -76,15 +76,20 @@ public abstract class Script implements ClientModInitializer {
 
 	protected abstract void script();
 
-	@Override
-	public void onInitializeClient() {
-		if (name.equals(System.getProperty("skindeep.demo"))) {
+	private static final Map<String, Supplier<Script>> SCRIPTS = Map.of("tests", ServerTests::new, "blocks", BlockDemo::new, "mobs", MobDemo::new,
+		"blank", BlankDemo::new, "saving", SavingDemo::new, "drawing", DrawingDemo::new, "workshop", WorkshopDemo::new, "shaders", ShadersDemo::new,
+		"host", HostDemo::new, "guest", GuestDemo::new);
+	private static Script playing;
+
+	static void tickPlaying() {
+		if (playing == null) {
+			String name = System.getProperty("skindeep.demo");
+			playing = SCRIPTS.get(name).get();
 			watchLog();
-			System.out.println("[DEMO] playing " + name + ", Sodium: " + FabricLoader.getInstance().getModContainer("sodium")
-				.map(mod -> mod.getMetadata().getVersion().getFriendlyString()).orElse("none"));
-			script();
-			ClientTickEvents.END_CLIENT_TICK.register(c -> tick());
+			System.out.println("[DEMO] playing " + name + ", Sodium: " + Mods.isInstalled("sodium"));
+			playing.script();
 		}
+		playing.tick();
 	}
 
 	private void tick() {
@@ -291,8 +296,8 @@ public abstract class Script implements ClientModInitializer {
 
 	protected Mob spawn(EntityType<?> type, double x, double z, float yaw, boolean statue) {
 		var level = client.getSingleplayerServer().overworld();
-		Mob mob = (Mob) type.create(level);
-		mob.moveTo(x, GROUND, z, yaw, 0);
+		Mob mob = (Mob) Game.create(type, level);
+		Game.move(mob, x, GROUND, z, yaw, 0);
 		mob.setYBodyRot(yaw);
 		mob.setYHeadRot(yaw);
 		mob.setNoAi(statue);

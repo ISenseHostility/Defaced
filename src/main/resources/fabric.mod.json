@@ -4,12 +4,18 @@
   "version": "${version}",
   "name": "Skin Deep",
   "description": "Peel the face off any block, stick it on another, and it still works.",
-  "license": "All-Rights-Reserved",
+  "authors": ["ISenseHostility"],
+  "contact": {
+    "homepage": "https://github.com/ISenseHostility/skin-deep",
+    "sources": "https://github.com/ISenseHostility/skin-deep",
+    "issues": "https://github.com/ISenseHostility/skin-deep/issues"
+  },
+  "license": "MIT",
   "icon": "assets/skindeep/icon.png",
   "environment": "*",
   "entrypoints": {
-    "main": ["skindeep.SkinDeep"],
-    "client": ["skindeep.client.SkinDeepClient"]
+    "main": ["skindeep.loader.fabric.SkinDeepFabric"],
+    "client": ["skindeep.loader.fabric.SkinDeepFabricClient"]
   },
   "mixins": [
     "skindeep.mixins.json",
@@ -18,11 +24,11 @@
   ],
   "depends": {
     "fabricloader": ">=0.16.0",
-    "minecraft": "~1.21.1",
-    "java": ">=21",
+    "minecraft": "${minecraft}",
+    "java": ">=${java}",
     "fabric-api": "*"
   },
   "breaks": {
-    "sodium": ["<0.6.0", ">=0.9.0"]
+    "sodium": ${broken_sodium}
   }
 }

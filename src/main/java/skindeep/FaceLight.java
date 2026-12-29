@@ -5,7 +5,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -64,7 +63,7 @@ public final class FaceLight {
 	public static int in(BlockGetter level, long pos, BlockState state) {
 		Map<Long, Integer> lights = LEVELS.get(level);
 		Integer sides = lights == null ? null : lights.get(pos);
-		if (sides == null || state.isSolidRender(EmptyBlockGetter.INSTANCE, BlockPos.ZERO)) {
+		if (sides == null || Compat.isSolid(state)) {
 			return 0;
 		}
 		int brightest = 0;

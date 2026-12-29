@@ -46,7 +46,7 @@ public final class FaceTnt {
 		BlockPos front = pos.relative(side);
 		PrimedTnt tnt = new PrimedTnt(level, front.getX() + 0.5, front.getY(), front.getZ() + 0.5, by);
 		if (hurry) {
-			tnt.setFuse(level.random.nextInt(tnt.getFuse() / 4) + tnt.getFuse() / 8);
+			tnt.setFuse(level.getRandom().nextInt(tnt.getFuse() / 4) + tnt.getFuse() / 8);
 		} else {
 			level.playSound(null, tnt.getX(), tnt.getY(), tnt.getZ(), SoundEvents.TNT_PRIMED, SoundSource.BLOCKS, 1.0F, 1.0F);
 			level.gameEvent(by, GameEvent.PRIME_FUSE, front);

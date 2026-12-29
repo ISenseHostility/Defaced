@@ -1,0 +1,6 @@
+{
+  "pack": {
+    "description": "Skin Deep",
+    ${pack_format}
+  }
+}

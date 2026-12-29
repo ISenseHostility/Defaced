@@ -1,9 +1,9 @@
 {
   "gui_light": "front",
   "textures": {
-    "peeler": "skindeep:item/peeler",
+    "peeler": "skindeep:face/peeler",
     "face": "minecraft:block/furnace_front",
-    "particle": "skindeep:item/peeler"
+    "particle": "skindeep:face/peeler"
   },
   "elements": [
     {

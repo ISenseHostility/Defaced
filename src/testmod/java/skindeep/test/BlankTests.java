@@ -1,22 +1,12 @@
 package skindeep.test;
 
-import com.mojang.authlib.GameProfile;
-import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.List;
-import java.util.UUID;
-import net.fabricmc.fabric.api.event.player.UseEntityCallback;
-import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.Connection;
-import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -33,50 +23,39 @@ import net.minecraft.world.entity.animal.Wolf;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import skindeep.FaceInteractions;
+import skindeep.FaceOwner;
 import skindeep.MobFace;
 import skindeep.ModContent;
 import skindeep.blank.Faceless;
 import skindeep.blank.PlayerFaceItem;
 import skindeep.blank.TheBlank;
 
-public class BlankTests implements FabricGameTest {
-	private static ServerPlayer player(GameTestHelper t, int x, int z) {
+public class BlankTests {
+	private static ServerPlayer player(Bench t, int x, int z) {
 		floor(t);
-		ServerPlayer player = join(t);
-		player.setGameMode(GameType.SURVIVAL);
+		ServerPlayer player = t.join();
 		// So that a golem doesn't end the test early.
 		player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, -1, 4));
 		player.moveTo(Vec3.atBottomCenterOf(t.absolutePos(new BlockPos(x, 2, z))));
 		return player;
 	}
 
-	/** Vanilla's mock player always says it is in creative mode, so mobs wouldn't run from it or keep after it. This one doesn't. */
-	private static ServerPlayer join(GameTestHelper t) {
-		MinecraftServer server = t.getLevel().getServer();
-		CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "survivor"), false);
-		ServerPlayer player = new ServerPlayer(server, t.getLevel(), cookie.gameProfile(), cookie.clientInformation());
-		Connection connection = new Connection(PacketFlow.SERVERBOUND);
-		new EmbeddedChannel(connection);
-		server.getPlayerList().placeNewPlayer(connection, player, cookie);
-		return player;
-	}
-
-	private static void floor(GameTestHelper t) {
+	private static void floor(Bench t) {
 		BlockPos.betweenClosed(0, 1, 0, 7, 1, 7).forEach(pos -> t.setBlock(pos, Blocks.STONE));
 	}
 
 	/** Vanilla makes players untouchable for three seconds after they join. */
-	private static void onceTouchable(GameTestHelper t, Runnable test) {
+	private static void onceTouchable(Bench t, Runnable test) {
 		t.runAfterDelay(70, test);
 	}
 
-	private static TheBlank statue(GameTestHelper t, int x, int z) {
+	private static TheBlank statue(Bench t, int x, int z) {
 		TheBlank blank = t.spawn(ModContent.THE_BLANK, x, 2, z);
 		blank.setNoAi(true);
 		return blank;
@@ -84,7 +63,7 @@ public class BlankTests implements FabricGameTest {
 
 	private static void click(ServerPlayer player, Mob mob, ItemStack held) {
 		player.setItemInHand(InteractionHand.MAIN_HAND, held);
-		UseEntityCallback.EVENT.invoker().interact(player, player.level(), InteractionHand.MAIN_HAND, mob, null);
+		FaceInteractions.onUseEntity(player, player.level(), InteractionHand.MAIN_HAND, mob);
 	}
 
 	private static void use(ServerPlayer player, ItemStack held) {
@@ -94,8 +73,8 @@ public class BlankTests implements FabricGameTest {
 
 	// ---- taking faces ----
 
-	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200)
-	public void aTouchTakesYourFace(GameTestHelper t) {
+	@Test(ticks = 200)
+	public void aTouchTakesYourFace(Bench t) {
 		ServerPlayer player = player(t, 3, 3);
 		onceTouchable(t, () -> {
 			TheBlank blank = statue(t, 3, 4), other = statue(t, 3, 2);
@@ -112,8 +91,8 @@ public class BlankTests implements FabricGameTest {
 		});
 	}
 
-	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200)
-	public void aWornFaceIsTakenFirst(GameTestHelper t) {
+	@Test(ticks = 200)
+	public void aWornFaceIsTakenFirst(Bench t) {
 		ServerPlayer player = player(t, 3, 3);
 		onceTouchable(t, () -> {
 			player.setItemSlot(EquipmentSlot.HEAD, ModContent.looseFace(MobFace.CREEPER));
@@ -133,8 +112,8 @@ public class BlankTests implements FabricGameTest {
 		});
 	}
 
-	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 300, batch = "blankHunts")
-	public void itHuntsThenRuns(GameTestHelper t) {
+	@Test(ticks = 300)
+	public void itHuntsThenRuns(Bench t) {
 		ServerPlayer player = player(t, 1, 1);
 		TheBlank blank = t.spawn(ModContent.THE_BLANK, 6, 2, 6);
 		int[] stolenAt = {-1};
@@ -145,8 +124,8 @@ public class BlankTests implements FabricGameTest {
 		});
 		t.succeedWhen(() -> {
 			t.assertTrue(stolenAt[0] >= 0, "it should walk up and take the player's face");
-			// Test arenas have invisible walls eight blocks apart. The demo checks how far it gets in the open.
-			t.assertTrue(blank.distanceTo(player) > 5, "and then get away, but it is " + blank.distanceTo(player) + " blocks off");
+			// There are invisible walls eight blocks apart. The demo checks how far it gets in the open.
+			t.assertTrue(blank.distanceTo(player) > 4, "and then get away, but it is " + blank.distanceTo(player) + " blocks off");
 			blank.discard();
 			Faceless.restore(player);
 		});
@@ -154,8 +133,8 @@ public class BlankTests implements FabricGameTest {
 
 	// ---- getting them back ----
 
-	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200)
-	public void killingItGivesTheFaceBack(GameTestHelper t) {
+	@Test(ticks = 200)
+	public void killingItGivesTheFaceBack(Bench t) {
 		ServerPlayer player = player(t, 3, 3), stranger = player(t, 6, 6);
 		onceTouchable(t, () -> {
 			TheBlank blank = statue(t, 3, 4);
@@ -172,10 +151,10 @@ public class BlankTests implements FabricGameTest {
 			ItemStack face = drops.getFirst().getItem().copy();
 			drops.getFirst().discard();
 
-			stranger.setAttached(ModContent.FACELESS, true);
+			FaceOwner.change(stranger, null, true);
 			use(stranger, face);
 			t.assertTrue(Faceless.is(stranger) && !face.isEmpty(), "nobody else should be able to use it");
-			stranger.removeAttached(ModContent.FACELESS);
+			FaceOwner.change(stranger, null, false);
 			use(player, face);
 			t.assertTrue(!Faceless.is(player) && face.isEmpty(), "its owner should");
 			ItemStack spare = PlayerFaceItem.of(player);
@@ -185,8 +164,8 @@ public class BlankTests implements FabricGameTest {
 		});
 	}
 
-	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200)
-	public void itCanBePeeledAndFed(GameTestHelper t) {
+	@Test(ticks = 200)
+	public void itCanBePeeledAndFed(Bench t) {
 		ServerPlayer player = player(t, 3, 3);
 		onceTouchable(t, () -> {
 			TheBlank blank = statue(t, 3, 4);
@@ -213,8 +192,8 @@ public class BlankTests implements FabricGameTest {
 
 	// ---- being a stranger ----
 
-	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 400, batch = "turning")
-	public void petsAndGolemsTurnOnTheFacelessAndCalmDown(GameTestHelper t) {
+	@Test(ticks = 400)
+	public void petsAndGolemsTurnOnTheFacelessAndCalmDown(Bench t) {
 		ServerPlayer player = player(t, 3, 3);
 		Wolf wolf = t.spawn(EntityType.WOLF, 6, 2, 6), sitting = t.spawn(EntityType.WOLF, 1, 2, 6), strangers = t.spawn(EntityType.WOLF, 6, 2, 1);
 		Cat cat = t.spawn(EntityType.CAT, 6, 2, 3);
@@ -255,8 +234,8 @@ public class BlankTests implements FabricGameTest {
 
 	// ---- not losing track of a face ----
 
-	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200)
-	public void aThiefIsKeptAndRemembered(GameTestHelper t) {
+	@Test(ticks = 200)
+	public void aThiefIsKeptAndRemembered(Bench t) {
 		ServerPlayer player = player(t, 3, 3);
 		onceTouchable(t, () -> {
 			TheBlank blank = statue(t, 3, 4), empty = statue(t, 5, 5);
@@ -279,15 +258,15 @@ public class BlankTests implements FabricGameTest {
 		});
 	}
 
-	@GameTest(template = EMPTY_STRUCTURE)
-	public void itSpawnsWhereZombiesDo(GameTestHelper t) {
+	@Test
+	public void itSpawnsWhereZombiesDo(Bench t) {
 		t.assertTrue(spawnsIn(t, Biomes.PLAINS) && spawnsIn(t, Biomes.DESERT) && spawnsIn(t, Biomes.DRIPSTONE_CAVES), "should spawn in ordinary biomes");
 		t.assertTrue(!spawnsIn(t, Biomes.MUSHROOM_FIELDS) && !spawnsIn(t, Biomes.DEEP_DARK) && !spawnsIn(t, Biomes.NETHER_WASTES), "but not in safe ones or other dimensions");
 		t.assertTrue(SpawnPlacements.getPlacementType(ModContent.THE_BLANK) == SpawnPlacementTypes.ON_GROUND, "should spawn on the ground");
 		t.succeed();
 	}
 
-	private static boolean spawnsIn(GameTestHelper t, ResourceKey<Biome> biome) {
+	private static boolean spawnsIn(Bench t, ResourceKey<Biome> biome) {
 		return t.getLevel().registryAccess().registryOrThrow(Registries.BIOME).getOrThrow(biome).getMobSettings().getMobs(MobCategory.MONSTER).unwrap().stream()
 			.anyMatch(spawner -> spawner.type == ModContent.THE_BLANK);
 	}

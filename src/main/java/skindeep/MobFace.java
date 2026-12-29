@@ -1,11 +1,6 @@
 package skindeep;
 
 import com.mojang.serialization.Codec;
-import io.netty.buffer.ByteBuf;
-import java.util.function.IntFunction;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.util.ByIdMap;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.EntityType;
 import org.jetbrains.annotations.Nullable;
@@ -18,6 +13,7 @@ public enum MobFace implements StringRepresentable {
 	DROWNED("drowned", EntityType.DROWNED, Kin.ZOMBIES),
 	SKELETON("skeleton", EntityType.SKELETON, Kin.SKELETONS),
 	STRAY("stray", EntityType.STRAY, Kin.SKELETONS),
+	//? if >=1.21
 	BOGGED("bogged", EntityType.BOGGED, Kin.SKELETONS),
 	SPIDER("spider", EntityType.SPIDER, Kin.SPIDERS),
 	CAVE_SPIDER("cave_spider", EntityType.CAVE_SPIDER, Kin.SPIDERS),
@@ -26,7 +22,7 @@ public enum MobFace implements StringRepresentable {
 	private enum Kin {
 		CREEPERS(EntityType.CREEPER),
 		ZOMBIES(EntityType.ZOMBIE, EntityType.HUSK, EntityType.DROWNED, EntityType.ZOMBIE_VILLAGER),
-		SKELETONS(EntityType.SKELETON, EntityType.STRAY, EntityType.BOGGED, EntityType.WITHER_SKELETON),
+		SKELETONS(EntityType.SKELETON, EntityType.STRAY, /*? if >=1.21 {*/EntityType.BOGGED, /*?}*/EntityType.WITHER_SKELETON),
 		SPIDERS(EntityType.SPIDER, EntityType.CAVE_SPIDER),
 		ENDERMEN(EntityType.ENDERMAN);
 
@@ -38,8 +34,6 @@ public enum MobFace implements StringRepresentable {
 	}
 
 	public static final Codec<MobFace> CODEC = StringRepresentable.fromEnum(MobFace::values);
-	private static final IntFunction<MobFace> BY_ID = ByIdMap.continuous(MobFace::ordinal, values(), ByIdMap.OutOfBoundsStrategy.ZERO);
-	public static final StreamCodec<ByteBuf, MobFace> STREAM_CODEC = ByteBufCodecs.idMapper(BY_ID, MobFace::ordinal);
 
 	private final String name;
 	private final EntityType<?> mob;

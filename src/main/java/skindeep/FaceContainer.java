@@ -9,9 +9,9 @@ public interface FaceContainer extends MenuProvider {
 	/** Whether it looks different from usual: a furnace that is burning, or a barrel that someone has open. */
 	boolean isActive();
 
-	CompoundTag save();
+	CompoundTag saveContents();
 
-	void load(CompoundTag saved);
+	void loadContents(CompoundTag saved);
 
 	/** Drops everything inside and closes any open screens. */
 	void takeDown(BlockPos dropAt);

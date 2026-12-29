@@ -16,8 +16,10 @@ public class TamableAnimalMixin {
 		return owned && !(entity instanceof Player player && Faceless.is(player));
 	}
 
+	//? if >=1.21 {
 	@ModifyReturnValue(method = "unableToMoveToOwner", at = @At("RETURN"))
 	private boolean skindeep$dontFollowStrangers(boolean unable) {
 		return unable || ((TamableAnimal) (Object) this).getOwner() instanceof Player player && Faceless.is(player);
 	}
+	//?}
 }

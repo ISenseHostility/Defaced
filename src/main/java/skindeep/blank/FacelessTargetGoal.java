@@ -1,5 +1,6 @@
 package skindeep.blank;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.TamableAnimal;
@@ -12,9 +13,16 @@ import net.minecraft.world.entity.player.Player;
 public class FacelessTargetGoal extends NearestAttackableTargetGoal<Player> {
 	public FacelessTargetGoal(Mob mob) {
 		super(mob, Player.class, true);
-		// "Non-combat" skips two vanilla rules that would always spare the player: golems never attack players if one
-		// built them, and pets count their owner as an ally. The other combat rules are checked by canAttack.
-		targetConditions = TargetingConditions.forNonCombat().range(getFollowDistance()).selector(this::turnsOn);
+	}
+
+	/**
+	 * "Non-combat" skips two vanilla rules that would always spare the player: golems never attack players if one built
+	 * them, and pets count their owner as an ally. The other combat rules are checked by canAttack.
+	 */
+	@Override
+	protected void findTarget() {
+		var conditions = TargetingConditions.forNonCombat().range(getFollowDistance()).selector((target/*? if >=26 {*//*, level*//*?}*/) -> turnsOn(target));
+		target = ((ServerLevel) mob.level()).getNearestPlayer(conditions, mob, mob.getX(), mob.getEyeY(), mob.getZ());
 	}
 
 	/** Whether this mob would leave this player alone if it could see their face. */

@@ -2,11 +2,8 @@ package skindeep.test;
 
 import com.mojang.serialization.DynamicOps;
 import java.util.List;
-import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerPlayer;
@@ -21,7 +18,6 @@ import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.BarrelBlock;
@@ -40,66 +36,65 @@ import skindeep.Faces;
 import skindeep.ModContent;
 
 /** Crafting table, barrel, jack o'lantern, redstone, TNT and honey faces. */
-public class WorkingFaceTests implements FabricGameTest {
+public class WorkingFaceTests {
 	private static final BlockPos WALL = new BlockPos(4, 2, 4);
 
-	private static boolean stick(GameTestHelper t, BlockPos pos, Direction side, FaceType type) {
+	private static boolean stick(Bench t, BlockPos pos, Direction side, FaceType type) {
 		return Faces.stick(t.getLevel(), t.absolutePos(pos), side, type);
 	}
 
-	private static FaceType peel(GameTestHelper t, BlockPos pos, Direction side) {
+	private static FaceType peel(Bench t, BlockPos pos, Direction side) {
 		return Faces.peel(t.getLevel(), t.absolutePos(pos), side);
 	}
 
-	private static Container barrel(GameTestHelper t, Direction side) {
+	private static Container barrel(Bench t, Direction side) {
 		return (Container) Faces.getStuck(t.getLevel(), t.absolutePos(WALL), side).container();
 	}
 
-	private static boolean lidOpen(GameTestHelper t, Direction side) {
+	private static boolean lidOpen(Bench t, Direction side) {
 		return Faces.getStuck(t.getLevel(), t.absolutePos(WALL), side).isActive();
 	}
 
-	private static AABB area(GameTestHelper t) {
+	private static AABB area(Bench t) {
 		return new AABB(t.absolutePos(BlockPos.ZERO)).expandTowards(8, 8, 8);
 	}
 
-	private static int dropped(GameTestHelper t, Item item) {
+	private static int dropped(Bench t, Item item) {
 		return t.getLevel().getEntitiesOfClass(ItemEntity.class, area(t), e -> e.getItem().is(item)).stream().mapToInt(e -> e.getItem().getCount()).sum();
 	}
 
-	private static List<PrimedTnt> lit(GameTestHelper t) {
+	private static List<PrimedTnt> lit(Bench t) {
 		return t.getLevel().getEntitiesOfClass(PrimedTnt.class, area(t).inflate(2));
 	}
 
-	private static ServerPlayer player(GameTestHelper t, ItemStack held) {
-		ServerPlayer player = t.makeMockServerPlayerInLevel();
-		player.setGameMode(GameType.SURVIVAL);
+	private static ServerPlayer player(Bench t, ItemStack held) {
+		ServerPlayer player = t.join();
 		player.moveTo(Vec3.atBottomCenterOf(t.absolutePos(WALL.north(2).below())));
 		player.setItemInHand(InteractionHand.MAIN_HAND, held);
 		return player;
 	}
 
-	private static void click(GameTestHelper t, ServerPlayer player, BlockPos pos, Direction side) {
+	private static void click(Bench t, ServerPlayer player, BlockPos pos, Direction side) {
 		BlockPos at = t.absolutePos(pos);
 		player.gameMode.useItemOn(player, t.getLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND,
 			new BlockHitResult(Vec3.atCenterOf(at).relative(side, 0.5), side, at, false));
 	}
 
-	private static void floor(GameTestHelper t, Block block) {
+	private static void floor(Bench t, Block block) {
 		BlockPos.betweenClosed(0, 1, 0, 7, 1, 7).forEach(pos -> t.setBlock(pos, block));
 	}
 
 	// ---- barrel ----
 
-	@GameTest(template = EMPTY_STRUCTURE)
-	public void barrelFaceHoldsThingsAndDropsThem(GameTestHelper t) {
+	@Test
+	public void barrelFaceHoldsThingsAndDropsThem(Bench t) {
 		t.setBlock(WALL, Blocks.STONE);
 		stick(t, WALL, Direction.NORTH, FaceType.BARREL);
 		stick(t, WALL, Direction.SOUTH, FaceType.BARREL);
 		barrel(t, Direction.NORTH).setItem(26, new ItemStack(Items.EMERALD, 33));
 		t.assertTrue(barrel(t, Direction.SOUTH).isEmpty(), "two barrel faces on one block should not share their contents");
 
-		ChunkFaces live = t.getLevel().getChunkAt(t.absolutePos(WALL)).getAttached(ModContent.CHUNK_FACES);
+		ChunkFaces live = ChunkFaces.of(t.getLevel().getChunkAt(t.absolutePos(WALL)));
 		DynamicOps<Tag> ops = t.getLevel().registryAccess().createSerializationContext(NbtOps.INSTANCE);
 		Tag saved = ChunkFaces.CODEC.encodeStart(ops, live).getOrThrow();
 		Tag again = ChunkFaces.CODEC.encodeStart(ops, ChunkFaces.CODEC.parse(ops, saved).getOrThrow()).getOrThrow();
@@ -111,8 +106,8 @@ public class WorkingFaceTests implements FabricGameTest {
 		t.succeed();
 	}
 
-	@GameTest(template = EMPTY_STRUCTURE)
-	public void barrelLidIsOpenWhileAnyoneIsLooking(GameTestHelper t) {
+	@Test
+	public void barrelLidIsOpenWhileAnyoneIsLooking(Bench t) {
 		t.setBlock(WALL, Blocks.STONE);
 		stick(t, WALL, Direction.NORTH, FaceType.BARREL);
 		ServerPlayer one = player(t, ItemStack.EMPTY), two = player(t, ItemStack.EMPTY);
@@ -134,8 +129,8 @@ public class WorkingFaceTests implements FabricGameTest {
 	}
 
 	/** The game fills barrels in villages and shipwrecks when someone first opens them. Peeling one must not lose the loot. */
-	@GameTest(template = EMPTY_STRUCTURE)
-	public void peelingAnUnopenedBarrelKeepsItsLoot(GameTestHelper t) {
+	@Test
+	public void peelingAnUnopenedBarrelKeepsItsLoot(Bench t) {
 		t.setBlock(WALL, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP));
 		t.<BarrelBlockEntity>getBlockEntity(WALL).setLootTable(BuiltInLootTables.SHIPWRECK_SUPPLY, 1);
 		t.assertTrue(peel(t, WALL, Direction.NORTH) == null, "a barrel's face is its lid");
@@ -148,8 +143,8 @@ public class WorkingFaceTests implements FabricGameTest {
 
 	// ---- crafting table ----
 
-	@GameTest(template = EMPTY_STRUCTURE)
-	public void craftingTableFaceCrafts(GameTestHelper t) {
+	@Test
+	public void craftingTableFaceCrafts(Bench t) {
 		t.setBlock(WALL, Blocks.DIRT);
 		stick(t, WALL, Direction.NORTH, FaceType.CRAFTING_TABLE);
 		ServerPlayer player = player(t, ItemStack.EMPTY);
@@ -170,19 +165,19 @@ public class WorkingFaceTests implements FabricGameTest {
 
 	// ---- light ----
 
-	private static int light(GameTestHelper t, BlockPos pos) {
+	private static int light(Bench t, BlockPos pos) {
 		return t.getLevel().getBrightness(LightLayer.BLOCK, t.absolutePos(pos));
 	}
 
 	/** A stone box with a wall down the middle: one dark room on each side. */
-	private static void twoRooms(GameTestHelper t) {
+	private static void twoRooms(Bench t) {
 		BlockPos.betweenClosed(1, 1, 1, 7, 5, 7).forEach(pos -> t.setBlock(pos, Blocks.STONE));
 		BlockPos.betweenClosed(2, 2, 2, 6, 4, 3).forEach(pos -> t.setBlock(pos, Blocks.AIR));
 		BlockPos.betweenClosed(2, 2, 5, 6, 4, 6).forEach(pos -> t.setBlock(pos, Blocks.AIR));
 	}
 
-	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200)
-	public void lanternFaceLightsOnlyItsOwnSideOfTheWall(GameTestHelper t) {
+	@Test(ticks = 200)
+	public void lanternFaceLightsOnlyItsOwnSideOfTheWall(Bench t) {
 		twoRooms(t);
 		BlockPos wall = new BlockPos(4, 3, 4), front = wall.north(), behind = wall.south();
 		stick(t, wall, Direction.NORTH, FaceType.JACK_O_LANTERN);
@@ -216,8 +211,8 @@ public class WorkingFaceTests implements FabricGameTest {
 		});
 	}
 
-	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200)
-	public void furnaceFaceGlowsWhileItBurns(GameTestHelper t) {
+	@Test(ticks = 200)
+	public void furnaceFaceGlowsWhileItBurns(Bench t) {
 		twoRooms(t);
 		BlockPos wall = new BlockPos(4, 3, 4);
 		stick(t, wall, Direction.SOUTH, FaceType.FURNACE);
@@ -233,8 +228,8 @@ public class WorkingFaceTests implements FabricGameTest {
 
 	// ---- redstone ----
 
-	@GameTest(template = EMPTY_STRUCTURE)
-	public void redstoneFacePowersOnlyWhatIsInFront(GameTestHelper t) {
+	@Test
+	public void redstoneFacePowersOnlyWhatIsInFront(Bench t) {
 		floor(t, Blocks.STONE);
 		t.setBlock(WALL, Blocks.STONE);
 		t.setBlock(WALL.north(), Blocks.REDSTONE_LAMP);
@@ -258,8 +253,8 @@ public class WorkingFaceTests implements FabricGameTest {
 
 	// ---- TNT ----
 
-	@GameTest(template = EMPTY_STRUCTURE)
-	public void redstoneSetsOffTntFaces(GameTestHelper t) {
+	@Test
+	public void redstoneSetsOffTntFaces(Bench t) {
 		t.setBlock(WALL, Blocks.STONE);
 		stick(t, WALL, Direction.NORTH, FaceType.TNT);
 		t.setBlock(WALL.east(), Blocks.STONE);
@@ -279,8 +274,8 @@ public class WorkingFaceTests implements FabricGameTest {
 		t.succeed();
 	}
 
-	@GameTest(template = EMPTY_STRUCTURE)
-	public void flintAndSteelSetsOffTntFaces(GameTestHelper t) {
+	@Test
+	public void flintAndSteelSetsOffTntFaces(Bench t) {
 		t.setBlock(WALL, Blocks.STONE);
 		stick(t, WALL, Direction.NORTH, FaceType.TNT);
 		ServerPlayer player = player(t, new ItemStack(Items.FLINT_AND_STEEL));
@@ -293,8 +288,8 @@ public class WorkingFaceTests implements FabricGameTest {
 		t.succeed();
 	}
 
-	@GameTest(template = EMPTY_STRUCTURE)
-	public void burningArrowsSetOffTntFaces(GameTestHelper t) {
+	@Test
+	public void burningArrowsSetOffTntFaces(Bench t) {
 		t.setBlock(WALL, Blocks.STONE);
 		t.setBlock(WALL.east(2), Blocks.STONE);
 		stick(t, WALL, Direction.NORTH, FaceType.TNT);
@@ -309,7 +304,7 @@ public class WorkingFaceTests implements FabricGameTest {
 		});
 	}
 
-	private static void shoot(GameTestHelper t, BlockPos at, boolean burning) {
+	private static void shoot(Bench t, BlockPos at, boolean burning) {
 		Vec3 from = Vec3.atCenterOf(t.absolutePos(at.north(3)));
 		Arrow arrow = new Arrow(t.getLevel(), from.x, from.y, from.z, new ItemStack(Items.ARROW), null);
 		if (burning) {
@@ -319,8 +314,8 @@ public class WorkingFaceTests implements FabricGameTest {
 		t.getLevel().addFreshEntity(arrow);
 	}
 
-	@GameTest(template = EMPTY_STRUCTURE)
-	public void explosionsSetOffTntFaces(GameTestHelper t) {
+	@Test
+	public void explosionsSetOffTntFaces(Bench t) {
 		t.setBlock(WALL, Blocks.DIRT);
 		stick(t, WALL, Direction.UP, FaceType.TNT);
 		Vec3 near = Vec3.atCenterOf(t.absolutePos(WALL.south()));
@@ -334,8 +329,8 @@ public class WorkingFaceTests implements FabricGameTest {
 
 	// ---- honey ----
 
-	@GameTest(template = EMPTY_STRUCTURE)
-	public void honeyFaceSlowsAndCushions(GameTestHelper t) {
+	@Test
+	public void honeyFaceSlowsAndCushions(Bench t) {
 		floor(t, Blocks.STONE);
 		for (int x = 0; x < 8; x++) {
 			stick(t, new BlockPos(x, 1, 2), Direction.UP, FaceType.HONEY);

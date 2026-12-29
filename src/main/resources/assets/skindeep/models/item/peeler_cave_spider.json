@@ -1,7 +1,7 @@
 {
   "gui_light": "front",
   "textures": {
-    "peeler": "skindeep:item/peeler",
+    "peeler": "skindeep:face/peeler",
     "face": "skindeep:face/cave_spider",
     "particle": "skindeep:face/cave_spider"
   },

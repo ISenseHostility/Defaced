@@ -1,6 +1,11 @@
 {
   "sources": [
     {
+      "type": "minecraft:single",
+      "resource": "skindeep:item/peeler",
+      "sprite": "skindeep:face/peeler"
+    },
+    {
       "type": "minecraft:unstitch",
       "resource": "minecraft:entity/creeper/creeper",
       "divisor_x": 64,

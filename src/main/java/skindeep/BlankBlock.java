@@ -1,8 +1,6 @@
 package skindeep;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -10,16 +8,18 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** What is left when a block loses its face. It does nothing and drops nothing until it gets that face back. */
 public class BlankBlock extends BaseEntityBlock {
-	public static final MapCodec<BlankBlock> CODEC = simpleCodec(BlankBlock::new);
-
 	public BlankBlock(Properties properties) {
 		super(properties);
 	}
 
+	//? if >=1.21 {
+	public static final com.mojang.serialization.MapCodec<BlankBlock> CODEC = simpleCodec(BlankBlock::new);
+
 	@Override
-	protected MapCodec<BlankBlock> codec() {
+	protected com.mojang.serialization.MapCodec<BlankBlock> codec() {
 		return CODEC;
 	}
+	//?}
 
 	@Override
 	public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
@@ -27,15 +27,17 @@ public class BlankBlock extends BaseEntityBlock {
 	}
 
 	@Override
-	protected RenderShape getRenderShape(BlockState state) {
+	public RenderShape getRenderShape(BlockState state) {
 		return RenderShape.MODEL;
 	}
 
+	//? if <26 {
 	@Override
-	protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+	public void onRemove(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
 		if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof BlankBlockEntity blank) {
 			blank.spill(level);
 		}
 		super.onRemove(state, level, pos, newState, movedByPiston);
 	}
+	//?}
 }

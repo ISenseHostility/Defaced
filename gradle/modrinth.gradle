@@ -1,0 +1,7 @@
+// Only for mods that Skin Deep can work with but doesn't need.
+repositories {
+	exclusiveContent {
+		forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
+		filter { includeGroup 'maven.modrinth' }
+	}
+}

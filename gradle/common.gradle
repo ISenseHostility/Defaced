@@ -1,0 +1,117 @@
+// Everything the loaders have in common. Applied by each of the scripts next to this one.
+def minecraft = stonecutter.current.version
+def loader = stonecutter.current.project.split('-')[1]
+int javaVersion = minecraft == '1.20.1' ? 17 : minecraft.startsWith('1.') ? 21 : 25
+
+version = mod_version
+group = maven_group
+base.archivesName = "$archives_base_name-$loader-$minecraft"
+
+java {
+	toolchain.languageVersion = JavaLanguageVersion.of(javaVersion)
+}
+tasks.withType(JavaCompile).configureEach {
+	options.encoding = 'UTF-8'
+	options.release = javaVersion
+}
+
+// Tests live in their own mod, so none of this ends up in the released jar.
+sourceSets {
+	testmod {
+		compileClasspath += main.compileClasspath + main.output
+		runtimeClasspath += main.runtimeClasspath + main.output
+	}
+}
+
+/** Lists every mixin that this version has, so that the lists can't fall behind the code. */
+abstract class MixinConfigs extends DefaultTask {
+	@InputFiles abstract ConfigurableFileCollection getSources()
+	@Input abstract Property<Integer> getJavaVersion()
+	@Input abstract Property<String> getRefmap()
+	@OutputDirectory abstract DirectoryProperty getOutput()
+
+	@TaskAction
+	void write() {
+		def configs = [
+			skindeep           : ['skindeep.mixin', 'mixins'],
+			'skindeep.client'  : ['skindeep.client.mixin', 'client'],
+			'skindeep.sodium' : ['skindeep.client.sodium.mixin', 'client'],
+		]
+		configs.each { name, about ->
+			def (packageName, side) = about
+			def mixins = sources.files.findAll { file ->
+				def code = file.text.replaceAll(/(?s)\/\*.*?\*\//, '')
+				code.contains("package $packageName;") && code =~ /(?m)^@Mixin/
+			}.collect { it.name - '.java' }.sort()
+			if (mixins.empty) {
+				return
+			}
+			def json = [required: true, 'package': packageName, compatibilityLevel: "JAVA_${javaVersion.get()}".toString()]
+			if (refmap.get()) {
+				json.refmap = refmap.get()
+			}
+			if (name == 'skindeep.sodium') {
+				json.plugin = 'skindeep.client.sodium.SodiumOnly'
+			}
+			json[side] = mixins
+			json.injectors = [defaultRequire: 1]
+			output.file("${name}.mixins.json").get().asFile.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(json)) + '\n'
+		}
+	}
+}
+def mixinConfigs = tasks.register('mixinConfigs', MixinConfigs) {
+	sources.from(sourceSets.main.java)
+	it.javaVersion = Math.min(javaVersion, 21)
+	refmap = "$minecraft-$loader" == '1.20.1-forge' ? 'skindeep.refmap.json' : ''
+	output = layout.buildDirectory.dir('generated/mixinConfigs')
+}
+sourceSets.main.resources.srcDir(mixinConfigs)
+
+// Forge doesn't load a mod's recipes and models without this.
+def packFormat = [
+	'1.20.1': '"pack_format": 15', '1.21.1': '"pack_format": 34'
+].getOrDefault(minecraft, '"min_format": [101, 1], "max_format": 101')
+def metadata = [fabric: 'fabric.mod.json', forge: 'META-INF/mods.toml', neoforge: 'META-INF/neoforge.mods.toml']
+[processResources, processTestmodResources].each { task ->
+	task.configure {
+		def values = [
+			version: version.toString(), minecraft: minecraft, java: javaVersion,
+			pack_format: packFormat,
+			// The first full releases of NeoForge for these versions.
+			neoforge_min: minecraft == '1.21.1' ? '21.1.0' : "${minecraft}.0-beta".toString(),
+			// Versions of Sodium that are too different on the inside for skindeep.client.sodium.
+			broken_sodium: [
+				'1.20.1': '["<0.5.0"]', '1.21.1': '["<0.6.0", ">=0.9.0"]'
+			].getOrDefault(minecraft, '["<0.9.0"]'),
+			forge_major: (project.findProperty('forge_version') ?: '').toString().split(/\./)[0]
+		]
+		inputs.properties(values)
+		filesMatching(metadata.values() + 'pack.mcmeta') { expand values }
+		if (loader != 'forge') {
+			exclude('pack.mcmeta')
+		}
+		exclude(metadata.findAll { it.key != loader }.values())
+		if (task == processResources) {
+			// Files that only one version needs, or needs in another form. The last one copied stays.
+			from rootProject.file("src/main/resources-${minecraft.startsWith('1.') ? minecraft : '26'}")
+			duplicatesStrategy = DuplicatesStrategy.INCLUDE
+			if (minecraft == '1.20.1') {
+				exclude('data/skindeep/recipe/**', '**/*bogged*')
+			}
+		}
+		exclude(['forge', 'neoforge'].findAll { it != loader }.collect { "data/skindeep/$it/**" })
+	}
+}
+
+tasks.withType(AbstractArchiveTask).configureEach {
+	preserveFileTimestamps = false
+	reproducibleFileOrder = true
+}
+tasks.named('jar') {
+	from(rootProject.file('LICENSE'))
+}
+
+tasks.register('testmodJar', Jar) {
+	archiveClassifier = 'tests'
+	from sourceSets.testmod.output
+}

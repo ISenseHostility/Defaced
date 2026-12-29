@@ -1,20 +1,13 @@
 package skindeep;
 
-import java.util.List;
-import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Equipable;
-import net.minecraft.world.item.Item;
+import java.util.function.Consumer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.level.Level;
 
 /** A mob's face, worn like a mask. See {@link MobFaces#cannotSee}. */
-public class MobFaceItem extends Item implements Equipable {
+public class MobFaceItem extends ToolItem
+	//? if <26
+	implements net.minecraft.world.item.Equipable
+{
 	private final MobFace face;
 
 	public MobFaceItem(MobFace face, Properties properties) {
@@ -26,18 +19,20 @@ public class MobFaceItem extends Item implements Equipable {
 		return face;
 	}
 
+	//? if <26 {
 	@Override
-	public EquipmentSlot getEquipmentSlot() {
-		return EquipmentSlot.HEAD;
+	public net.minecraft.world.entity.EquipmentSlot getEquipmentSlot() {
+		return net.minecraft.world.entity.EquipmentSlot.HEAD;
 	}
 
 	@Override
-	public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+	public net.minecraft.world.InteractionResultHolder<ItemStack> use(net.minecraft.world.level.Level level, net.minecraft.world.entity.player.Player player, net.minecraft.world.InteractionHand hand) {
 		return swapWithEquipmentSlot(this, level, player, hand);
 	}
+	//?}
 
 	@Override
-	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
-		lines.add(Component.translatable("item.skindeep.mob_face.hint").withStyle(ChatFormatting.GRAY));
+	protected void hints(ItemStack stack, Consumer<String> hints) {
+		hints.accept("mob_face.hint");
 	}
 }

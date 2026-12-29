@@ -4,12 +4,8 @@ import com.mojang.serialization.DynamicOps;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
-import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.nbt.TagParser;
@@ -24,7 +20,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.AbstractFurnaceBlock;
 import net.minecraft.world.level.block.Block;
@@ -40,34 +35,34 @@ import skindeep.ModContent;
 import skindeep.StuckFace;
 import skindeep.furnace.FaceFurnace;
 
-public class FaceTests implements FabricGameTest {
+public class FaceTests {
 	private static final BlockPos A = new BlockPos(2, 1, 2);
 	private static final BlockPos B = new BlockPos(5, 1, 5);
 
 	// ---- helpers ----
 
-	private static FaceType peel(GameTestHelper t, BlockPos pos, Direction side) {
+	private static FaceType peel(Bench t, BlockPos pos, Direction side) {
 		return Faces.peel(t.getLevel(), t.absolutePos(pos), side);
 	}
 
-	private static boolean stick(GameTestHelper t, BlockPos pos, Direction side, FaceType type) {
+	private static boolean stick(Bench t, BlockPos pos, Direction side, FaceType type) {
 		return Faces.stick(t.getLevel(), t.absolutePos(pos), side, type);
 	}
 
-	private static FaceType at(GameTestHelper t, BlockPos pos, Direction side) {
+	private static FaceType at(Bench t, BlockPos pos, Direction side) {
 		return Faces.get(t.getLevel(), t.absolutePos(pos), side);
 	}
 
-	private static FaceFurnace furnace(GameTestHelper t, BlockPos pos, Direction side) {
+	private static FaceFurnace furnace(Bench t, BlockPos pos, Direction side) {
 		return (FaceFurnace) Faces.getStuck(t.getLevel(), t.absolutePos(pos), side).container();
 	}
 
-	private static int dropped(GameTestHelper t, Item item) {
+	private static int dropped(Bench t, Item item) {
 		AABB area = new AABB(t.absolutePos(BlockPos.ZERO)).inflate(9);
 		return t.getLevel().getEntitiesOfClass(ItemEntity.class, area, e -> e.getItem().is(item)).stream().mapToInt(e -> e.getItem().getCount()).sum();
 	}
 
-	private static void floor(GameTestHelper t, Block block) {
+	private static void floor(Bench t, Block block) {
 		for (int x = 0; x < 8; x++) {
 			for (int z = 0; z < 8; z++) {
 				t.setBlock(x, 1, z, block);
@@ -75,15 +70,14 @@ public class FaceTests implements FabricGameTest {
 		}
 	}
 
-	private static ServerPlayer player(GameTestHelper t, ItemStack held) {
-		ServerPlayer player = t.makeMockServerPlayerInLevel();
-		player.setGameMode(GameType.SURVIVAL);
+	private static ServerPlayer player(Bench t, ItemStack held) {
+		ServerPlayer player = t.join();
 		player.moveTo(Vec3.atCenterOf(t.absolutePos(new BlockPos(3, 2, 3))));
 		player.setItemInHand(InteractionHand.MAIN_HAND, held);
 		return player;
 	}
 
-	private static void click(GameTestHelper t, ServerPlayer player, BlockPos pos, Direction side) {
+	private static void click(Bench t, ServerPlayer player, BlockPos pos, Direction side) {
 		BlockPos at = t.absolutePos(pos);
 		player.gameMode.useItemOn(player, t.getLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND,
 			new BlockHitResult(Vec3.atCenterOf(at).relative(side, 0.5), side, at, false));
@@ -91,8 +85,8 @@ public class FaceTests implements FabricGameTest {
 
 	// ---- peeling ----
 
-	@GameTest(template = EMPTY_STRUCTURE)
-	public void peeledFurnaceGoesBlankAndComesBackWithItsContents(GameTestHelper t) {
+	@Test
+	public void peeledFurnaceGoesBlankAndComesBackWithItsContents(Bench t) {
 		t.setBlock(A, Blocks.FURNACE.defaultBlockState().setValue(AbstractFurnaceBlock.FACING, Direction.WEST));
 		AbstractFurnaceBlockEntity before = t.getBlockEntity(A);
 		before.setItem(0, new ItemStack(Items.RAW_IRON, 5));
@@ -110,8 +104,8 @@ public class FaceTests implements FabricGameTest {
 		t.succeed();
 	}
 
-	@GameTest(template = EMPTY_STRUCTURE)
-	public void everyFaceCanBePeeledStuckAndTakenBack(GameTestHelper t) {
+	@Test
+	public void everyFaceCanBePeeledStuckAndTakenBack(Bench t) {
 		t.setBlock(B, Blocks.STONE);
 		for (FaceType type : FaceType.values()) {
 			t.setBlock(A, type.sourceState());
@@ -129,8 +123,8 @@ public class FaceTests implements FabricGameTest {
 		t.succeed();
 	}
 
-	@GameTest(template = EMPTY_STRUCTURE)
-	public void breakingABlankBlockCannotDuplicateIt(GameTestHelper t) {
+	@Test
+	public void breakingABlankBlockCannotDuplicateIt(Bench t) {
 		t.setBlock(A, Blocks.FURNACE);
 		t.<AbstractFurnaceBlockEntity>getBlockEntity(A).setItem(0, new ItemStack(Items.RAW_IRON, 3));
 		peel(t, A, Direction.NORTH);
@@ -140,8 +134,8 @@ public class FaceTests implements FabricGameTest {
 		t.succeed();
 	}
 
-	@GameTest(template = EMPTY_STRUCTURE)
-	public void facesOnlyStickToFullBlocks(GameTestHelper t) {
+	@Test
+	public void facesOnlyStickToFullBlocks(Bench t) {
 		for (Block block : List.of(Blocks.STONE_SLAB, Blocks.CHEST, Blocks.OAK_FENCE, Blocks.TORCH)) {
 			t.setBlock(A, block);
 			t.assertTrue(!stick(t, A, Direction.UP, FaceType.SLIME), "should not stick to " + block);
@@ -151,8 +145,8 @@ public class FaceTests implements FabricGameTest {
 
 	// ---- the player's side of it ----
 
-	@GameTest(template = EMPTY_STRUCTURE)
-	public void peelerWorksByRightClicking(GameTestHelper t) {
+	@Test
+	public void peelerWorksByRightClicking(Bench t) {
 		t.setBlock(A, Blocks.FURNACE);
 		t.setBlock(B, Blocks.DIRT);
 		ServerPlayer player = player(t, new ItemStack(ModContent.PEELER));
@@ -185,8 +179,8 @@ public class FaceTests implements FabricGameTest {
 		t.succeed();
 	}
 
-	@GameTest(template = EMPTY_STRUCTURE)
-	public void peelerCanBeCrafted(GameTestHelper t) {
+	@Test
+	public void peelerCanBeCrafted(Bench t) {
 		ItemStack iron = new ItemStack(Items.IRON_INGOT), stick = new ItemStack(Items.STICK), none = ItemStack.EMPTY;
 		CraftingInput grid = CraftingInput.of(3, 3, List.of(none, none, iron, none, iron, none, stick, none, none));
 		ItemStack made = t.getLevel().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, grid, t.getLevel())
@@ -197,8 +191,8 @@ public class FaceTests implements FabricGameTest {
 
 	// ---- faces doing their job ----
 
-	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 2000)
-	public void furnaceFaceSmeltsInADirtWall(GameTestHelper t) {
+	@Test(ticks = 2000)
+	public void furnaceFaceSmeltsInADirtWall(Bench t) {
 		t.setBlock(A, Blocks.DIRT);
 		stick(t, A, Direction.NORTH, FaceType.FURNACE);
 		furnace(t, A, Direction.NORTH).setItem(0, new ItemStack(Items.RAW_IRON));
@@ -213,8 +207,8 @@ public class FaceTests implements FabricGameTest {
 		});
 	}
 
-	@GameTest(template = EMPTY_STRUCTURE)
-	public void slimeFaceBreaksAFallAndBounces(GameTestHelper t) {
+	@Test
+	public void slimeFaceBreaksAFallAndBounces(Bench t) {
 		floor(t, Blocks.STONE);
 		stick(t, A, Direction.UP, FaceType.SLIME);
 		Pig onSlime = t.spawnWithNoFreeWill(EntityType.PIG, new Vec3(2.5, 8, 2.5));
@@ -232,8 +226,8 @@ public class FaceTests implements FabricGameTest {
 		});
 	}
 
-	@GameTest(template = EMPTY_STRUCTURE)
-	public void magmaFaceBurnsWhateverStandsOnIt(GameTestHelper t) {
+	@Test
+	public void magmaFaceBurnsWhateverStandsOnIt(Bench t) {
 		floor(t, Blocks.STONE);
 		stick(t, A, Direction.UP, FaceType.MAGMA);
 		stick(t, B, Direction.NORTH, FaceType.MAGMA);
@@ -246,8 +240,8 @@ public class FaceTests implements FabricGameTest {
 		});
 	}
 
-	@GameTest(template = EMPTY_STRUCTURE)
-	public void iceFaceIsSlippery(GameTestHelper t) {
+	@Test
+	public void iceFaceIsSlippery(Bench t) {
 		floor(t, Blocks.STONE);
 		for (int x = 0; x < 8; x++) {
 			stick(t, new BlockPos(x, 1, 2), Direction.UP, FaceType.ICE);
@@ -262,7 +256,7 @@ public class FaceTests implements FabricGameTest {
 		});
 	}
 
-	private static ItemEntity push(GameTestHelper t, double z) {
+	private static ItemEntity push(Bench t, double z) {
 		Vec3 at = t.absoluteVec(new Vec3(1, 2, z));
 		ItemEntity item = new ItemEntity(t.getLevel(), at.x, at.y, at.z, new ItemStack(Items.DIAMOND), 0.2, 0, 0);
 		t.getLevel().addFreshEntity(item);
@@ -270,8 +264,8 @@ public class FaceTests implements FabricGameTest {
 	}
 
 	/** Terrain is generated on other threads while the server waits for it. Waiting for the server there freezes the game. */
-	@GameTest(template = EMPTY_STRUCTURE)
-	public void worldGenerationNeverWaitsForUs(GameTestHelper t) throws Exception {
+	@Test
+	public void worldGenerationNeverWaitsForUs(Bench t) throws Exception {
 		BlockPos pos = t.absolutePos(A);
 		CompletableFuture.runAsync(() -> t.getLevel().onBlockStateChange(pos, Blocks.STONE.defaultBlockState(), Blocks.AIR.defaultBlockState()))
 			.get(5, TimeUnit.SECONDS);
@@ -282,17 +276,17 @@ public class FaceTests implements FabricGameTest {
 	 * Vanilla saves a chunk straight after telling mods that it is unloading, so a mod that throws there loses what was built.
 	 * The Nether has no furnace faces in it, which is what used to break. The saving demo checks the result in a real game.
 	 */
-	@GameTest(template = EMPTY_STRUCTURE)
-	public void unloadingAChunkWithoutFacesIsHarmless(GameTestHelper t) {
+	@Test
+	public void unloadingAChunkWithoutFacesIsHarmless(Bench t) {
 		ServerLevel nether = t.getLevel().getServer().getLevel(Level.NETHER);
-		ServerChunkEvents.CHUNK_UNLOAD.invoker().onChunkUnload(nether, nether.getChunk(500, 500));
+		Faces.chunkUnloaded(nether, nether.getChunk(500, 500));
 		t.succeed();
 	}
 
 	// ---- losing the block behind, and saving ----
 
-	@GameTest(template = EMPTY_STRUCTURE)
-	public void facesDropWhenTheirBlockBreaks(GameTestHelper t) {
+	@Test
+	public void facesDropWhenTheirBlockBreaks(Bench t) {
 		t.setBlock(A, Blocks.STONE);
 		stick(t, A, Direction.UP, FaceType.SLIME);
 		stick(t, A, Direction.NORTH, FaceType.FURNACE);
@@ -307,8 +301,8 @@ public class FaceTests implements FabricGameTest {
 		t.succeed();
 	}
 
-	@GameTest(template = EMPTY_STRUCTURE)
-	public void facesSurviveSaving(GameTestHelper t) {
+	@Test
+	public void facesSurviveSaving(Bench t) {
 		t.setBlock(A, Blocks.STONE);
 		stick(t, A, Direction.UP, FaceType.ICE);
 		stick(t, A, Direction.WEST, FaceType.FURNACE);
@@ -316,7 +310,7 @@ public class FaceTests implements FabricGameTest {
 
 		BlockPos pos = t.absolutePos(A);
 		DynamicOps<Tag> ops = t.getLevel().registryAccess().createSerializationContext(NbtOps.INSTANCE);
-		ChunkFaces live = t.getLevel().getChunkAt(pos).getAttached(ModContent.CHUNK_FACES);
+		ChunkFaces live = ChunkFaces.of(t.getLevel().getChunkAt(pos));
 		Tag saved = ChunkFaces.CODEC.encodeStart(ops, live).getOrThrow();
 		ChunkFaces loaded = ChunkFaces.CODEC.parse(ops, saved).getOrThrow();
 		t.assertTrue(loaded.at(pos).get(Direction.UP).type() == FaceType.ICE, "ice should load");
@@ -334,8 +328,8 @@ public class FaceTests implements FabricGameTest {
 		{count: 3, Slot: 1b, id: "minecraft:coal"}, {count: 4, Slot: 2b, id: "minecraft:iron_ingot"}], CookTimeTotal: 200s,
 		RecipesUsed: {"minecraft:iron_ingot_from_smelting_raw_iron": 4}}, type: "furnace"}, pos: [I; -4, -58, 9]}]""";
 
-	@GameTest(template = EMPTY_STRUCTURE)
-	public void facesFromOlderVersionsLoad(GameTestHelper t) throws Exception {
+	@Test
+	public void facesFromOlderVersionsLoad(Bench t) throws Exception {
 		Tag old = TagParser.parseTag("{faces: " + FROM_0_4_0 + "}").get("faces");
 		DynamicOps<Tag> ops = t.getLevel().registryAccess().createSerializationContext(NbtOps.INSTANCE);
 		ChunkFaces loaded = ChunkFaces.CODEC.parse(ops, old).getOrThrow();

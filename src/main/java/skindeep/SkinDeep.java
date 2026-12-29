@@ -1,21 +1,28 @@
 package skindeep;
 
-import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.resources.ResourceLocation;
 
-public class SkinDeep implements ModInitializer {
+/** What every loader shares. Each loader's own entry point is in {@link skindeep.loader}. */
+public final class SkinDeep {
 	public static final String MOD_ID = "skindeep";
 
-	public static ResourceLocation id(String path) {
-		return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+	private SkinDeep() {
 	}
 
-	@Override
-	public void onInitialize() {
-		ModContent.register();
-		PayloadTypeRegistry.playS2C().register(FaceSync.TYPE, FaceSync.STREAM_CODEC);
-		Faces.registerEvents();
-		FaceInteractions.register();
+	/** The name of something in the game itself. */
+	public static ResourceLocation vanilla(String path) {
+		//? if >=1.21 {
+		return ResourceLocation.withDefaultNamespace(path);
+		//?} else {
+		/*return new ResourceLocation(path);
+		*///?}
+	}
+
+	public static ResourceLocation id(String path) {
+		//? if >=1.21 {
+		return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+		//?} else {
+		/*return new ResourceLocation(MOD_ID, path);
+		*///?}
 	}
 }

@@ -4,6 +4,7 @@ from pathlib import Path
 from PIL import Image
 
 OUT = Path("src/main/resources/assets/skindeep/textures")
+OUT_26 = Path("src/main/resources-26/assets/skindeep/textures")
 
 
 def blank():
@@ -82,9 +83,31 @@ COLORS = {
 }
 
 
-def peeler():
+# Older versions colour in the game's own spawn egg instead. It has no eyes, of course, only the dents.
+SPAWN_EGG = [
+    "................",
+    "......pppp......",
+    ".....plllsp.....",
+    "....pllsssp.....",
+    "....plsssssp....",
+    "...plsssssssp...",
+    "...plsddsddsp...",
+    "..plssddsddssp..",
+    "..plsllssllssp..",
+    "..pssssssssssp..",
+    "..pssssssssssp..",
+    "..psssddddsstp..",
+    "...psssllsstp...",
+    "...pssssssttp...",
+    "....ppttttpp....",
+    "......pppp......",
+]
+COLORS |= {"p": (120, 98, 88), "l": (238, 225, 213), "s": (222, 205, 190), "d": (174, 143, 128), "t": (196, 174, 160)}
+
+
+def drawing(rows):
     img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    for y, row in enumerate(PEELER):
+    for y, row in enumerate(rows):
         assert len(row) == 16, (y, len(row))
         for x, ch in enumerate(row):
             if ch != ".":
@@ -92,6 +115,11 @@ def peeler():
     return img
 
 
-for path, img in {"block/blank_block.png": blank(), "item/peeler.png": peeler(), "entity/the_blank.png": the_blank()}.items():
-    (OUT / path).parent.mkdir(parents=True, exist_ok=True)
-    img.save(OUT / path)
+for path, img in {
+    OUT / "block/blank_block.png": blank(),
+    OUT / "item/peeler.png": drawing(PEELER),
+    OUT / "entity/the_blank.png": the_blank(),
+    OUT_26 / "item/the_blank_spawn_egg.png": drawing(SPAWN_EGG),
+}.items():
+    path.parent.mkdir(parents=True, exist_ok=True)
+    img.save(path)

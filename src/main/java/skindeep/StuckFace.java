@@ -58,12 +58,19 @@ public final class StuckFace {
 			default -> null;
 		};
 		if (container != null && saved != null) {
-			container.load(saved);
+			container.loadContents(saved);
 			saved = null;
 		}
 	}
 
+	/** See {@link Compat#upgradeContents}. */
+	void upgradeContents(int from) {
+		if (saved != null) {
+			saved = Compat.upgradeContents(saved, type == FaceType.FURNACE ? "minecraft:furnace" : "minecraft:barrel", from);
+		}
+	}
+
 	private Optional<CompoundTag> saveContents() {
-		return container != null ? Optional.of(container.save()) : Optional.ofNullable(saved);
+		return container != null ? Optional.of(container.saveContents()) : Optional.ofNullable(saved);
 	}
 }

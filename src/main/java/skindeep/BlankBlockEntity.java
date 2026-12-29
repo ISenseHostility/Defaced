@@ -1,12 +1,10 @@
 package skindeep;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.registries.Registries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
-import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -42,7 +40,7 @@ public class BlankBlockEntity extends BlockEntity {
 		level.setBlock(worldPosition, original, Block.UPDATE_ALL);
 		BlockEntity restored = level.getBlockEntity(worldPosition);
 		if (restored != null) {
-			restored.loadWithComponents(inside, level.registryAccess());
+			Compat.load(restored, inside, level);
 			restored.setChanged();
 		}
 		return true;
@@ -50,21 +48,56 @@ public class BlankBlockEntity extends BlockEntity {
 
 	void spill(Level level) {
 		NonNullList<ItemStack> items = NonNullList.withSize(MOST_SLOTS, ItemStack.EMPTY);
-		ContainerHelper.loadAllItems(contents, items, level.registryAccess());
+		Compat.loadItems(contents, items, level);
 		Containers.dropContents(level, worldPosition, items);
 	}
 
-	@Override
-	protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-		super.saveAdditional(tag, registries);
-		tag.put("original", NbtUtils.writeBlockState(original));
-		tag.put("contents", contents);
+	private void load(CompoundTag was, CompoundTag contents, int version) {
+		original = NbtUtils.readBlockState(/*? if >=26 {*//*BuiltInRegistries.BLOCK*//*?} else {*/BuiltInRegistries.BLOCK.asLookup()/*?}*/, was);
+		this.contents = Compat.upgradeContents(contents, BuiltInRegistries.BLOCK.getKey(original.getBlock()).toString(), version);
+	}
+
+	//? if >=26 {
+	/*@Override
+	public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+		super.preRemoveSideEffects(pos, state);
+		if (level != null) {
+			spill(level);
+		}
 	}
 
 	@Override
-	protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-		super.loadAdditional(tag, registries);
-		original = NbtUtils.readBlockState(registries.lookupOrThrow(Registries.BLOCK), tag.getCompound("original"));
-		contents = tag.getCompound("contents");
+	protected void saveAdditional(net.minecraft.world.level.storage.ValueOutput output) {
+		super.saveAdditional(output);
+		output.store("original", CompoundTag.CODEC, NbtUtils.writeBlockState(original));
+		output.store("contents", CompoundTag.CODEC, contents);
+		output.putInt("data_version", Compat.dataVersion());
 	}
+
+	@Override
+	protected void loadAdditional(net.minecraft.world.level.storage.ValueInput input) {
+		super.loadAdditional(input);
+		load(input.read("original", CompoundTag.CODEC).orElseGet(CompoundTag::new), input.read("contents", CompoundTag.CODEC).orElseGet(CompoundTag::new),
+			input.getIntOr("data_version", 0));
+	}
+	*///?} else {
+	@Override
+	protected void saveAdditional(CompoundTag tag/*? if >=1.21 {*/, net.minecraft.core.HolderLookup.Provider registries/*?}*/) {
+		super.saveAdditional(tag/*? if >=1.21 {*/, registries/*?}*/);
+		tag.put("original", NbtUtils.writeBlockState(original));
+		tag.put("contents", contents);
+		tag.putInt("data_version", Compat.dataVersion());
+	}
+
+	@Override
+	//? if >=1.21 {
+	protected void loadAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+		super.loadAdditional(tag, registries);
+	//?} else {
+	/*public void load(CompoundTag tag) {
+		super.load(tag);
+	*///?}
+		load(tag.getCompound("original"), tag.getCompound("contents"), tag.getInt("data_version"));
+	}
+	//?}
 }

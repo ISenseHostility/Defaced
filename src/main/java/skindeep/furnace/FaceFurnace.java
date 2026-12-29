@@ -12,6 +12,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.entity.FurnaceBlockEntity;
 import net.minecraft.world.phys.Vec3;
+import skindeep.Compat;
 import skindeep.FaceContainer;
 import skindeep.Faces;
 
@@ -40,8 +41,8 @@ public final class FaceFurnace extends FurnaceBlockEntity implements FaceContain
 		boolean wasBurning = isActive();
 		AbstractFurnaceBlockEntity.serverTick(serverLevel, worldPosition, getBlockState(), this);
 		if (isActive()) {
-			serverLevel.getChunkAt(worldPosition).setUnsaved(true);
-			if (serverLevel.random.nextInt(12) == 0) {
+			Compat.markUnsaved(serverLevel, worldPosition);
+			if (serverLevel.getRandom().nextInt(12) == 0) {
 				Vec3 front = Vec3.atCenterOf(worldPosition).relative(side, 0.55);
 				serverLevel.sendParticles(ParticleTypes.SMOKE, front.x, front.y, front.z, 1, 0.1, 0.1, 0.1, 0.0);
 				serverLevel.sendParticles(ParticleTypes.FLAME, front.x, front.y - 0.2, front.z, 1, 0.1, 0.0, 0.1, 0.0);
@@ -53,13 +54,13 @@ public final class FaceFurnace extends FurnaceBlockEntity implements FaceContain
 	}
 
 	@Override
-	public CompoundTag save() {
-		return saveCustomOnly(serverLevel.registryAccess());
+	public CompoundTag saveContents() {
+		return saveWithoutMetadata(/*? if >=1.21 {*/serverLevel.registryAccess()/*?}*/);
 	}
 
 	@Override
-	public void load(CompoundTag saved) {
-		loadCustomOnly(saved, serverLevel.registryAccess());
+	public void loadContents(CompoundTag saved) {
+		Compat.load(this, saved, serverLevel);
 	}
 
 	@Override
@@ -71,7 +72,7 @@ public final class FaceFurnace extends FurnaceBlockEntity implements FaceContain
 
 	@Override
 	public boolean stillValid(Player player) {
-		return !takenDown && player.canInteractWithBlock(worldPosition, 4.0);
+		return !takenDown && Compat.canReach(player, worldPosition);
 	}
 
 	@Override

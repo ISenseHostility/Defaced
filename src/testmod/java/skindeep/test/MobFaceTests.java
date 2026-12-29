@@ -3,12 +3,8 @@ package skindeep.test;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
-import net.fabricmc.fabric.api.event.player.UseEntityCallback;
-import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
-import net.minecraft.gametest.framework.GameTest;
-import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -22,18 +18,17 @@ import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Drowned;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import skindeep.FaceType;
+import skindeep.FaceInteractions;
 import skindeep.MobFace;
 import skindeep.MobFaces;
 import skindeep.ModContent;
 
-public class MobFaceTests implements FabricGameTest {
-	private static ServerPlayer player(GameTestHelper t, ItemStack held) {
-		ServerPlayer player = t.makeMockServerPlayerInLevel();
-		player.setGameMode(GameType.SURVIVAL);
+public class MobFaceTests {
+	private static ServerPlayer player(Bench t, ItemStack held) {
+		ServerPlayer player = t.join();
 		// So that a creeper doesn't end the test early, and mock players don't fall out of the world.
 		player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, -1, 4));
 		player.moveTo(Vec3.atBottomCenterOf(t.absolutePos(new BlockPos(3, 2, 3))));
@@ -45,7 +40,7 @@ public class MobFaceTests implements FabricGameTest {
 		player.setItemSlot(EquipmentSlot.HEAD, face == null ? ItemStack.EMPTY : ModContent.looseFace(face));
 	}
 
-	private static <T extends Mob> T mob(GameTestHelper t, EntityType<T> type, int x, int z) {
+	private static <T extends Mob> T mob(Bench t, EntityType<T> type, int x, int z) {
 		for (int dx = -1; dx <= 1; dx++) {
 			for (int dz = -1; dz <= 1; dz++) {
 				t.setBlock(x + dx, 1, z + dz, Blocks.STONE);
@@ -58,13 +53,13 @@ public class MobFaceTests implements FabricGameTest {
 
 	/** What a right-click on a mob does on the server. The demo does it for real, through the network. */
 	private static void click(ServerPlayer player, Mob mob) {
-		UseEntityCallback.EVENT.invoker().interact(player, player.level(), InteractionHand.MAIN_HAND, mob, null);
+		FaceInteractions.onUseEntity(player, player.level(), InteractionHand.MAIN_HAND, mob);
 	}
 
 	// ---- peeling ----
 
-	@GameTest(template = EMPTY_STRUCTURE)
-	public void aPeeledMobIsBlind(GameTestHelper t) {
+	@Test
+	public void aPeeledMobIsBlind(Bench t) {
 		Mob zombie = mob(t, EntityType.ZOMBIE, 5, 5);
 		zombie.setNoAi(true);
 		ServerPlayer player = player(t, ItemStack.EMPTY);
@@ -87,8 +82,8 @@ public class MobFaceTests implements FabricGameTest {
 		t.succeed();
 	}
 
-	@GameTest(template = EMPTY_STRUCTURE)
-	public void everyFaceComesOffItsOwnMob(GameTestHelper t) {
+	@Test
+	public void everyFaceComesOffItsOwnMob(Bench t) {
 		for (MobFace face : MobFace.values()) {
 			Mob mob = (Mob) t.spawn(face.mob(), 4, 2, 4);
 			t.assertTrue(MobFaces.peel(mob) == face, "should be able to peel a " + face);
@@ -101,19 +96,19 @@ public class MobFaceTests implements FabricGameTest {
 	}
 
 	/** The fuse remembers its own target and is updated every tick, so whether it goes out must not depend on timing. */
-	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200, batch = "peelHissing")
-	public void peelingAHissingCreeperPutsItOut(GameTestHelper t) {
+	@Test(ticks = 200)
+	public void peelingAHissingCreeperPutsItOut(Bench t) {
 		player(t, ItemStack.EMPTY);
 		hissingStops(t, MobFaces::peel);
 	}
 
-	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200, batch = "maskHissing")
-	public void puttingOnACreeperFacePutsHissingCreepersOut(GameTestHelper t) {
+	@Test(ticks = 200)
+	public void puttingOnACreeperFacePutsHissingCreepersOut(Bench t) {
 		ServerPlayer player = player(t, ItemStack.EMPTY);
 		hissingStops(t, creeper -> wear(player, MobFace.CREEPER));
 	}
 
-	private static void hissingStops(GameTestHelper t, Consumer<Creeper> act) {
+	private static void hissingStops(Bench t, Consumer<Creeper> act) {
 		List<Creeper> creepers = new ArrayList<>();
 		// Two next to each other in age and id, so that one is on an odd tick and the other on an even one.
 		creepers.add(mob(t, EntityType.CREEPER, 3, 5));
@@ -136,8 +131,8 @@ public class MobFaceTests implements FabricGameTest {
 	}
 
 	/** The goal drowned use to throw tridents follows its own note of the target for as long as it is walking somewhere. */
-	@GameTest(template = EMPTY_STRUCTURE)
-	public void rangedAttackersStopFollowing(GameTestHelper t) {
+	@Test
+	public void rangedAttackersStopFollowing(Bench t) {
 		ServerPlayer player = player(t, ItemStack.EMPTY);
 		Drowned drowned = mob(t, EntityType.DROWNED, 5, 5);
 		t.runAfterDelay(10, () -> {
@@ -156,8 +151,8 @@ public class MobFaceTests implements FabricGameTest {
 
 	// ---- wearing ----
 
-	@GameTest(template = EMPTY_STRUCTURE)
-	public void aFaceFoolsItsOwnKindOnly(GameTestHelper t) {
+	@Test
+	public void aFaceFoolsItsOwnKindOnly(Bench t) {
 		ServerPlayer player = player(t, ItemStack.EMPTY);
 		Mob creeper = mob(t, EntityType.CREEPER, 1, 1), zombie = mob(t, EntityType.ZOMBIE, 1, 6), husk = mob(t, EntityType.HUSK, 6, 1),
 			enderman = mob(t, EntityType.ENDERMAN, 6, 6), wither = mob(t, EntityType.WITHER_SKELETON, 4, 6);
@@ -178,8 +173,8 @@ public class MobFaceTests implements FabricGameTest {
 		t.succeed();
 	}
 
-	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200, batch = "staring")
-	public void staringAtAnEndermanIsSafeInItsFace(GameTestHelper t) {
+	@Test(ticks = 200)
+	public void staringAtAnEndermanIsSafeInItsFace(Bench t) {
 		ServerPlayer player = player(t, ItemStack.EMPTY);
 		wear(player, MobFace.ENDERMAN);
 		Mob enderman = mob(t, EntityType.ENDERMAN, 5, 5);
@@ -194,8 +189,8 @@ public class MobFaceTests implements FabricGameTest {
 		});
 	}
 
-	@GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200, batch = "hitting")
-	public void hittingOneGivesYouAwayToThatOneOnly(GameTestHelper t) {
+	@Test(ticks = 200)
+	public void hittingOneGivesYouAwayToThatOneOnly(Bench t) {
 		ServerPlayer player = player(t, ItemStack.EMPTY);
 		wear(player, MobFace.ZOMBIE);
 		Mob hit = mob(t, EntityType.ZOMBIE, 5, 5), friend = mob(t, EntityType.ZOMBIE, 5, 2);
@@ -215,8 +210,8 @@ public class MobFaceTests implements FabricGameTest {
 
 	// ---- the Peeler ----
 
-	@GameTest(template = EMPTY_STRUCTURE)
-	public void thePeelerCarriesOneFaceAtATime(GameTestHelper t) {
+	@Test
+	public void thePeelerCarriesOneFaceAtATime(Bench t) {
 		ItemStack peeler = new ItemStack(ModContent.PEELER);
 		ServerPlayer player = player(t, peeler);
 		Mob creeper = mob(t, EntityType.CREEPER, 5, 5), zombie = mob(t, EntityType.ZOMBIE, 5, 2);
@@ -249,8 +244,8 @@ public class MobFaceTests implements FabricGameTest {
 		t.succeed();
 	}
 
-	@GameTest(template = EMPTY_STRUCTURE)
-	public void aFaceInHandGoesBackOnItsMob(GameTestHelper t) {
+	@Test
+	public void aFaceInHandGoesBackOnItsMob(Bench t) {
 		ItemStack face = ModContent.looseFace(MobFace.SPIDER);
 		ServerPlayer player = player(t, face);
 		Mob spider = mob(t, EntityType.SPIDER, 5, 5);
@@ -262,8 +257,8 @@ public class MobFaceTests implements FabricGameTest {
 
 	// ---- staying peeled ----
 
-	@GameTest(template = EMPTY_STRUCTURE)
-	public void losingAFaceIsRemembered(GameTestHelper t) {
+	@Test
+	public void losingAFaceIsRemembered(Bench t) {
 		Mob creeper = mob(t, EntityType.CREEPER, 5, 5);
 		MobFaces.peel(creeper);
 		CompoundTag saved = creeper.saveWithoutId(new CompoundTag());
