@@ -10,6 +10,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.CraftingMenu;
@@ -164,12 +165,8 @@ public final class FaceInteractions {
 			return;
 		}
 		if (face.type() == FaceType.CRAFTING_TABLE) {
-			player.openMenu(new SimpleMenuProvider((id, inventory, user) -> new CraftingMenu(id, inventory, ContainerLevelAccess.create(level, pos)) {
-				@Override
-				public boolean stillValid(Player user) {
-					return Faces.getStuck(level, pos, side) == face && Compat.canReach(user, pos);
-				}
-			}, Component.translatable("container.crafting")));
+			player.openMenu(new SimpleMenuProvider((id, inventory, user) -> new CraftingFaceMenu(id, inventory, level, pos, side, face),
+				Component.translatable("container.crafting")));
 			player.awardStat(Stats.INTERACT_WITH_CRAFTING_TABLE);
 		} else if (face.container() != null) {
 			player.openMenu(face.container());
@@ -207,5 +204,26 @@ public final class FaceInteractions {
 
 	private static void tell(Player player, String key) {
 		Compat.tell(player, Component.translatable(key));
+	}
+
+	/** Closes once the face is gone, instead of once there is no crafting table. */
+	private static final class CraftingFaceMenu extends CraftingMenu {
+		private final Level level;
+		private final BlockPos pos;
+		private final Direction side;
+		private final StuckFace face;
+
+		private CraftingFaceMenu(int id, Inventory inventory, Level level, BlockPos pos, Direction side, StuckFace face) {
+			super(id, inventory, ContainerLevelAccess.create(level, pos));
+			this.level = level;
+			this.pos = pos;
+			this.side = side;
+			this.face = face;
+		}
+
+		@Override
+		public boolean stillValid(Player user) {
+			return Faces.getStuck(level, pos, side) == face && Compat.canReach(user, pos);
+		}
 	}
 }

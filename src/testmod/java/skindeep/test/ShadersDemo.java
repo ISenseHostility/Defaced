@@ -38,7 +38,18 @@ public class ShadersDemo extends Script {
 	@Override
 	protected void script() {
 		openFlatWorld();
-		after(80, () -> {
+		after(80, () -> { });
+		// When a block gives light in a chunk whose own light is still waiting in line, Minecraft forgets the block's. So this
+		// joins the line a few times, and goes on once it has been its turn.
+		boolean[] turn = {false};
+		for (int i = 0; i < 3; i++) {
+			after(20, () -> {
+				turn[0] = false;
+				client.level.queueLightUpdate(() -> turn[0] = true);
+			});
+			when("the light of the world to settle", 1200, () -> turn[0], () -> { });
+		}
+		after(1, () -> {
 			client.options.hideGui = true;
 			client.options.fov().set(70);
 			// Flying would make the view wider.
@@ -99,15 +110,16 @@ public class ShadersDemo extends Script {
 		if (lit) {
 			return;
 		}
-		StringBuilder light = new StringBuilder();
+		StringBuilder light = new StringBuilder(), server = new StringBuilder();
 		for (int i = 4; i >= -4; i--) {
 			light.append(client.level.getBrightness(LightLayer.BLOCK, middle.north().above().east(i))).append(' ');
+			server.append(client.getSingleplayerServer().overworld().getBrightness(LightLayer.BLOCK, middle.north().above().east(i))).append(' ');
 		}
 		look(image -> {
 			double left = brightness(image, APART), right = brightness(image, -APART);
 			lit = Math.min(left, right) > 0.8 * Math.max(left, right) && light.toString().startsWith("11 12 13 12 13 12 13 12 11");
-			String result = String.format("the lanterns light the wall on both sides after %d s: %.0f and %.0f, light %s, %d fps",
-				seconds, left, right, light, client.getFps());
+			String result = String.format("the lanterns light the wall on both sides after %d s: %.0f and %.0f, light %s, on the server %s, %d fps",
+				seconds, left, right, light, server, client.getFps());
 			if (lit || last) {
 				check(lit, result);
 			} else {

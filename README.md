@@ -139,6 +139,8 @@ On Fabric you also need [Fabric API](https://modrinth.com/mod/fabric-api). In mu
 | **1.21.1** | Sodium 0.6 to 0.8, Iris | | Sodium 0.6 to 0.8, Iris |
 | **1.20.1** | Sodium 0.5, Iris | Embeddium, Oculus | Embeddium, Oculus |
 
+On 26.1.2, Iris 1.11.4 doesn't start with Sodium 0.9.4 yet. Use Sodium 0.9.2 with it.
+
 ## Questions
 
 <details>
