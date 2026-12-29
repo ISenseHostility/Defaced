@@ -12,13 +12,11 @@
 [![Forge](https://img.shields.io/badge/Forge-8a93a6?style=for-the-badge&logoColor=white)](#versions)
 [![NeoForge](https://img.shields.io/badge/NeoForge-e68c37?style=for-the-badge&logoColor=white)](#versions)
 
+[![Downloads on CurseForge](https://img.shields.io/curseforge/dt/1917348?logo=curseforge&label=CurseForge%20downloads&color=f16436&labelColor=241833)](https://www.curseforge.com/minecraft/mc-mods/defaced)
 [![Build](https://github.com/ISenseHostility/Defaced/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/ISenseHostility/Defaced/actions/workflows/build.yml)
 [![License: MIT](https://img.shields.io/github/license/ISenseHostility/Defaced?color=ec8f7f&labelColor=241833)](LICENSE)
 [![Issues](https://img.shields.io/github/issues/ISenseHostility/Defaced?color=ec8f7f&labelColor=241833)](https://github.com/ISenseHostility/Defaced/issues)
 [![Stars](https://img.shields.io/github/stars/ISenseHostility/Defaced?color=ec8f7f&labelColor=241833)](https://github.com/ISenseHostility/Defaced/stargazers)
-<!-- Once the project is on CurseForge, put its number in place of PROJECT_ID and take this out of the comment:
-[![CurseForge](https://img.shields.io/curseforge/dt/PROJECT_ID?logo=curseforge&label=CurseForge&color=f16436&labelColor=241833)](https://www.curseforge.com/projects/PROJECT_ID)
--->
 
 [How it works](#how-it-works) · [Block faces](#block-faces) · [Mob faces](#mob-faces) · [The Blank](#the-blank) · [Versions](#versions) · [Questions](#questions) · [Building](#building)
 
