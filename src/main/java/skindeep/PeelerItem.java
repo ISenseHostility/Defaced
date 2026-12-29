@@ -28,6 +28,20 @@ public class PeelerItem extends ToolItem {
 		return Compat.success(level);
 	}
 
+	//? if >=26 {
+	/*@Override
+	public void inventoryTick(ItemStack stack, net.minecraft.server.level.ServerLevel level, net.minecraft.world.entity.Entity owner, @org.jetbrains.annotations.Nullable net.minecraft.world.entity.EquipmentSlot slot) {
+		HeldFace.bringUpToDate(stack);
+	}
+	*///?} elif >=1.21 {
+	@Override
+	public void inventoryTick(ItemStack stack, Level level, net.minecraft.world.entity.Entity owner, int slot, boolean selected) {
+		if (!level.isClientSide()) {
+			HeldFace.bringUpToDate(stack);
+		}
+	}
+	//?}
+
 	@Override
 	public Component getName(ItemStack stack) {
 		ItemStack held = HeldFace.asItem(stack);

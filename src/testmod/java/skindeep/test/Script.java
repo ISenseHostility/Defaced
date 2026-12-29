@@ -65,15 +65,29 @@ public abstract class Script {
 
 	protected abstract void script();
 
-	private static final Map<String, Supplier<Script>> SCRIPTS = Map.of("tests", ServerTests::new, "blocks", BlockDemo::new, "mobs", MobDemo::new,
-		"blank", BlankDemo::new, "saving", SavingDemo::new, "drawing", DrawingDemo::new, "workshop", WorkshopDemo::new, "shaders", ShadersDemo::new,
-		"host", HostDemo::new, "guest", GuestDemo::new);
+	private static Script named(String name) {
+		return switch (name) {
+			case "tests" -> new ServerTests();
+			case "blocks" -> new BlockDemo();
+			case "mobs" -> new MobDemo();
+			case "blank" -> new BlankDemo();
+			case "saving" -> new SavingDemo();
+			case "drawing" -> new DrawingDemo();
+			case "workshop" -> new WorkshopDemo();
+			case "shaders" -> new ShadersDemo();
+			case "host" -> new HostDemo();
+			case "guest" -> new GuestDemo();
+			case "upgrade" -> new UpgradeDemo();
+			default -> throw new IllegalArgumentException("no script called " + name);
+		};
+	}
+
 	private static Script playing;
 
 	static void tickPlaying() {
 		if (playing == null) {
 			String name = System.getProperty("skindeep.demo");
-			playing = SCRIPTS.get(name).get();
+			playing = named(name);
 			watchLog();
 			System.out.println("[DEMO] playing " + name + ", Sodium: " + Mods.isInstalled("sodium"));
 			playing.script();

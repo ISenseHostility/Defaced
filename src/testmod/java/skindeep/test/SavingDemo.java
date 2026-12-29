@@ -29,7 +29,7 @@ public class SavingDemo extends Script {
 			stand(5000.5, GROUND, 0.5, 0, 0);
 		});
 		when("the chunk to unload", 600, () -> !isLoaded(), () -> { });
-		after(60, () -> {
+		when("both blocks to be written", 600, () -> onDisk("gold_block") && onDisk("diamond_block"), () -> {
 			check(onDisk("gold_block"), "the first block is in the saved world");
 			check(onDisk("diamond_block"), "so is the one placed just before leaving");
 			stand(1000.5, GROUND, 996.5, 0, 0);

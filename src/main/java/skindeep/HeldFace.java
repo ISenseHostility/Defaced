@@ -61,6 +61,24 @@ public final class HeldFace {
 		*///?}
 	}
 
+	//? if >=1.21 {
+	/** Moves a face that was peeled in 1.20.1 to where newer versions of the game keep it. They can't show it otherwise. */
+	static void bringUpToDate(ItemStack peeler) {
+		if (Compat.oldData(peeler) == null) {
+			return;
+		}
+		FaceType block = block(peeler);
+		MobFace mob = mob(peeler);
+		if (block != null) {
+			clear(peeler);
+			set(peeler, block);
+		} else if (mob != null) {
+			clear(peeler);
+			set(peeler, mob);
+		}
+	}
+	//?}
+
 	/** The face on the blade as an item. Empty if there is none. */
 	public static ItemStack asItem(ItemStack peeler) {
 		FaceType block = block(peeler);

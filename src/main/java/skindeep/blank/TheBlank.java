@@ -49,6 +49,8 @@ public class TheBlank extends Monster {
 	/** How long one that has had its face peeled off waits before trying again. */
 	private static final int SULK_TICKS = 6 * 20;
 
+	private static final String VERSION_KEY = "skindeep:data_version";
+
 	private int sulking;
 
 	public TheBlank(EntityType<? extends TheBlank> type, Level level) {
@@ -150,6 +152,32 @@ public class TheBlank extends Monster {
 	}
 
 	// ---- never losing a stolen face ----
+
+	//? if >=26 {
+	/*@Override
+	public void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput data) {
+		super.addAdditionalSaveData(data);
+		data.putInt(VERSION_KEY, Compat.dataVersion());
+	}
+
+	@Override
+	public void load(net.minecraft.world.level.storage.ValueInput data) {
+		super.load(data.read(com.mojang.serialization.MapCodec.assumeMapUnsafe(net.minecraft.nbt.CompoundTag.CODEC))
+			.map(saved -> net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, registryAccess(),
+				Compat.upgradeMob(saved, data.getIntOr(VERSION_KEY, 0)))).orElse(data));
+	}
+	*///?} else {
+	@Override
+	public void addAdditionalSaveData(net.minecraft.nbt.CompoundTag data) {
+		super.addAdditionalSaveData(data);
+		data.putInt(VERSION_KEY, Compat.dataVersion());
+	}
+
+	@Override
+	public void load(net.minecraft.nbt.CompoundTag data) {
+		super.load(Compat.upgradeMob(data, data.getInt(VERSION_KEY)));
+	}
+	//?}
 
 	@Override
 	public boolean requiresCustomPersistence() {

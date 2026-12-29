@@ -25,6 +25,7 @@ import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import skindeep.Compat;
 import skindeep.FaceInteractions;
 import skindeep.FaceOwner;
 import skindeep.HeldFace;
@@ -254,6 +255,26 @@ public class BlankTests {
 			t.succeed();
 		});
 	}
+
+	//? if >=1.21 {
+	private static final String WORN_ON_1_20_1 = """
+		{"skindeep:data_version": 3465, ArmorItems: [{}, {}, {}, {id: "skindeep:player_face", Count: 1b, tag: {SkullOwner: {Id: [I; 1, 2, 3, 4], Name: "Someone"}}}]}""";
+	/** On 1.21.1, that is, before other versions of the game were supported. */
+	private static final String WORN_IN_0_5_0 = """
+		{ArmorItems: [{}, {}, {}, {id: "skindeep:player_face", count: 1, components: {"minecraft:profile": {id: [I; 1, 2, 3, 4], name: "Someone"}}}]}""";
+
+	@Test
+	public void aThiefFromAnOlderVersionStillHasTheFace(Bench t) throws Exception {
+		for (String saved : List.of(WORN_ON_1_20_1, WORN_IN_0_5_0)) {
+			TheBlank loaded = Game.create(ModContent.THE_BLANK, t.getLevel());
+			Game.load(loaded, Game.parse(saved));
+			var owner = PlayerFaceItem.owner(loaded.face());
+			t.assertTrue(owner != null && Compat.id(owner).equals(new java.util.UUID(1L << 32 | 2, 3L << 32 | 4)) && Compat.name(owner).equals("Someone"),
+				"it should know whose face it has: " + loaded.face() + " of " + owner);
+		}
+		t.succeed();
+	}
+	//?}
 
 	@Test
 	public void itSpawnsWhereZombiesDo(Bench t) {

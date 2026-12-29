@@ -1,6 +1,7 @@
 package skindeep;
 
 import com.mojang.authlib.GameProfile;
+import com.mojang.datafixers.DSL;
 import com.mojang.serialization.Dynamic;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
@@ -24,6 +25,9 @@ import org.jetbrains.annotations.Nullable;
 
 /** The same small things, said the way each version of the game wants to hear them. */
 public final class Compat {
+	/** The save format of 1.21.1, the only version of the game that this mod was for up to 0.5.0. */
+	private static final int OLDEST = 3955;
+
 	private Compat() {
 	}
 
@@ -158,14 +162,24 @@ public final class Compat {
 	 * @param from the save format they are in, or 0 if nobody wrote it down, which only 0.5.0 and older didn't
 	 */
 	public static CompoundTag upgradeContents(CompoundTag contents, String block, int from) {
-		int since = from == 0 ? 3955 : from;
-		if (since >= dataVersion() || contents.isEmpty()) {
-			return contents;
+		return contents.isEmpty() ? contents : upgrade(contents, References.BLOCK_ENTITY, block, from == 0 ? OLDEST : from);
+	}
+
+	/** Does the same for one of this mod's mobs and what it is wearing. The game treats it as if it were a zombie. */
+	public static CompoundTag upgradeMob(CompoundTag mob, int from) {
+		// Without a version, it is from 0.5.0 or a command. What mobs wear had another name back then.
+		int since = from == 0 && mob.contains("ArmorItems") ? OLDEST : from;
+		return since == 0 ? mob : upgrade(mob, References.ENTITY, "minecraft:zombie", since);
+	}
+
+	private static CompoundTag upgrade(CompoundTag saved, DSL.TypeReference type, String as, int from) {
+		if (from >= dataVersion()) {
+			return saved;
 		}
-		CompoundTag named = contents.copy();
-		named.putString("id", block);
-		Tag upgraded = DataFixers.getDataFixer().update(References.BLOCK_ENTITY, new Dynamic<Tag>(NbtOps.INSTANCE, named), since, dataVersion()).getValue();
-		return upgraded instanceof CompoundTag done ? done : contents;
+		CompoundTag named = saved.copy();
+		named.putString("id", as);
+		Tag upgraded = DataFixers.getDataFixer().update(type, new Dynamic<Tag>(NbtOps.INSTANCE, named), from, dataVersion()).getValue();
+		return upgraded instanceof CompoundTag done ? done : saved;
 	}
 
 	/** Gives a block entity back what {@code saveWithoutMetadata} got out of it. */
