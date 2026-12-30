@@ -10,10 +10,6 @@ import defaced.ModContent;
 import defaced.blank.Faceless;
 import defaced.blank.PlayerFaceItem;
 import defaced.blank.TheBlank;
-import net.minecraft.client.gui.screens.ConnectScreen;
-import net.minecraft.client.gui.screens.TitleScreen;
-import net.minecraft.client.multiplayer.ServerData;
-import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.monster.Creeper;
@@ -32,7 +28,7 @@ public class GuestDemo extends Script {
 	}
 
 	private void join() {
-		ConnectScreen.startConnecting(new TitleScreen(), client, ServerAddress.parseString(ADDRESS), new ServerData("Host", ADDRESS, /*? if >=1.21 {*/ServerData.Type.OTHER/*?} else {*//*false*//*?}*/), false/*? if >=1.21 {*/, null/*?}*/);
+		connect(ADDRESS);
 	}
 
 	private FaceType on(BlockPos pos) {

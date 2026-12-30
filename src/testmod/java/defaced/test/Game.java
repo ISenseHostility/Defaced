@@ -6,7 +6,10 @@ import com.mojang.serialization.DynamicOps;
 import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
@@ -45,6 +48,28 @@ final class Game {
 	static void command(ServerLevel level, String command) {
 		var server = level.getServer();
 		server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), command);
+	}
+
+	/**
+	 * The start of the command for a rule that goes by different names. Newer versions have two for mobs, and when the one for
+	 * all of them is off while a server starts, turning it on later doesn't bring any monsters.
+	 */
+	static String rule(String name) {
+		return "gamerule " + switch (name) {
+			//? if >=26 {
+			/*case "mob_spawning" -> "spawn_monsters";
+			case "time" -> "advance_time";
+			*///?} else {
+			case "mob_spawning" -> "doMobSpawning";
+			case "time" -> "doDaylightCycle";
+			case "mob_griefing" -> "mobGriefing";
+			//?}
+			default -> name;
+		};
+	}
+
+	static void connect(Minecraft client, String address) {
+		ConnectScreen.startConnecting(new TitleScreen(), client, ServerAddress.parseString(address), new ServerData("Server", address, /*? if >=1.21 {*/ServerData.Type.OTHER/*?} else {*//*false*//*?}*/), false/*? if >=1.21 {*/, null/*?}*/);
 	}
 
 	static void setTime(ServerLevel level, int time) {

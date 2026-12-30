@@ -78,6 +78,8 @@ public abstract class Script {
 			case "host" -> new HostDemo();
 			case "guest" -> new GuestDemo();
 			case "upgrade" -> new UpgradeDemo();
+			case "visitor" -> new VisitorDemo();
+			case "company" -> new CompanyDemo();
 			default -> throw new IllegalArgumentException("no script called " + name);
 		};
 	}
@@ -258,7 +260,55 @@ public abstract class Script {
 
 	/** Waits until the other game has said this. */
 	protected void hear(String word) {
-		when("the other player: " + word, 3000, () -> Files.exists(signal(word)), () -> { });
+		when("the other player: " + word, 3000, () -> heard(word), () -> { });
+	}
+
+	protected static boolean heard(String word) {
+		return Files.exists(signal(word));
+	}
+
+	// ---- playing on a server that tools/servertest.py runs ----
+
+	private int questions;
+
+	protected void connect(String address) {
+		Game.connect(client, address);
+	}
+
+	/** Has the server run a command, or anything else that servertest.py understands, and waits for what it says. */
+	protected void ask(String command, Consumer<String> answer) {
+		String name = client.getUser().getName() + "-" + questions++;
+		after(0, () -> {
+			try {
+				// Renamed when it is complete, so that nobody reads half of it.
+				Files.writeString(signal(name + ".part"), command);
+				Files.move(signal(name + ".part"), signal(name + ".ask"));
+			} catch (IOException e) {
+				throw new UncheckedIOException(e);
+			}
+		});
+		when("the server to answer: " + command, 9000, () -> heard(name + ".answer"), () -> {
+			try {
+				answer.accept(Files.readString(signal(name + ".answer")));
+			} catch (IOException e) {
+				throw new UncheckedIOException(e);
+			}
+		});
+	}
+
+	/** A command that is only there to set something up. What it says is printed, for when things go wrong. */
+	protected void tell(String command) {
+		ask(command, answer -> System.out.println("[DEMO] SEE  /" + command + ": " + answer));
+	}
+
+	/** Repeats a command until it works. */
+	protected void until(String command, String pattern) {
+		ask("until " + pattern.replace(' ', '_') + " " + command, answer -> System.out.println("[DEMO] SEE  /" + command + ": " + answer));
+	}
+
+	/** Checks something on the server, which may need a moment to get there. */
+	protected void expect(String command, String pattern, String what) {
+		ask("until " + pattern.replace(' ', '_') + " " + command, answer -> check(Pattern.compile(pattern).matcher(answer).find(), what + " (" + answer.substring(0, Math.min(answer.length(), 160)) + ")"));
 	}
 
 	// ---- parts every script needs ----
