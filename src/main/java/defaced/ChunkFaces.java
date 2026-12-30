@@ -17,7 +17,7 @@ import org.jetbrains.annotations.Nullable;
 
 /** Every face stuck to blocks in one chunk. Saved with the chunk; server side only. */
 public final class ChunkFaces {
-	/** Every chunk is one of these. */
+	/** Every chunk is one of these, and so are the unfinished ones where a world is still being made. */
 	public interface Owner {
 		@Nullable
 		ChunkFaces defaced$faces();
@@ -44,22 +44,22 @@ public final class ChunkFaces {
 	}
 
 	/** Writes a chunk's faces into the data that the game is about to save for it. */
-	public static void save(LevelChunk chunk, CompoundTag data) {
-		ChunkFaces faces = of(chunk);
+	public static void save(Owner chunk, CompoundTag data) {
+		ChunkFaces faces = chunk.defaced$faces();
 		if (faces != null && !faces.isEmpty()) {
 			CODEC.encodeStart(NbtOps.INSTANCE, faces).result().ifPresent(saved -> data.put(KEY, saved));
 			data.putInt(VERSION_KEY, Compat.dataVersion());
 		}
 	}
 
-	public static void load(LevelChunk chunk, CompoundTag data) {
+	public static void load(Owner chunk, CompoundTag data) {
 		// Up to 0.5.0 there was only a version for Fabric, which kept them here.
 		Tag saved = data.contains(KEY) ? data.get(KEY) : Compat.compound(data, "fabric:attachments").get(KEY);
 		if (saved != null) {
 			CODEC.parse(NbtOps.INSTANCE, saved).result().ifPresent(faces -> {
 				int version = Compat.integer(data, VERSION_KEY);
 				faces.faces.values().forEach(sides -> sides.values().forEach(face -> face.upgradeContents(version)));
-				((Owner) chunk).defaced$setFaces(faces);
+				chunk.defaced$setFaces(faces);
 			});
 		}
 	}

@@ -1,5 +1,8 @@
 package defaced.client;
 
+//? if >=26.4 {
+/*import com.mojang.blaze3d.vertex.SectionBufferBuilder;
+*///?} else
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import defaced.ClientFaces;
 import defaced.Compat;
@@ -10,6 +13,10 @@ import java.util.function.BiFunction;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+//? if >=26.4 {
+/*import net.minecraft.client.model.geom.builders.UVPair;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
+*///?}
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
@@ -78,7 +85,7 @@ public final class FaceRenderer {
 	}
 
 	/** @param buffers where to draw a face that came from this block and has this picture on it */
-	public static void render(BlockAndTintGetter region, BlockPos pos, BiFunction<BlockState, TextureAtlasSprite, VertexConsumer> buffers) {
+	public static void render(BlockAndTintGetter region, BlockPos pos, BiFunction<BlockState, TextureAtlasSprite, /*? if >=26.4 {*//*SectionBufferBuilder*//*?} else {*/VertexConsumer/*?}*/> buffers) {
 		for (FaceSync.Side face : ClientFaces.at(pos)) {
 			BlockPos front = pos.relative(face.side());
 			BlockState inFront = region.getBlockState(front);
@@ -98,11 +105,22 @@ public final class FaceRenderer {
 		}
 	}
 
-	private static void quad(VertexConsumer buffer, BlockPos pos, Direction side, TextureAtlasSprite sprite, float shade, int light) {
+	private static void quad(/*? if >=26.4 {*//*SectionBufferBuilder*//*?} else {*/VertexConsumer/*?}*/ buffer, BlockPos pos, Direction side, TextureAtlasSprite sprite, float shade, int light) {
 		float x = SectionPos.sectionRelative(pos.getX());
 		float y = SectionPos.sectionRelative(pos.getY());
 		float z = SectionPos.sectionRelative(pos.getZ());
 		float[] corner = CORNERS[side.get3DDataValue()];
+		//? if >=26.4 {
+		/*var corners = new org.joml.Vector3f[4];
+		for (int i = 0; i < 4; i++) {
+			corners[i] = new org.joml.Vector3f(corner[i * 3], corner[i * 3 + 1], corner[i * 3 + 2]);
+		}
+		long topLeft = UVPair.pack(sprite.getU0(), sprite.getV0()), bottomLeft = UVPair.pack(sprite.getU0(), sprite.getV1());
+		long bottomRight = UVPair.pack(sprite.getU1(), sprite.getV1()), topRight = UVPair.pack(sprite.getU1(), sprite.getV0());
+		// Water is drawn like this too: one light and one shade for all of it, and nothing else that has to be known about it.
+		buffer.addFluidQuad(x, y, z, new BakedQuad(corners[0], corners[1], corners[2], corners[3], topLeft, bottomLeft, bottomRight, topRight, side, null),
+			-1, Math.round(shade * 255), light);
+		*///?} else {
 		for (int i = 0; i < 4; i++) {
 			float u = i < 2 ? sprite.getU0() : sprite.getU1();
 			float v = i == 0 || i == 3 ? sprite.getV0() : sprite.getV1();
@@ -121,6 +139,7 @@ public final class FaceRenderer {
 				.endVertex();
 			*///?}
 		}
+		//?}
 	}
 
 	private static TextureAtlasSprite sprite(FaceSync.Side face) {

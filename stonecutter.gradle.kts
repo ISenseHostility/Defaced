@@ -32,6 +32,33 @@ stonecutter parameters {
 		replace("ClickType", "ContainerInput")
 		replace("handleInventoryMouseClick", "handleContainerInput")
 	}
+	replacements.string(current.parsed >= "26.4") {
+		replace("net.minecraft.client.renderer.LevelRenderer", "net.minecraft.util.LightCoordsUtil")
+		replace("net/minecraft/client/renderer/LevelRenderer", "net/minecraft/util/LightCoordsUtil")
+		replace("LevelRenderer.getLightCoords", "LightCoordsUtil.getLightCoords")
+		replace("LevelRenderer.BrightnessGetter", "LightCoordsUtil.BrightnessGetter")
+		replace("net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED", "net.minecraft.client.gui.GuiPipeline.TEXTURED")
+		replace("SpawnerData(ModContent.THE_BLANK, 1, 1)", "SpawnerData(ModContent.THE_BLANK, new net.minecraft.util.valueproviders.ConstantInt(1))")
+		replace("net.minecraft.world.level.block.SoundType", "net.minecraft.world.level.block.sounds.BlockSoundSets")
+		replace("SoundType.PACKED_MUD", "BlockSoundSets.PACKED_MUD")
+		replace("net.minecraft.world.entity.monster.Slime", "net.minecraft.world.entity.monster.cubemob.Slime")
+		replace("RedStoneWireBlock", "RedstoneWireBlock")
+		// Only in the tests.
+		replace("net.minecraft.advancements.CriteriaTriggers", "net.minecraft.advancements.triggers.CriteriaTriggers")
+		replace(".setInvulnerable(", ".setPermanentlyInvulnerable(")
+		replace("client.screen", "client.gui.screen()")
+		replace("client.setScreen(", "client.gui.setScreen(")
+		replace("client.getOverlay()", "client.gui.overlay()")
+		replace("client.getMainRenderTarget()", "client.gameRenderer.mainRenderTarget()")
+		replace("client.levelRenderer.allChanged()", "client.levelExtractor.allChanged()")
+		replace("Blocks.RED_CONCRETE", "Blocks.CONCRETE.pick(net.minecraft.world.item.DyeColor.RED)")
+		replace("Blocks.MAGENTA_CONCRETE", "Blocks.CONCRETE.pick(net.minecraft.world.item.DyeColor.MAGENTA)")
+	}
+	// All kinds of creatures moved to a class of their own, and the one they were in is still there.
+	replacements.regex(current.parsed >= "26.4") {
+		replace("""(?<![\w.])EntityType\.([A-Z][A-Z_]+)\b""", "net.minecraft.world.entity.EntityTypes.\$1",
+			"""net\.minecraft\.world\.entity\.EntityTypes\.([A-Z][A-Z_]+)\b""", "EntityType.\$1")
+	}
 	// Sodium up to 0.5, and Embeddium.
 	replacements.string(current.parsed < "1.21") {
 		replace("net.caffeinemc.mods.sodium", "me.jellysquid.mods.sodium")

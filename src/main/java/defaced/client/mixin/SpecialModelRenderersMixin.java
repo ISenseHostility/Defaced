@@ -1,6 +1,7 @@
 //? if >=26 {
 /*package defaced.client.mixin;
 
+import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.serialization.MapCodec;
 import defaced.Defaced;
 import defaced.client.PlayerFaceRenderer;
@@ -18,6 +19,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /^* Items without a normal model, such as heads and banners. ^/
 @Mixin(SpecialModelRenderers.class)
 public class SpecialModelRenderersMixin {
+	//? if >=26.4 {
+	@Inject(method = "bootstrap", at = @At("TAIL"))
+	private static void defaced$addPlayerFace(CallbackInfo ci, @Local(argsOnly = true) net.minecraft.core.WritableRegistry<MapCodec<? extends SpecialModelRenderer.Unbaked<?>>> registry) {
+		net.minecraft.core.Registry.register(registry, Defaced.id("player_face"), PlayerFaceRenderer.Unbaked.CODEC);
+	}
+	//?} else {
 	@Shadow
 	@Final
 	private static ExtraCodecs.LateBoundIdMapper<ResourceLocation, MapCodec<? extends SpecialModelRenderer.Unbaked<?>>> ID_MAPPER;
@@ -26,5 +33,6 @@ public class SpecialModelRenderersMixin {
 	private static void defaced$addPlayerFace(CallbackInfo ci) {
 		ID_MAPPER.put(Defaced.id("player_face"), PlayerFaceRenderer.Unbaked.CODEC);
 	}
+	//?}
 }
 *///?}

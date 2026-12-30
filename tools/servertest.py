@@ -137,7 +137,7 @@ class Server:
             shutil.copy(playtest.modrinth("fabric-api", minecraft, "fabric"), self.folder / "mods")
         (self.folder / "eula.txt").write_text("eula=true\n")
         (self.folder / "server.properties").write_text("\n".join([
-            "online-mode=false", "enforce-secure-profile=false", "spawn-protection=0", "pause-when-empty-seconds=-1", f"server-port={self.port}", "level-seed=1",
+            "online-mode=false", "enforce-secure-profile=false", "spawn-protection=0", "white-list=false", "pause-when-empty-seconds=-1", f"server-port={self.port}", "level-seed=1",
             "enable-rcon=true", "rcon.password=test", f"rcon.port={self.port + 100}", "view-distance=6", "simulation-distance=6", "difficulty=normal", "gamemode=survival",
             "broadcast-rcon-to-ops=false", "max-tick-time=-1", "sync-chunk-writes=false"]) + "\n")
 

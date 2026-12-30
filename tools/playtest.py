@@ -29,10 +29,10 @@ SHARED = WORK / "minecraft"
 NEOFORGE_1_20 = "1.20.1-neoforge"
 NEOFORGE_1_20_LOADER = "1.20.1-47.1.106"
 # How many checks each script has. Fewer means that some were skipped, even if none failed.
-CHECKS = {"tests": 49, "blocks": 34, "mobs": 38, "blank": 23, "workshop": 41, "saving": 4, "drawing": 11, "host": 31, "guest": 35, "shaders": 16, "upgrade": 51}
+CHECKS = {"tests": 51, "blocks": 34, "mobs": 45, "blank": 23, "workshop": 42, "saving": 4, "drawing": 11, "host": 31, "guest": 35, "shaders": 16, "upgrade": 51, "speed": 2}
 MADE = 4
 # Older versions have fewer mobs, and nothing older to be upgraded from.
-FEWER = {"1.20.1": {"tests": 47, "mobs": 35, "upgrade": 50}}
+FEWER = {"1.20.1": {"tests": 48, "mobs": 36, "upgrade": 50}, "1.21.1": {"tests": 50, "mobs": 39}, "26.1.2": {"mobs": 42}}
 SCRIPTS = ["tests", "blocks", "mobs", "blank", "workshop", "saving", "drawing", "host"]
 MINUTES = {"shaders": 25}
 PACKS = {"complementary": "complementary-reimagined", "bsl": "bsl-shaders"}
@@ -137,6 +137,7 @@ def fabric_api(target):
 def mod_jar(target, folder=None):
     minecraft, loader = built_for(target).split("-")
     jars = sorted((folder or ROOT / "build/release").glob(f"defaced-{loader}-{minecraft}-*.jar"))
+    jars = [jar for jar in jars if "-tests" not in jar.name]
     if len(jars) != 1:
         sys.exit(f"Expected one jar for {target} in {folder or 'build/release'}, found {len(jars)}. Run ./gradlew release first.")
     return jars[0]
@@ -369,7 +370,7 @@ def upgrades(names, last_release):
 def main():
     options = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     options.add_argument("--only", help="targets, separated by commas")
-    options.add_argument("--script", help=f"scripts, separated by commas: {', '.join(SCRIPTS)} (with guest), upgrade, shaders")
+    options.add_argument("--script", help=f"scripts, separated by commas: {', '.join(SCRIPTS)} (with guest), upgrade, shaders, speed")
     options.add_argument("--with", dest="extra", choices=["sodium", "iris"], help="also install Sodium or Embeddium, and Iris or Oculus")
     options.add_argument("--sodium", default="newest", help="newest, oldest:<start of its number>, or its number")
     options.add_argument("--iris", default="newest", help="the same for Iris")

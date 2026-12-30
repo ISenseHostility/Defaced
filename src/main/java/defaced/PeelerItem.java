@@ -23,7 +23,7 @@ public class PeelerItem extends ToolItem {
 		}
 		if (!level.isClientSide()) {
 			HeldFace.clear(peeler);
-			player.getInventory().placeItemBackInInventory(held);
+			Compat.give(player, held);
 		}
 		return Compat.success(level);
 	}

@@ -32,7 +32,7 @@ public class DrawingDemo extends Script {
 		// Changing thousands of blocks while the world is still loading can leave the client with the wrong light. That
 		// happens without this mod too, so wait it out.
 		after(80, () -> {
-			client.options.hideGui = true;
+			Game.hideGui(client, true);
 			onServer(level -> {
 				// Spectators stay where they are put, even in mid-air.
 				serverPlayer().setGameMode(GameType.SPECTATOR);

@@ -78,6 +78,7 @@ public abstract class Script {
 			case "host" -> new HostDemo();
 			case "guest" -> new GuestDemo();
 			case "upgrade" -> new UpgradeDemo();
+			case "speed" -> new SpeedDemo();
 			case "visitor" -> new VisitorDemo();
 			case "company" -> new CompanyDemo();
 			default -> throw new IllegalArgumentException("no script called " + name);
@@ -172,6 +173,7 @@ public abstract class Script {
 	protected void shoot(String name) {
 		when("chunks for " + name, 400, () -> Game.hasDrawnEverything(client), () -> { });
 		after(30, () -> Screenshot.grab(client.gameDirectory, name + ".png", client.getMainRenderTarget()/*? if >=26 {*//*, 1*//*?}*/, message -> { }));
+		waitForPicture();
 	}
 
 	/** The colour in the middle of the screen, averaged over a few pixels. Hide the HUD first, or this is the crosshair. */
@@ -191,18 +193,32 @@ public abstract class Script {
 	//? if >=26 {
 	/*/^* What was on screen a moment ago. The newest versions only hand it over once the graphics card is done with it. ^/
 	private NativeImage seen;
+	private int asked, answered;
 
 	private void keepLooking() {
-		if (client.level != null && watchesTheScreen()) {
+		if (client.level != null && watchesTheScreen() && asked == answered) {
+			asked++;
 			Screenshot.takeScreenshot(client.getMainRenderTarget(), image -> {
 				if (seen != null) {
 					seen.close();
 				}
 				seen = image;
+				answered++;
 			});
 		}
 	}
 	*///?}
+
+	/** Waits until {@link #look} shows nothing older than this. */
+	protected void waitForPicture() {
+		//? if >=26 {
+		/*int[] from = {-1};
+		when("a new picture", 600, () -> {
+			from[0] = from[0] < 0 ? asked : from[0];
+			return !watchesTheScreen() || answered > from[0];
+		}, () -> { });
+		*///?}
+	}
 
 	/** Must be true for scripts that ask what is on screen. */
 	protected boolean watchesTheScreen() {

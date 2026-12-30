@@ -104,7 +104,7 @@ public class BlankTests {
 			Game.attack(blank, player);
 			t.assertTrue(!Faceless.is(player), "a Blank with a face shouldn't take another");
 
-			player.invulnerableTime = 0;
+			Game.makeTouchable(player);
 			Game.attack(other, player);
 			t.assertTrue(Faceless.is(player), "but the next Blank gets the real one");
 			Faceless.restore(player);
@@ -299,7 +299,10 @@ public class BlankTests {
 
 	private static boolean spawnsIn(Bench t, ResourceKey<Biome> biome) {
 		var registries = t.getLevel().registryAccess();
-		//? if >=26 {
+		//? if >=26.4 {
+		/*var monsters = registries.lookupOrThrow(Registries.BIOME).getValueOrThrow(biome).getAttributes()
+			.applyModifier(net.minecraft.world.attribute.EnvironmentAttributes.NATURAL_MOB_SPAWNS, net.minecraft.world.level.biome.MobSpawnSettings.EMPTY).getMobsToSpawn(MobCategory.MONSTER);
+		*///?} elif >=26 {
 		/*var monsters = registries.lookupOrThrow(Registries.BIOME).getValueOrThrow(biome).getMobSettings().getMobs(MobCategory.MONSTER);
 		*///?} else {
 		var monsters = registries.registryOrThrow(Registries.BIOME).getOrThrow(biome).getMobSettings().getMobs(MobCategory.MONSTER);

@@ -68,7 +68,7 @@ public final class FaceInteractions {
 		} else if (HeldFace.block(stack) != null) {
 			tell(player, "message.defaced.block_face_on_mob");
 		} else if (blank.hasFace()) {
-			player.getInventory().placeItemBackInInventory(blank.peel());
+			Compat.give(player, blank.peel());
 		} else {
 			tell(player, "message.defaced.already_faceless");
 		}

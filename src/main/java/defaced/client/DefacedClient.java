@@ -1,8 +1,12 @@
 package defaced.client;
 
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.state.BlockState;
 import defaced.ClientFaces;
@@ -39,12 +43,27 @@ public final class DefacedClient {
 		if (level == null) {
 			return;
 		}
+		List<BlockPos> glowing = new ArrayList<>();
 		for (FaceSync.BlockFaces block : sync.blocks()) {
-			ClientFaces.accept(level, block);
+			if (ClientFaces.accept(level, block)) {
+				glowing.add(block.pos());
+			}
 			// Redraws the block and those around it, as if it had changed. LevelRenderer.setBlocksDirty would do the same,
 			// but Sodium's version of that leaves out the ones around it.
 			BlockState state = level.getBlockState(block.pos());
 			level.sendBlockUpdated(block.pos(), state, state, 0);
+		}
+		if (!glowing.isEmpty()) {
+			// Faces come right after their chunk, but the light that was sent with that chunk has to wait in line. It takes the
+			// place of anything that was worked out before, so this has to be done again once that light is in.
+			level.queueLightUpdate(() -> {
+				level.getLightEngine().runLightUpdates();
+				for (BlockPos pos : glowing) {
+					for (Direction side : Direction.values()) {
+						level.getLightEngine().checkBlock(pos.relative(side));
+					}
+				}
+			});
 		}
 		for (FaceSync.OwnFace face : sync.entities()) {
 			if (level.getEntity(face.entity()) instanceof FaceOwner owner) {
@@ -56,7 +75,7 @@ public final class DefacedClient {
 	/** A blank face to the left of the hotbar, clear of the off hand, for as long as the player has no face. */
 	public static void drawFacelessIcon(GuiGraphics graphics) {
 		Minecraft client = Minecraft.getInstance();
-		if (client.options.hideGui || client.player == null || !Faceless.is(client.player)) {
+		if (client./*? if >=26.4 {*//*gui.hud.isHidden()*//*?} else {*/options.hideGui/*?}*/ || client.player == null || !Faceless.is(client.player)) {
 			return;
 		}
 		int x = graphics.guiWidth() / 2 - 91 - 29 - 28, y = graphics.guiHeight() - 24;

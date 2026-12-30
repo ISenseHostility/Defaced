@@ -68,8 +68,12 @@ public class BlankDemo extends Script {
 			check(seen.isCurrentlyGlowing(), "with a glowing outline");
 			check(serverPlayer().getHealth() >= 17, "losing a face barely hurts (health " + serverPlayer().getHealth() + ")");
 		});
-		watch(35, () -> onServer(level -> run.put(blank.tickCount, blank.position())));
-		after(40, () -> {
+		// It may stand still for a while first, to choose where to run.
+		when("the thief to get away", 400, () -> {
+			onServer(level -> run.put(blank.tickCount, blank.position()));
+			return run.size() > 35 && blank.distanceTo(serverPlayer()) > 8;
+		}, () -> { });
+		after(20, () -> {
 			// Its best half second, because it may stop for a moment to choose where to run next.
 			double speed = 0;
 			for (int from : run.keySet()) {
@@ -217,7 +221,7 @@ public class BlankDemo extends Script {
 	/** Skips the chase. */
 	private void steal(ServerLevel level) {
 		var player = serverPlayer();
-		player.invulnerableTime = 0;
+		Game.makeTouchable(player);
 		Mob thief = blank(player.getX(), player.getZ() + 1.5, 180, true);
 		Game.attack(thief, player);
 		check(Faceless.is(player), "face stolen again for the next check");

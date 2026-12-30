@@ -28,7 +28,11 @@ public class EntityMixin {
 	//? if >=26 {
 	/*/^* Fall damage for players, who don't get it from moving. In older versions this is in ServerPlayer. ^/
 	@WrapOperation(
+		//? if >=26.4 {
+		method = "updateFallDistanceAndCheckFallDamageForClientControlledEntity",
+		//?} else {
 		method = "doCheckFallDamage",
+		//?}
 		at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;getBlockState(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;")
 	)
 	private BlockState defaced$landOnFace(Level level, BlockPos pos, Operation<BlockState> original) {
@@ -37,7 +41,11 @@ public class EntityMixin {
 
 	/^* Burning. In older versions that is part of moving. ^/
 	@WrapOperation(
+		//? if >=26.4 {
+		method = "applyEffectsFromBlocks(Ljava/util/List;Z)V",
+		//?} else {
 		method = "applyEffectsFromBlocks(Ljava/util/List;)V",
+		//?}
 		at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;getBlockState(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;", ordinal = 0)
 	)
 	private BlockState defaced$stepOnFace(Level level, BlockPos pos, Operation<BlockState> original) {

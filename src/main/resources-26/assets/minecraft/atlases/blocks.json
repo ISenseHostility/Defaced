@@ -1,0 +1,196 @@
+{
+  "sources": [
+    {
+      "type": "minecraft:single",
+      "resource": "defaced:item/peeler",
+      "sprite": "defaced:face/peeler"
+    },
+    {
+      "type": "minecraft:unstitch",
+      "resource": "minecraft:entity/creeper/creeper",
+      "divisor_x": 64,
+      "divisor_y": 32,
+      "regions": [
+        {
+          "sprite": "defaced:face/creeper",
+          "x": 8,
+          "y": 8,
+          "width": 16,
+          "height": 16
+        }
+      ]
+    },
+    {
+      "type": "minecraft:unstitch",
+      "resource": "minecraft:entity/zombie/zombie",
+      "divisor_x": 64,
+      "divisor_y": 64,
+      "regions": [
+        {
+          "sprite": "defaced:face/zombie",
+          "x": 8,
+          "y": 8,
+          "width": 16,
+          "height": 16
+        }
+      ]
+    },
+    {
+      "type": "minecraft:unstitch",
+      "resource": "minecraft:entity/zombie/husk",
+      "divisor_x": 64,
+      "divisor_y": 64,
+      "regions": [
+        {
+          "sprite": "defaced:face/husk",
+          "x": 8,
+          "y": 8,
+          "width": 16,
+          "height": 16
+        }
+      ]
+    },
+    {
+      "type": "minecraft:unstitch",
+      "resource": "minecraft:entity/zombie/drowned",
+      "divisor_x": 64,
+      "divisor_y": 64,
+      "regions": [
+        {
+          "sprite": "defaced:face/drowned",
+          "x": 8,
+          "y": 8,
+          "width": 16,
+          "height": 16
+        }
+      ]
+    },
+    {
+      "type": "minecraft:unstitch",
+      "resource": "minecraft:entity/skeleton/skeleton",
+      "divisor_x": 64,
+      "divisor_y": 32,
+      "regions": [
+        {
+          "sprite": "defaced:face/skeleton",
+          "x": 8,
+          "y": 8,
+          "width": 16,
+          "height": 16
+        }
+      ]
+    },
+    {
+      "type": "minecraft:unstitch",
+      "resource": "minecraft:entity/skeleton/stray",
+      "divisor_x": 64,
+      "divisor_y": 32,
+      "regions": [
+        {
+          "sprite": "defaced:face/stray",
+          "x": 8,
+          "y": 8,
+          "width": 16,
+          "height": 16
+        }
+      ]
+    },
+    {
+      "type": "minecraft:unstitch",
+      "resource": "minecraft:entity/skeleton/bogged",
+      "divisor_x": 64,
+      "divisor_y": 32,
+      "regions": [
+        {
+          "sprite": "defaced:face/bogged",
+          "x": 8,
+          "y": 8,
+          "width": 16,
+          "height": 16
+        }
+      ]
+    },
+    {
+      "type": "minecraft:unstitch",
+      "resource": "minecraft:entity/spider/spider",
+      "divisor_x": 64,
+      "divisor_y": 32,
+      "regions": [
+        {
+          "sprite": "defaced:face/spider",
+          "x": 40,
+          "y": 12,
+          "width": 16,
+          "height": 16
+        }
+      ]
+    },
+    {
+      "type": "minecraft:unstitch",
+      "resource": "minecraft:entity/spider/cave_spider",
+      "divisor_x": 64,
+      "divisor_y": 32,
+      "regions": [
+        {
+          "sprite": "defaced:face/cave_spider",
+          "x": 40,
+          "y": 12,
+          "width": 16,
+          "height": 16
+        }
+      ]
+    },
+    {
+      "type": "minecraft:unstitch",
+      "resource": "minecraft:entity/enderman/enderman",
+      "divisor_x": 64,
+      "divisor_y": 32,
+      "regions": [
+        {
+          "sprite": "defaced:face/enderman",
+          "x": 8,
+          "y": 8,
+          "width": 16,
+          "height": 16
+        },
+        {
+          "sprite": "defaced:face/enderman_jaw",
+          "x": 8,
+          "y": 16,
+          "width": 16,
+          "height": 16
+        }
+      ]
+    },
+    {
+      "type": "minecraft:unstitch",
+      "resource": "minecraft:entity/skeleton/parched",
+      "divisor_x": 64,
+      "divisor_y": 64,
+      "regions": [
+        {
+          "sprite": "defaced:face/parched",
+          "x": 8,
+          "y": 8,
+          "width": 16,
+          "height": 16
+        }
+      ]
+    },
+    {
+      "type": "minecraft:unstitch",
+      "resource": "minecraft:entity/enderman/enderman_eyes",
+      "divisor_x": 64,
+      "divisor_y": 32,
+      "regions": [
+        {
+          "sprite": "defaced:face/enderman_eyes",
+          "x": 8,
+          "y": 8,
+          "width": 16,
+          "height": 16
+        }
+      ]
+    }
+  ]
+}

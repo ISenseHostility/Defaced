@@ -151,7 +151,7 @@ public class GuestDemo extends Script {
 			check(ClientFaces.get(client.level, HostDemo.FREE.above(), Direction.UP) == FaceType.JACK_O_LANTERN, "and the lantern on top");
 		});
 		// The game only takes in the light of a few chunks for every frame that it draws.
-		when("the light to arrive", 400, () -> client.level.getBrightness(LightLayer.BLOCK, HostDemo.FREE.above(2)) == 14, () ->
+		when("the light to arrive", 1200, () -> client.level.getBrightness(LightLayer.BLOCK, HostDemo.FREE.above(2)) == 14, () ->
 			check(client.level.getBrightness(LightLayer.BLOCK, HostDemo.FREE.above(2)) == 14, "and its light"));
 		say("is near again");
 

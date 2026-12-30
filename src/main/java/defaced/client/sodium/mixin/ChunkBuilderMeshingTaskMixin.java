@@ -61,8 +61,8 @@ public class ChunkBuilderMeshingTaskMixin {
 				*///?} else {
 				Material material = block.is(Blocks.GLASS) ? DefaultMaterials.forBlockState(block) : DefaultMaterials.forRenderLayer(net.minecraft.client.renderer.RenderType.cutout());
 				//?}
-				var faces = buffers.get(material).asFallbackVertexConsumer(material, sorter);
-				ShaderTags.drawing(faces, block, pos);
+				var faces = buffers./*? if >=26.4 {*//*asVanillaSectionBuilder*//*?} else {*/get(material).asFallbackVertexConsumer/*?}*/(material, sorter);
+				ShaderTags.drawing(buffers, faces, block, pos);
 				return faces;
 			});
 		}
@@ -81,7 +81,7 @@ public class ChunkBuilderMeshingTaskMixin {
 			FaceRenderer.render(slice, pos, (block, sprite) -> {
 				// Shader packs can move glass to the layer where they draw reflections. Then the panes have to go there too.
 				Material material = block.is(Blocks.GLASS) ? DefaultMaterials.forRenderLayer(net.minecraft.client.renderer.ItemBlockRenderTypes.getChunkRenderType(block)) : DefaultMaterials.CUTOUT;
-				ShaderTags.drawing(buffers, block, pos);
+				ShaderTags.drawing(buffers, null, block, pos);
 				return new defaced.client.sodium.OldQuads(buffers.get(material), material, sprite);
 			});
 		}

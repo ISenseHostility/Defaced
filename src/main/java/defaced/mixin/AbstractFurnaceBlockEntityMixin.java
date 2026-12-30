@@ -12,6 +12,15 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(AbstractFurnaceBlockEntity.class)
 public class AbstractFurnaceBlockEntityMixin {
 	/** Furnaces swap their block when they light up. A furnace face must not turn the wall behind it into a furnace. */
+	//? if >=26.4 {
+	/*@WrapWithCondition(
+		method = "serverTick",
+		at = @At(value = "INVOKE", target = "Lnet/minecraft/server/level/ServerLevel;setBlockAndUpdate(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Z")
+	)
+	private static boolean defaced$leaveWallAlone(net.minecraft.server.level.ServerLevel level, BlockPos pos, BlockState state, @Local(argsOnly = true) AbstractFurnaceBlockEntity furnace) {
+		return !(furnace instanceof FaceFurnace);
+	}
+	*///?} else {
 	@WrapWithCondition(
 		method = "serverTick",
 		at = @At(value = "INVOKE", target = "Lnet/minecraft/"
@@ -20,4 +29,5 @@ public class AbstractFurnaceBlockEntityMixin {
 	private static boolean defaced$leaveWallAlone(/*? if >=26 {*//*net.minecraft.server.level.ServerLevel*//*?} else {*/net.minecraft.world.level.Level/*?}*/ level, BlockPos pos, BlockState state, int flags, @Local(argsOnly = true) AbstractFurnaceBlockEntity furnace) {
 		return !(furnace instanceof FaceFurnace);
 	}
+	//?}
 }

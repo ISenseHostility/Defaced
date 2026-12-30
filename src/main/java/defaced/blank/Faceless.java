@@ -1,9 +1,9 @@
 package defaced.blank;
 
+import defaced.Compat;
 import defaced.FaceOwner;
 import java.util.List;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.NeutralMob;
@@ -35,7 +35,7 @@ public final class Faceless {
 		List<Mob> angry = player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(CALMING_DISTANCE),
 			mob -> FacelessTargetGoal.knows(mob, player) && mob instanceof NeutralMob neutral && isGrudgeAgainst(player, neutral));
 		angry.forEach(mob -> ((NeutralMob) mob).stopBeingAngry());
-		player.level().playSound(null, player.blockPosition(), SoundEvents.SLIME_BLOCK_PLACE, SoundSource.PLAYERS, 1.0F, 1.0F);
+		player.level().playSound(null, player.blockPosition(), Compat.STICK_SOUND, SoundSource.PLAYERS, 1.0F, 1.0F);
 	}
 
 	private static boolean isGrudgeAgainst(Player player, NeutralMob mob) {

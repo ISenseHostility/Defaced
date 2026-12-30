@@ -10,7 +10,12 @@ final class DefacedForgeClient {
 	private DefacedForgeClient() {
 	}
 
-	//? if >=26 {
+	//? if >=26.4 {
+	static void start(net.minecraftforge.eventbus.api.bus.BusGroup bus) {
+		net.minecraftforge.registries.RegisterEvent.getBus(bus).addListener(event -> event.register(net.minecraft.client.core.registries.ClientRegistries.ENTITY_RENDERER,
+			defaced.Defaced.id("the_blank"), () -> (net.minecraft.client.renderer.entity.EntityRendererProvider<defaced.blank.TheBlank>) TheBlankRenderer::new));
+	}
+	//?} elif >=26 {
 	static void start(net.minecraftforge.eventbus.api.bus.BusGroup bus) {
 		EntityRenderersEvent.RegisterRenderers.BUS.addListener(event -> event.registerEntityRenderer(ModContent.THE_BLANK, TheBlankRenderer::new));
 	}

@@ -50,7 +50,7 @@ public class ShadersDemo extends Script {
 			when("the light of the world to settle", 1200, () -> turn[0], () -> { });
 		}
 		after(1, () -> {
-			client.options.hideGui = true;
+			Game.hideGui(client, true);
 			client.options.fov().set(70);
 			// Flying would make the view wider.
 			client.options.fovEffectScale().set(0.0);
@@ -89,6 +89,7 @@ public class ShadersDemo extends Script {
 					for (int i = 1; i <= 20; i++) {
 						int seconds = i * 3;
 						after(60, () -> { });
+						waitForPicture();
 						after(0, () -> lanternLight(middle(type), seconds, false));
 					}
 					after(1, () -> lanternLight(middle(type), 61, true));

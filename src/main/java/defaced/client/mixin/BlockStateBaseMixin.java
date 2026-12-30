@@ -22,7 +22,7 @@ public class BlockStateBaseMixin {
 		return brightness < 1.0F && ClientFaces.windowSide(pos) != null ? 1.0F : brightness;
 	}
 
-	//? if >=26 {
+	//? if >=26 && <26.4 {
 	/*/^* The renderers of Fabric and NeoForge don't spread light to anything that blocks the view. ^/
 	@com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "isViewBlocking", at = @At("RETURN"))
 	private boolean defaced$seeThroughWindows(boolean blocks, @Local(argsOnly = true) BlockPos pos) {

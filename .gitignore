@@ -3,5 +3,6 @@ build/
 run/
 .idea/
 .vscode/
+__pycache__/
 /*.jar
 /*.zip

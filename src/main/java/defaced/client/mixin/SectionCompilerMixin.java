@@ -4,6 +4,9 @@ package defaced.client.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+//? if >=26.4 {
+/*import com.mojang.blaze3d.vertex.SectionBufferBuilder;
+*///?} else
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import defaced.ClientFaces;
 import defaced.client.FaceRenderer;
@@ -26,13 +29,13 @@ import net.minecraft.client.renderer.RenderType;
 
 @Mixin(SectionCompiler.class)
 public abstract class SectionCompilerMixin {
-	/** Forge has another map before the one with the layers. NeoForge has another method by the name of compile. */
+	/** Up to 26.1.2, Forge has another map before the one with the layers. NeoForge has another method by the name of compile. */
 	@Unique
-	private static final int LAYERS = /*? if forge {*//*1*//*?} else {*/0/*?}*/;
+	private static final int LAYERS = /*? if forge && <26.4 {*//*1*//*?} else {*/0/*?}*/;
 
 	@Shadow
-	private BufferBuilder getOrBeginLayer(
-		Map</*? if >=26 {*//*ChunkSectionLayer*//*?} else {*/RenderType/*?}*/, BufferBuilder> layers, SectionBufferBuilderPack buffers,
+	private /*? if >=26.4 {*//*SectionBufferBuilder*//*?} else {*/BufferBuilder/*?}*/ getOrBeginLayer(
+		Map</*? if >=26 {*//*ChunkSectionLayer*//*?} else {*/RenderType/*?}*/, /*? if >=26.4 {*//*SectionBufferBuilder*//*?} else {*/BufferBuilder/*?}*/> layers, SectionBufferBuilderPack buffers,
 		/*? if >=26 {*//*ChunkSectionLayer*//*?} else {*/RenderType/*?}*/ type
 	) {
 		throw new AssertionError();
@@ -61,7 +64,7 @@ public abstract class SectionCompilerMixin {
 	private void defaced$drawFaces(
 		CallbackInfoReturnable<SectionCompiler.Results> cir, @Local(argsOnly = true) RenderChunkRegion region,
 		@Local(argsOnly = true) SectionBufferBuilderPack buffers, @Local(ordinal = 2) BlockPos pos,
-		@Local(ordinal = LAYERS) Map</*? if >=26 {*//*ChunkSectionLayer*//*?} else {*/RenderType/*?}*/, BufferBuilder> layers
+		@Local(ordinal = LAYERS) Map</*? if >=26 {*//*ChunkSectionLayer*//*?} else {*/RenderType/*?}*/, /*? if >=26.4 {*//*SectionBufferBuilder*//*?} else {*/BufferBuilder/*?}*/> layers
 	) {
 		//? if >=26
 		/*FaceRenderer.drawing(pos);*/

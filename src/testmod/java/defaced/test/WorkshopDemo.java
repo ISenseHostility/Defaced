@@ -97,10 +97,10 @@ public class WorkshopDemo extends Script {
 			});
 		});
 		after(5, () -> check(client.player.containerMenu.getSlot(4).getItem().is(Items.DIAMOND), "what is inside shows up on screen"));
-		after(1, () -> client.options.hideGui = true);
+		after(1, () -> Game.hideGui(client, true));
 		shoot("w4-barrel");
 		after(1, () -> {
-			client.options.hideGui = false;
+			Game.hideGui(client, false);
 			client.player.closeContainer();
 		});
 		after(5, () -> check(!lidOpen(), "the lid closes again"));
@@ -120,6 +120,23 @@ public class WorkshopDemo extends Script {
 		shoot("w5-lantern-side");
 		after(1, () -> stand(66.8, GROUND, 9.2, 132, 5));
 		shoot("w6-other-side");
+
+		// A chunk and the faces in it arrive at the same time, but the chunk's light then has to wait. Here that is the light from
+		// before there was a lantern.
+		var chunk = new net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket[1];
+		BlockPos late = LANTERN.above(5);
+		after(1, () -> onServer(level -> chunk[0] = new net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket(level.getChunkAt(late), level.getLightEngine(), null, null)));
+		after(1, () -> {
+			client.getConnection().handleLevelChunkWithLight(chunk[0]);
+			defaced.client.DefacedClient.receive(FaceSync.ofBlocks(List.of(new FaceSync.BlockFaces(late, List.of(new FaceSync.Side(Direction.UP, FaceType.JACK_O_LANTERN, false))))));
+		});
+		when("the late light", 200, () -> light(late.above()) == 14, () -> { });
+		after(20, () -> {
+			check(light(late.above()) == 14, "a lantern face still gives light when its chunk's own light comes later: " + light(late.above()));
+			defaced.client.DefacedClient.receive(FaceSync.ofBlocks(List.of(new FaceSync.BlockFaces(late, List.of()))));
+			// The other faces in this chunk were forgotten along with it.
+			onServer(level -> Faces.sendChunk(serverPlayer(), level.getChunkAt(late)));
+		});
 
 		// 5. Power out of one side of an ordinary block.
 		after(1, () -> onServer(level -> {

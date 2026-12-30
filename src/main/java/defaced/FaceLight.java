@@ -19,13 +19,15 @@ public final class FaceLight {
 	private FaceLight() {
 	}
 
-	/** Sets how brightly this side of a block glows, as the light level of a block that would glow like it. */
-	static void set(Level level, BlockPos pos, Direction side, int emission) {
+	/** Sets how brightly this side of a block glows, as the light level of a block that would glow like it. Returns whether that changed. */
+	static boolean set(Level level, BlockPos pos, Direction side, int emission) {
 		BlockPos front = pos.relative(side);
 		// One less in front of the block than in the block itself.
-		if (put(level, front, side, Math.max(emission - 1, 0))) {
+		boolean changed = put(level, front, side, Math.max(emission - 1, 0));
+		if (changed) {
 			level.getLightEngine().checkBlock(front);
 		}
+		return changed;
 	}
 
 	/** For a block that is being unloaded. Its light stays in the world, and is saved with it. */

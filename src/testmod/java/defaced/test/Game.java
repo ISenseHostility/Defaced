@@ -44,6 +44,15 @@ final class Game {
 
 	// ---- worlds ----
 
+	static boolean openToNetwork(net.minecraft.server.MinecraftServer server, int port) {
+		//? if >=26.4 {
+		/*server.setDefaultGameType(GameType.SURVIVAL);
+		return server.publishServer(net.minecraft.server.MinecraftServer.MultiplayerScope.LAN, false, port);
+		*///?} else {
+		return server.publishServer(GameType.SURVIVAL, false, port);
+		//?}
+	}
+
 	/** The commands for these haven't changed as much as the code behind them. */
 	static void command(ServerLevel level, String command) {
 		var server = level.getServer();
@@ -119,6 +128,15 @@ final class Game {
 		//? if <1.21
 		/*client.clearLevel(new net.minecraft.client.gui.screens.GenericDirtMessageScreen(Component.translatable("menu.savingLevel")));*/
 		client.setScreen(new TitleScreen());
+	}
+
+	/** How many milliseconds the server has lately needed for a tick. */
+	static double tickTime(net.minecraft.server.MinecraftServer server) {
+		//? if >=1.21 {
+		return server.getAverageTickTimeNanos() / 1e6;
+		//?} else {
+		/*return server.getAverageTickTime();
+		*///?}
 	}
 
 	static DynamicOps<Tag> ops(Level level) {
@@ -251,6 +269,27 @@ final class Game {
 
 	// ---- players ----
 
+	/** Vanilla leaves players and mobs alone for half a second after they have been hit, and longer when they have just joined. */
+	static void makeTouchable(LivingEntity victim) {
+		//? if >=26.4 {
+		/*victim.setInvulnerableTime(0);
+		victim.damageCooldownTime = 0;
+		*///?} else {
+		victim.invulnerableTime = 0;
+		//?}
+	}
+
+	/** Throws away everything in the player's hand. Returns whether there was anything. */
+	static boolean throwHeld(Minecraft client) {
+		//? if >=26.4 {
+		/*boolean any = !client.player.getMainHandItem().isEmpty();
+		client.gameMode.dropItem(client.player, true);
+		return any;
+		*///?} else {
+		return client.player.drop(true);
+		//?}
+	}
+
 	/** The first thing like this in a player's pockets, or an empty stack. */
 	static ItemStack find(Player player, Predicate<ItemStack> like) {
 		for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
@@ -259,6 +298,14 @@ final class Game {
 			}
 		}
 		return ItemStack.EMPTY;
+	}
+
+	static boolean knowsRecipe(ServerPlayer player, String name) {
+		//? if >=26 {
+		/*return player.getRecipeBook().contains(net.minecraft.resources.ResourceKey.create(Registries.RECIPE, defaced.Defaced.id(name)));
+		*///?} else {
+		return player.getRecipeBook().contains(defaced.Defaced.id(name));
+		//?}
 	}
 
 	static void select(Player player, int slot) {
@@ -282,8 +329,30 @@ final class Game {
 
 	// ---- the screen ----
 
+	static void hideGui(Minecraft client, boolean hide) {
+		//? if >=26.4 {
+		/*if (client.gui.hud.isHidden() != hide) {
+			client.gui.hud.toggle();
+		}
+		*///?} else {
+		client.options.hideGui = hide;
+		//?}
+	}
+
 	static boolean hasDrawnEverything(Minecraft client) {
 		return client.levelRenderer./*? if >=1.21 {*/hasRenderedAllSections/*?} else {*//*hasRenderedAllChunks*//*?}*/();
+	}
+
+	/** The name of the picture that crumbs of this item have. For a Peeler with a mob's face, that is the face. */
+	static String picture(Minecraft client, ItemStack stack) {
+		//? if >=26 {
+		/*var state = new net.minecraft.client.renderer.item.ItemStackRenderState();
+		client.getItemModelResolver().updateForLiving(state, stack, net.minecraft.world.item.ItemDisplayContext.GUI, client.player);
+		var material = state.pickParticleMaterial(net.minecraft.util.RandomSource.create());
+		return material == null ? "nothing" : material.sprite().contents().name().toString();
+		*///?} else {
+		return client.getItemRenderer().getModel(stack, client.level, client.player, 0).getParticleIcon().contents().name().toString();
+		//?}
 	}
 
 	/** Red is in the lowest 8 bits, then green, then blue. */

@@ -47,7 +47,7 @@ public class MobDemo extends Script {
 			}
 		}));
 
-		// 1. Peel all ten by right-clicking them.
+		// 1. Peel all of them by right-clicking them.
 		after(5, () -> stand(0.5, GROUND, 3.6, 0, 4));
 		shoot("m1-mobs-before");
 		for (MobFace face : MobFace.values()) {
@@ -69,7 +69,9 @@ public class MobDemo extends Script {
 			hold(peeler);
 		});
 		shoot("m2-mobs-after");
-		after(1, () -> stand(16.5, GROUND, 3.6, 0, 4));
+		// A step back for each of them that doesn't fit in the picture.
+		int more = Math.max(MobFace.values().length - 10, 0);
+		after(1, () -> stand(16.5 - more * 0.95, GROUND, 3.6 - more * 0.7, 0, 4));
 		shoot("m3-other-mobs-after");
 		after(1, () -> stand(33, GROUND, 5, -50, 8));
 		shoot("m4-blank-faces-from-the-side");
@@ -93,14 +95,24 @@ public class MobDemo extends Script {
 					ItemStack loaded = new ItemStack(ModContent.PEELER);
 					HeldFace.set(loaded, face);
 					inventory.setItem(9 + face.ordinal(), ModContent.looseFace(face));
-					inventory.setItem(19 + face.ordinal(), loaded);
+					inventory.setItem(22 + face.ordinal(), loaded);
 				}
 				inventory.setItem(0, ModContent.looseFace(MobFace.CREEPER));
 				serverPlayer().setItemSlot(EquipmentSlot.HEAD, ModContent.looseFace(MobFace.SKELETON));
 				serverPlayer().setGameMode(GameType.SURVIVAL);
 			});
 		});
-		after(10, () -> client.setScreen(new InventoryScreen(client.player)));
+		after(10, () -> {
+			List<String> wrong = new java.util.ArrayList<>();
+			for (MobFace face : MobFace.values()) {
+				String shown = Game.picture(client, client.player.getInventory().getItem(22 + face.ordinal()));
+				if (!shown.equals("defaced:face/" + face.getSerializedName())) {
+					wrong.add(face + " looks like " + shown);
+				}
+			}
+			check(wrong.isEmpty(), "a Peeler shows the mob's face that is on it: " + wrong);
+			client.setScreen(new InventoryScreen(client.player));
+		});
 		shoot("m6-items");
 		after(1, () -> client.setScreen(null));
 		shoot("m7-holding-a-face");
@@ -115,7 +127,11 @@ public class MobDemo extends Script {
 			wear(ModContent.looseFace(MobFace.CREEPER));
 			stand(62.5, GROUND, 3, 0, 0);
 		});
-		after(10, () -> onServer(level -> creeper = (Creeper) spawn(EntityType.CREEPER, 62.5, 5, 180, false)));
+		after(10, () -> onServer(level -> {
+			creeper = (Creeper) spawn(EntityType.CREEPER, 62.5, 5, 180, false);
+			// It hisses for longer than usual, or a slow computer wouldn't get anything done before it explodes.
+			Game.command(level, "data merge entity " + creeper.getStringUUID() + " {Fuse:300s}");
+		}));
 		boolean[] hissed = new boolean[1];
 		watch(80, () -> hissed[0] |= creeper.getSwellDir() > 0);
 		after(1, () -> {
@@ -132,11 +148,14 @@ public class MobDemo extends Script {
 			hold(new ItemStack(ModContent.PEELER));
 		});
 		when("the creeper to hiss again", 100, () -> creeper.getSwellDir() > 0, () -> click(creeper.getId()));
-		when("right-clicking a hissing creeper to peel it", 25, () -> lostOnClient(creeper.getId()) == MobFace.CREEPER, () -> check(creeper.isAlive(), "in time"));
+		when("right-clicking a hissing creeper to peel it", 200, () -> lostOnClient(creeper.getId()) == MobFace.CREEPER, () -> check(creeper.isAlive(), "in time"));
 		after(3, () -> hissed[0] = false);
 		watch(80, () -> hissed[0] |= creeper.getSwellDir() > 0);
-		// Hold it still for the picture.
-		after(1, () -> onServer(level -> creeper.setNoAi(true)));
+		// Hold it still for the picture. It may have wandered up to the glass, and then the player would end up behind that.
+		after(1, () -> onServer(level -> {
+			creeper.setNoAi(true);
+			Game.move(creeper, 62.5, GROUND, 4.5, 180, 0);
+		}));
 		after(5, () -> {
 			stand(creeper.getX(), creeper.getY(), creeper.getZ() - 2.2, 0, 5);
 			onServer(level -> Game.move(creeper, creeper.getX(), creeper.getY(), creeper.getZ(), 180, 0));

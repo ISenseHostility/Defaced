@@ -53,7 +53,7 @@ public class BlankBlockEntity extends BlockEntity {
 	}
 
 	private void load(CompoundTag was, CompoundTag contents, int version) {
-		original = NbtUtils.readBlockState(/*? if >=26 {*//*BuiltInRegistries.BLOCK*//*?} else {*/BuiltInRegistries.BLOCK.asLookup()/*?}*/, was);
+		original = NbtUtils.readBlockState(/*? if >=26 {*//*BuiltInRegistries.BLOCK*//*?} else {*/BuiltInRegistries.BLOCK.asLookup()/*?}*/, Compat.upgradeState(was, version));
 		this.contents = Compat.upgradeContents(contents, BuiltInRegistries.BLOCK.getKey(original.getBlock()).toString(), version);
 	}
 

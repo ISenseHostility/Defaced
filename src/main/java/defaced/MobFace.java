@@ -17,12 +17,17 @@ public enum MobFace implements StringRepresentable {
 	BOGGED("bogged", EntityType.BOGGED, Kin.SKELETONS),
 	SPIDER("spider", EntityType.SPIDER, Kin.SPIDERS),
 	CAVE_SPIDER("cave_spider", EntityType.CAVE_SPIDER, Kin.SPIDERS),
-	ENDERMAN("enderman", EntityType.ENDERMAN, Kin.ENDERMEN);
+	ENDERMAN("enderman", EntityType.ENDERMAN, Kin.ENDERMEN),
+	//? if >=26
+	/*PARCHED("parched", EntityType.PARCHED, Kin.SKELETONS),*/
+	//? if >=26.4
+	/*FROSTBITE("frostbite", EntityType.FROSTBITE, Kin.ZOMBIES),*/
+	;
 
 	private enum Kin {
 		CREEPERS(EntityType.CREEPER),
-		ZOMBIES(EntityType.ZOMBIE, EntityType.HUSK, EntityType.DROWNED, EntityType.ZOMBIE_VILLAGER),
-		SKELETONS(EntityType.SKELETON, EntityType.STRAY, /*? if >=1.21 {*/EntityType.BOGGED, /*?}*/EntityType.WITHER_SKELETON),
+		ZOMBIES(EntityType.ZOMBIE, EntityType.HUSK, EntityType.DROWNED, EntityType.ZOMBIE_VILLAGER/*? if >=26.4 {*//*, EntityType.FROSTBITE*//*?}*/),
+		SKELETONS(EntityType.SKELETON, EntityType.STRAY, /*? if >=1.21 {*/EntityType.BOGGED, /*?}*//*? if >=26 {*//*EntityType.PARCHED, *//*?}*/EntityType.WITHER_SKELETON),
 		SPIDERS(EntityType.SPIDER, EntityType.CAVE_SPIDER),
 		ENDERMEN(EntityType.ENDERMAN);
 

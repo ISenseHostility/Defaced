@@ -27,5 +27,13 @@ public class AoCalculatorMixin {
 	private boolean defaced$lightWindows(BlockState neighbour, Operation<Boolean> original) {
 		return original.call(neighbour) && ClientFaces.windowSide(searchPos) == null;
 	}
+
+	//? if >=26.4 {
+	/^* It also leaves out the light of blocks that light can't get through. ^/
+	@WrapOperation(method = "computeFace*", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/state/BlockState;isLightPermeable()Z"), require = 0)
+	private boolean defaced$lightGoesThroughWindows(BlockState neighbour, Operation<Boolean> original) {
+		return original.call(neighbour) || ClientFaces.windowSide(searchPos) != null;
+	}
+	//?}
 }
 *///?}

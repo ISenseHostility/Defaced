@@ -34,6 +34,16 @@ public class LevelChunkMixin implements ChunkFaces.Owner {
 		defaced$faces = faces;
 	}
 
+	//? if >=26 {
+	/*@Inject(
+		method = "<init>(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/chunk/ProtoChunk;Lnet/minecraft/world/level/chunk/LevelChunk$PostLoadProcessor;)V",
+		at = @At("TAIL")
+	)
+	private void defaced$finished(ServerLevel level, net.minecraft.world.level.chunk.ProtoChunk unfinished, LevelChunk.PostLoadProcessor postLoad, CallbackInfo ci) {
+		defaced$faces = ((ChunkFaces.Owner) unfinished).defaced$faces();
+	}
+	*///?}
+
 	@Inject(method = "setLoaded", at = @At("TAIL"))
 	private void defaced$loaded(boolean loaded, CallbackInfo ci) {
 		if (level instanceof ServerLevel server) {

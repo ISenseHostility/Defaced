@@ -14,7 +14,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -77,7 +76,7 @@ public final class Faces {
 	public static FaceType peel(ServerLevel level, BlockPos pos, Direction side) {
 		StuckFace stuck = remove(level, pos, side);
 		if (stuck != null) {
-			play(level, pos, SoundEvents.AXE_STRIP);
+			play(level, pos, Compat.PEEL_SOUND);
 			return stuck.type();
 		}
 
@@ -98,14 +97,14 @@ public final class Faces {
 		if (level.getBlockEntity(pos) instanceof BlankBlockEntity blank) {
 			blank.remember(state, contents);
 		}
-		play(level, pos, SoundEvents.AXE_STRIP);
+		play(level, pos, Compat.PEEL_SOUND);
 		return type;
 	}
 
 	/** Sticks a face on this side. A blank block that is given its own face back turns into itself again. */
 	public static boolean stick(ServerLevel level, BlockPos pos, Direction side, FaceType type) {
 		if (level.getBlockEntity(pos) instanceof BlankBlockEntity blank && blank.restore(level, type)) {
-			play(level, pos, SoundEvents.SLIME_BLOCK_PLACE);
+			play(level, pos, Compat.STICK_SOUND);
 			return true;
 		}
 		if (getStuck(level, pos, side) != null || !canHoldFace(level, pos, level.getBlockState(pos))) {
@@ -121,7 +120,7 @@ public final class Faces {
 		faces.put(pos, side, face);
 		start(level, pos, side, face);
 		changed(level, pos);
-		play(level, pos, SoundEvents.SLIME_BLOCK_PLACE);
+		play(level, pos, Compat.STICK_SOUND);
 		powerChanged(level, pos, side, type);
 		FaceTnt.lightIfPowered(level, pos);
 		return true;

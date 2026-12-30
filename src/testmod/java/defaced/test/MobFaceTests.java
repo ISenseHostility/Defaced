@@ -173,6 +173,30 @@ public class MobFaceTests {
 		t.succeed();
 	}
 
+	//? if >=26 {
+	/*/^* Newer versions of the game keep adding relatives of the mobs that have a face. ^/
+	@Test
+	public void newerRelativesAreFooledToo(Bench t) {
+		ServerPlayer player = player(t, ItemStack.EMPTY);
+		Mob parched = mob(t, EntityType.PARCHED, 6, 6), skeleton = mob(t, EntityType.SKELETON, 1, 6), creeper = mob(t, EntityType.CREEPER, 1, 1);
+		List.of(parched, skeleton, creeper).forEach(m -> m.setNoAi(true));
+		wear(player, MobFace.SKELETON);
+		t.assertTrue(!parched.canAttack(player), "a skeleton face should fool parched");
+		wear(player, MobFace.of(EntityType.PARCHED));
+		t.assertTrue(!parched.canAttack(player) && !skeleton.canAttack(player) && creeper.canAttack(player), "a parched face should fool skeletons, but not creepers");
+		//? if >=26.4 {
+		Mob frostbite = mob(t, EntityType.FROSTBITE, 6, 1), zombie = mob(t, EntityType.ZOMBIE, 4, 6);
+		List.of(frostbite, zombie).forEach(m -> m.setNoAi(true));
+		t.assertTrue(frostbite.canAttack(player), "a frostbite shouldn't be fooled by a parched face");
+		wear(player, MobFace.ZOMBIE);
+		t.assertTrue(!frostbite.canAttack(player), "but it should be by a zombie's");
+		wear(player, MobFace.of(EntityType.FROSTBITE));
+		t.assertTrue(!frostbite.canAttack(player) && !zombie.canAttack(player), "and a frostbite face should fool zombies");
+		//?}
+		t.succeed();
+	}
+	*///?}
+
 	@Test(ticks = 200)
 	public void staringAtAnEndermanIsSafeInItsFace(Bench t) {
 		ServerPlayer player = player(t, ItemStack.EMPTY);

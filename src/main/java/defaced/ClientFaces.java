@@ -27,8 +27,8 @@ public final class ClientFaces {
 	private ClientFaces() {
 	}
 
-	/** Called on the client's main thread. */
-	public static void accept(Level current, FaceSync.BlockFaces block) {
+	/** Called on the client's main thread. Returns whether the light around the block has changed. */
+	public static boolean accept(Level current, FaceSync.BlockFaces block) {
 		if (level != current) {
 			clear();
 			level = current;
@@ -39,6 +39,7 @@ public final class ClientFaces {
 			MAYBE[cube(block.pos().getX(), block.pos().getY(), block.pos().getZ())] = true;
 			FACES.put(block.pos().immutable(), List.copyOf(block.sides()));
 		}
+		boolean light = false;
 		for (Direction side : Direction.values()) {
 			int emission = 0;
 			for (FaceSync.Side face : block.sides()) {
@@ -46,8 +47,9 @@ public final class ClientFaces {
 					emission = face.type().sourceState(face.active()).getLightEmission();
 				}
 			}
-			FaceLight.set(current, block.pos(), side, emission);
+			light |= FaceLight.set(current, block.pos(), side, emission);
 		}
+		return light;
 	}
 
 	/** A quick check that rules out nearly everything: false means that neither this block nor the one next to it has a face. */

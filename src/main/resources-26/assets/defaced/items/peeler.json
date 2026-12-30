@@ -156,6 +156,13 @@
             "type": "minecraft:model",
             "model": "defaced:item/peeler_enderman"
           }
+        },
+        {
+          "when": "parched",
+          "model": {
+            "type": "minecraft:model",
+            "model": "defaced:item/peeler_parched"
+          }
         }
       ],
       "fallback": {

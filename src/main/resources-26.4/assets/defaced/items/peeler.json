@@ -1,0 +1,181 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:component",
+    "component": "defaced:held_face",
+    "cases": [
+      {
+        "when": "furnace",
+        "model": {
+          "type": "minecraft:model",
+          "model": "defaced:item/peeler_furnace"
+        }
+      },
+      {
+        "when": "glass",
+        "model": {
+          "type": "minecraft:model",
+          "model": "defaced:item/peeler_glass"
+        }
+      },
+      {
+        "when": "slime",
+        "model": {
+          "type": "minecraft:model",
+          "model": "defaced:item/peeler_slime"
+        }
+      },
+      {
+        "when": "ice",
+        "model": {
+          "type": "minecraft:model",
+          "model": "defaced:item/peeler_ice"
+        }
+      },
+      {
+        "when": "magma",
+        "model": {
+          "type": "minecraft:model",
+          "model": "defaced:item/peeler_magma"
+        }
+      },
+      {
+        "when": "crafting_table",
+        "model": {
+          "type": "minecraft:model",
+          "model": "defaced:item/peeler_crafting_table"
+        }
+      },
+      {
+        "when": "barrel",
+        "model": {
+          "type": "minecraft:model",
+          "model": "defaced:item/peeler_barrel"
+        }
+      },
+      {
+        "when": "jack_o_lantern",
+        "model": {
+          "type": "minecraft:model",
+          "model": "defaced:item/peeler_jack_o_lantern"
+        }
+      },
+      {
+        "when": "redstone",
+        "model": {
+          "type": "minecraft:model",
+          "model": "defaced:item/peeler_redstone"
+        }
+      },
+      {
+        "when": "tnt",
+        "model": {
+          "type": "minecraft:model",
+          "model": "defaced:item/peeler_tnt"
+        }
+      },
+      {
+        "when": "honey",
+        "model": {
+          "type": "minecraft:model",
+          "model": "defaced:item/peeler_honey"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:select",
+      "property": "minecraft:component",
+      "component": "defaced:held_mob_face",
+      "cases": [
+        {
+          "when": "creeper",
+          "model": {
+            "type": "minecraft:model",
+            "model": "defaced:item/peeler_creeper"
+          }
+        },
+        {
+          "when": "zombie",
+          "model": {
+            "type": "minecraft:model",
+            "model": "defaced:item/peeler_zombie"
+          }
+        },
+        {
+          "when": "husk",
+          "model": {
+            "type": "minecraft:model",
+            "model": "defaced:item/peeler_husk"
+          }
+        },
+        {
+          "when": "drowned",
+          "model": {
+            "type": "minecraft:model",
+            "model": "defaced:item/peeler_drowned"
+          }
+        },
+        {
+          "when": "skeleton",
+          "model": {
+            "type": "minecraft:model",
+            "model": "defaced:item/peeler_skeleton"
+          }
+        },
+        {
+          "when": "stray",
+          "model": {
+            "type": "minecraft:model",
+            "model": "defaced:item/peeler_stray"
+          }
+        },
+        {
+          "when": "bogged",
+          "model": {
+            "type": "minecraft:model",
+            "model": "defaced:item/peeler_bogged"
+          }
+        },
+        {
+          "when": "spider",
+          "model": {
+            "type": "minecraft:model",
+            "model": "defaced:item/peeler_spider"
+          }
+        },
+        {
+          "when": "cave_spider",
+          "model": {
+            "type": "minecraft:model",
+            "model": "defaced:item/peeler_cave_spider"
+          }
+        },
+        {
+          "when": "enderman",
+          "model": {
+            "type": "minecraft:model",
+            "model": "defaced:item/peeler_enderman"
+          }
+        },
+        {
+          "when": "parched",
+          "model": {
+            "type": "minecraft:model",
+            "model": "defaced:item/peeler_parched"
+          }
+        },
+        {
+          "when": "frostbite",
+          "model": {
+            "type": "minecraft:model",
+            "model": "defaced:item/peeler_frostbite"
+          }
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "defaced:item/peeler"
+      }
+    }
+  }
+}

@@ -152,7 +152,7 @@ public class UpgradeDemo extends Script {
 			if (backup || client.screen instanceof ConfirmScreen) {
 				System.out.println("[DEMO] asked: " + client.screen.getTitle().getString());
 				client.screen.children().stream().filter(Button.class::isInstance).map(Button.class::cast).skip(backup ? 1 : 0).findFirst().orElseThrow()
-					.onPress(/*? if >=26 {*//*new net.minecraft.client.input.KeyEvent(257, 0, 0)*//*?}*/);
+					.onPress(/*? if >=26 {*//*new net.minecraft.client.input.KeyEvent(257, 0, 0/^? if >=26.4 {^//^, false^//^?}^/)*//*?}*/);
 			}
 			return inWorld();
 		}, () -> System.out.println("[DEMO] opened in " + SharedConstants.getCurrentVersion()./*? if >=26 {*//*name*//*?} else {*/getName/*?}*/()));
@@ -229,8 +229,8 @@ public class UpgradeDemo extends Script {
 			for (FaceType type : FaceType.values()) {
 				check(holds(inventory.getItem(9 + type.ordinal()), ModContent.looseFace(type).getItem(), 1), "the loose " + type + " face is still in the inventory");
 			}
-			// There are more in newer versions, so these may have been others.
-			check(IntStream.range(0, MobFace.values().length).filter(i -> !inventory.getItem(9 + FaceType.values().length + i).isEmpty()).count() >= MobFace.values().length - 1, "and so are the mob faces");
+			// There are more in newer versions. The oldest has nine.
+			check(IntStream.range(0, MobFace.values().length).filter(i -> inventory.getItem(9 + FaceType.values().length + i).getItem() instanceof defaced.MobFaceItem).count() >= 9, "and so are the mob faces");
 			check(serverPlayer().getItemBySlot(EquipmentSlot.HEAD).is(ModContent.looseFace(MobFace.SKELETON).getItem()), "the player is still wearing a skeleton's face");
 		}));
 		after(1, () -> {

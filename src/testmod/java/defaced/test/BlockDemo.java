@@ -225,7 +225,7 @@ public class BlockDemo extends Script {
 			ChunkPos.rangeClosed(middle, 4).forEach(pos -> {
 				LevelChunk chunk = level.getChunkSource().getChunkNow(pos./*? if >=26 {*//*x(), pos.z()*//*?} else {*/x, pos.z/*?}*/);
 				if (chunk != null) {
-					NaturalSpawner.spawnCategoryForChunk(MobCategory.MONSTER, level, chunk, (type, at, access) -> true, (mob, access) -> { });
+					NaturalSpawner.spawnCategoryForChunk(MobCategory.MONSTER, level, chunk, (type, /*? if >=26.4 {*//*in, *//*?}*/at, access) -> true, (mob, access) -> { });
 				}
 			});
 			for (Monster monster : level.getEntities(EntityTypeTest.forClass(Monster.class), any -> true)) {

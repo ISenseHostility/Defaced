@@ -12,7 +12,7 @@ public class BlankBlock extends BaseEntityBlock {
 		super(properties);
 	}
 
-	//? if >=1.21 {
+	//? if >=1.21 && <26.4 {
 	public static final com.mojang.serialization.MapCodec<BlankBlock> CODEC = simpleCodec(BlankBlock::new);
 
 	@Override

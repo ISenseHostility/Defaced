@@ -19,7 +19,7 @@ public class ChunkSerializerMixin {
 	@ModifyReturnValue(method = "write", at = @At("RETURN"))
 	private static CompoundTag defaced$save(CompoundTag data, @Local(argsOnly = true) ChunkAccess chunk) {
 		if (chunk instanceof LevelChunk done) {
-			ChunkFaces.save(done, data);
+			ChunkFaces.save((ChunkFaces.Owner) done, data);
 		}
 		return data;
 	}
@@ -27,7 +27,7 @@ public class ChunkSerializerMixin {
 	@ModifyReturnValue(method = "read", at = @At("RETURN"))
 	private static ProtoChunk defaced$load(ProtoChunk chunk, @Local(argsOnly = true) CompoundTag data) {
 		if (chunk instanceof ImposterProtoChunk done) {
-			ChunkFaces.load(done.getWrapped(), data);
+			ChunkFaces.load((ChunkFaces.Owner) done.getWrapped(), data);
 		}
 		return chunk;
 	}

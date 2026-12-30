@@ -17,8 +17,8 @@ import org.slf4j.LoggerFactory;
  * Tells shader packs which block a face came from, so that they make it glow or shine like that block. Iris notes this
  * down for every block that Sodium draws, but it can't know about faces.
  *
- * <p>Iris keeps these notes in one place for a whole chunk up to Sodium 0.5, in one place for all the vertices of a block in
- * Sodium 0.6, and with each vertex since. None of that is meant for other mods, so if it is ever changed, faces go back to
+ * <p>Iris keeps these notes in one place for a whole chunk up to Sodium 0.5 and in its own first versions for Sodium 0.6, in one
+ * place for all the vertices of a block in later ones, and with each vertex since Sodium 0.8. None of that is meant for other mods, so if it is ever changed, faces go back to
  * looking plain under shaders.
  */
 public abstract class ShaderTags {
@@ -26,17 +26,20 @@ public abstract class ShaderTags {
 	private static final ShaderTags IRIS = find();
 
 	/** Whatever is drawn next is part of this block. Iris says so again itself before each block. */
-	abstract void tag(Object faces, BlockState block, byte light, int x, int y, int z) throws Throwable;
+	abstract void tag(Object buffers, Object faces, BlockState block, byte light, int x, int y, int z) throws Throwable;
 
 	/** The layer that the current shader pack wants for each block that it has an opinion on. */
 	@Nullable
 	abstract Map<?, ?> layers() throws Throwable;
 
-	/** @param faces what they are drawn with: Sodium's buffers in version 0.5, or else its vertex consumer */
-	public static void drawing(Object faces, BlockState block, BlockPos pos) {
+	/**
+	 * @param buffers Sodium's, for the whole chunk
+	 * @param faces what the faces are drawn with, or null if that still has to be made
+	 */
+	public static void drawing(Object buffers, @Nullable Object faces, BlockState block, BlockPos pos) {
 		if (IRIS != null) {
 			try {
-				IRIS.tag(faces, block, (byte) block.getLightEmission(), pos.getX() & 15, pos.getY() & 15, pos.getZ() & 15);
+				IRIS.tag(buffers, faces, block, (byte) block.getLightEmission(), pos.getX() & 15, pos.getY() & 15, pos.getZ() & 15);
 			} catch (Throwable e) {
 				throw new IllegalStateException("Iris wouldn't take the block of a face", e);
 			}
@@ -90,12 +93,12 @@ public abstract class ShaderTags {
 		}
 
 		@Override
-		void tag(Object faces, BlockState block, byte light, int x, int y, int z) throws Throwable {
+		void tag(Object buffers, Object faces, BlockState block, byte light, int x, int y, int z) throws Throwable {
 			var numbers = (Object2IntMap<?>) ids.invoke();
-			tag(faces, numbers == null ? -1 : numbers.getOrDefault(block, -1), light, x, y, z);
+			tag(buffers, faces, numbers == null ? -1 : numbers.getOrDefault(block, -1), light, x, y, z);
 		}
 
-		abstract void tag(Object faces, int id, byte light, int x, int y, int z) throws Throwable;
+		abstract void tag(Object buffers, Object faces, int id, byte light, int x, int y, int z) throws Throwable;
 
 		@Override
 		Map<?, ?> layers() throws Throwable {
@@ -108,7 +111,7 @@ public abstract class ShaderTags {
 			MethodType.methodType(void.class, byte.class, byte.class, int.class, int.class, int.class, int.class));
 		return new Numbered(ids, layers) {
 			@Override
-			void tag(Object faces, int id, byte light, int x, int y, int z) throws Throwable {
+			void tag(Object buffers, Object faces, int id, byte light, int x, int y, int z) throws Throwable {
 				for (Object vertex : ((defaced.client.sodium.mixin.ChunkVertexConsumerAccessor) faces).defaced$vertices()) {
 					setData.invoke(vertex, light, (byte) 0, id, x, y, z);
 				}
@@ -117,23 +120,35 @@ public abstract class ShaderTags {
 	}
 
 	private static ShaderTags perBlock(MethodHandles.Lookup lookup, MethodHandle ids, MethodHandle layers) throws ReflectiveOperationException {
-		MethodHandle beginBlock = lookup.findVirtual(Class.forName("net.irisshaders.iris.vertices.BlockSensitiveBufferBuilder"), "beginBlock",
+		Class<?> sensitive = Class.forName("net.irisshaders.iris.vertices.BlockSensitiveBufferBuilder");
+		MethodHandle beginBlock = lookup.findVirtual(sensitive, "beginBlock",
 			MethodType.methodType(void.class, int.class, byte.class, byte.class, int.class, int.class, int.class));
 		return new Numbered(ids, layers) {
 			@Override
-			void tag(Object faces, int id, byte light, int x, int y, int z) throws Throwable {
-				beginBlock.invoke(faces, id, (byte) 0, light, x, y, z);
+			void tag(Object buffers, Object faces, int id, byte light, int x, int y, int z) throws Throwable {
+				Object keeper = sensitive.isInstance(faces) ? faces : buffers;
+				if (sensitive.isInstance(keeper)) {
+					beginBlock.invoke(keeper, id, (byte) 0, light, x, y, z);
+				}
 			}
 		};
 	}
 	//?} else {
 	/*private static ShaderTags perChunk(MethodHandles.Lookup lookup) throws ReflectiveOperationException {
-		Class<?> buffers = Class.forName("net.irisshaders.iris.compat.sodium.impl.block_context.ChunkBuildBuffersExt");
-		MethodHandle setBlock = lookup.findVirtual(buffers, "iris$setMaterialId", MethodType.methodType(void.class, BlockState.class, short.class, byte.class));
+		MethodHandle setBlock;
+		try {
+			setBlock = lookup.findVirtual(Class.forName("net.irisshaders.iris.compat.sodium.impl.block_context.ChunkBuildBuffersExt"),
+				"iris$setMaterialId", MethodType.methodType(void.class, BlockState.class, short.class, byte.class));
+		} catch (ClassNotFoundException e) {
+			// Up to Iris 1.6 it had another name, and didn't know how much light a block gives.
+			setBlock = MethodHandles.dropArguments(lookup.findVirtual(Class.forName("net.coderbot.iris.compat.sodium.impl.block_context.ChunkBuildBuffersExt"),
+				"iris$setMaterialId", MethodType.methodType(void.class, BlockState.class, short.class)), 3, byte.class);
+		}
+		MethodHandle tag = setBlock;
 		return new ShaderTags() {
 			@Override
-			void tag(Object faces, BlockState block, byte light, int x, int y, int z) throws Throwable {
-				setBlock.invoke(faces, block, (short) -1, light);
+			void tag(Object buffers, Object faces, BlockState block, byte light, int x, int y, int z) throws Throwable {
+				tag.invoke(buffers, block, (short) -1, light);
 			}
 
 			@Override

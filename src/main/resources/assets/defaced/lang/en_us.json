@@ -30,6 +30,8 @@
   "item.defaced.spider_face": "Spider Face",
   "item.defaced.cave_spider_face": "Cave Spider Face",
   "item.defaced.enderman_face": "Enderman Face",
+  "item.defaced.parched_face": "Parched Face",
+  "item.defaced.frostbite_face": "Frostbite Face",
   "item.defaced.peeler.hint.give_back": "Right-click the mob you peeled to give its face back",
   "item.defaced.mob_face.hint": "Wear it and its own kind won't notice you, unless you hit them",
   "message.defaced.already_faceless": "It has no face left to peel",

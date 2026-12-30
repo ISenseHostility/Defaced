@@ -7,7 +7,6 @@ import defaced.ChunkFaces;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ImposterProtoChunk;
-import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.chunk.storage.SerializableChunkData;
 import org.jetbrains.annotations.Nullable;
@@ -27,9 +26,9 @@ public class SerializableChunkDataMixin {
 
 	@ModifyReturnValue(method = "copyOf", at = @At("RETURN"))
 	private static SerializableChunkData defaced$snapshot(SerializableChunkData data, @Local(argsOnly = true) ChunkAccess chunk) {
-		if (chunk instanceof LevelChunk done) {
+		if (chunk instanceof ChunkFaces.Owner owner) {
 			CompoundTag faces = new CompoundTag();
-			ChunkFaces.save(done, faces);
+			ChunkFaces.save(owner, faces);
 			((SerializableChunkDataMixin) (Object) data).defaced$faces = faces;
 		}
 		return data;
@@ -50,8 +49,8 @@ public class SerializableChunkDataMixin {
 
 	@ModifyReturnValue(method = "read", at = @At("RETURN"))
 	private ProtoChunk defaced$load(ProtoChunk chunk) {
-		if (chunk instanceof ImposterProtoChunk done && defaced$faces != null) {
-			ChunkFaces.load(done.getWrapped(), defaced$faces);
+		if (defaced$faces != null) {
+			ChunkFaces.load((ChunkFaces.Owner) (chunk instanceof ImposterProtoChunk done ? done.getWrapped() : chunk), defaced$faces);
 		}
 		return chunk;
 	}

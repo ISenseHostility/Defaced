@@ -116,7 +116,7 @@ public class TheBlank extends Monster {
 	public void putOn(ItemStack face) {
 		setItemSlot(EquipmentSlot.HEAD, face);
 		setTarget(null);
-		playSound(SoundEvents.AXE_STRIP);
+		playSound(Compat.PEEL_SOUND);
 	}
 
 	/** Pulls the face off again. */
@@ -124,7 +124,7 @@ public class TheBlank extends Monster {
 		ItemStack face = face().copyAndClear();
 		sulking = SULK_TICKS;
 		setTarget(null);
-		playSound(SoundEvents.AXE_STRIP);
+		playSound(Compat.PEEL_SOUND);
 		return face;
 	}
 

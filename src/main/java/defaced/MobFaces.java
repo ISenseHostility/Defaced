@@ -1,7 +1,6 @@
 package defaced;
 
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -28,7 +27,7 @@ public final class MobFaces {
 		FaceOwner.change(mob, face, false);
 		mob.setTarget(null);
 		mob.setLastHurtByMob(null);
-		play(mob, SoundEvents.AXE_STRIP);
+		play(mob, Compat.PEEL_SOUND);
 		return face;
 	}
 
@@ -38,7 +37,7 @@ public final class MobFaces {
 			return false;
 		}
 		FaceOwner.change(mob, null, false);
-		play(mob, SoundEvents.SLIME_BLOCK_PLACE);
+		play(mob, Compat.STICK_SOUND);
 		return true;
 	}
 

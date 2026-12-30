@@ -114,7 +114,7 @@ public class HostDemo extends Script {
 			var server = client.getSingleplayerServer();
 			// Neither game is signed in to an account.
 			server.setUsesAuthentication(false);
-			check(server.publishServer(GameType.SURVIVAL, false, PORT), "the world is open to the network");
+			check(Game.openToNetwork(server, PORT), "the world is open to the network");
 		});
 		say("open");
 		hear("joined");
@@ -300,7 +300,7 @@ public class HostDemo extends Script {
 		when("the golem to pick someone again", 300, () -> golem.getTarget() == guest(), () -> { });
 		// The server only hears where the host is looking on the next tick.
 		after(1, () -> client.player.setXRot(0));
-		after(5, () -> check(client.player.drop(true), "host throws it to the guest"));
+		after(5, () -> check(Game.throwHeld(client), "host throws it to the guest"));
 		after(50, () -> onServer(level -> level.getEntities(EntityType.ITEM, item -> face.test(item.getItem())).forEach(item ->
 			Game.teleport(guest(), level, item.getX(), item.getY(), item.getZ(), 0, 0))));
 		say("thrown");
@@ -317,7 +317,7 @@ public class HostDemo extends Script {
 		// 6. A guest without a face leaves and comes back.
 		after(1, () -> onServer(level -> {
 			clear(level);
-			guest().invulnerableTime = 0;
+			Game.makeTouchable(guest());
 			thief = blank(guest().getX(), guest().getZ() + 1.5, true);
 			Game.attack(thief, guest());
 			check(Faceless.is(guest()), "the guest's face is stolen again");

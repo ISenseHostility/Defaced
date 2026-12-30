@@ -13,6 +13,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
@@ -65,7 +66,9 @@ public final class ModContent {
 
 	public static final Item PEELER = item("peeler", 1, PeelerItem::new);
 	public static final Item THE_BLANK_SPAWN_EGG = item("the_blank_spawn_egg", 64,
-		//? if >=26 {
+		//? if >=26.4 {
+		/*properties -> new SpawnEggItem(properties.spawns(THE_BLANK).dispensed(net.minecraft.core.dispenser.DispenseBehaviorIds.SPAWN_EGG)));
+		*///?} elif >=26 {
 		/*properties -> new SpawnEggItem(properties.spawnEgg(THE_BLANK)));
 		*///?} else {
 		properties -> new SpawnEggItem(THE_BLANK, 0xDECDBE, 0xAE8F80, properties));
@@ -84,6 +87,10 @@ public final class ModContent {
 			)));
 		}
 	}
+
+	/** The game has these too, but it doesn't share them in every version. */
+	public static final ResourceKey<CreativeModeTab> SPAWN_EGGS_TAB = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Defaced.vanilla("spawn_eggs"));
+	public static final ResourceKey<CreativeModeTab> TOOLS_TAB = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Defaced.vanilla("tools_and_utilities"));
 
 	private ModContent() {
 	}

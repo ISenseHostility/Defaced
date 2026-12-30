@@ -7,7 +7,6 @@ import defaced.client.DefacedClient;
 import defaced.client.TheBlankRenderer;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 
 public final class DefacedFabricClient implements ClientModInitializer {
 	@Override
@@ -20,7 +19,12 @@ public final class DefacedFabricClient implements ClientModInitializer {
 			client.execute(() -> DefacedClient.receive(sync));
 		});
 		*///?}
-		EntityRendererRegistry.register(ModContent.THE_BLANK, TheBlankRenderer::new);
+		//? if >=26.4 {
+		/*net.minecraft.core.Registry.register(net.minecraft.client.core.registries.BuiltInClientRegistries.ENTITY_RENDERER, defaced.Defaced.id("the_blank"),
+			(net.minecraft.client.renderer.entity.EntityRendererProvider<defaced.blank.TheBlank>) TheBlankRenderer::new);
+		*///?} else {
+		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(ModContent.THE_BLANK, TheBlankRenderer::new);
+		//?}
 		//? if <26
 		DefacedClient.registerItemProperties();
 	}

@@ -19,7 +19,6 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.item.CreativeModeTab;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.levelgen.Heightmap;
 
@@ -42,8 +41,8 @@ public final class DefacedFabric implements ModInitializer {
 		// Rare, wherever zombies live. Zombies have a weight of 95 and endermen 10.
 		BiomeModifications.addSpawn(BiomeSelectors.spawnsOneOf(EntityType.ZOMBIE), MobCategory.MONSTER, ModContent.THE_BLANK, 10, 1, 1);
 
-		inTab(CreativeModeTabs.SPAWN_EGGS, List.of(ModContent.THE_BLANK_SPAWN_EGG));
-		inTab(CreativeModeTabs.TOOLS_AND_UTILITIES, ModContent.tools());
+		inTab(ModContent.SPAWN_EGGS_TAB, List.of(ModContent.THE_BLANK_SPAWN_EGG));
+		inTab(ModContent.TOOLS_TAB, ModContent.tools());
 	}
 
 	private static void inTab(ResourceKey<CreativeModeTab> tab, List<Item> items) {

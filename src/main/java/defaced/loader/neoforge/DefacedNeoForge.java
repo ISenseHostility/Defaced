@@ -9,7 +9,6 @@ import defaced.blank.TheBlank;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -55,9 +54,9 @@ public final class DefacedNeoForge {
 	}
 
 	private static void fillTabs(BuildCreativeModeTabContentsEvent event) {
-		if (event.getTabKey() == CreativeModeTabs.SPAWN_EGGS) {
+		if (event.getTabKey() == ModContent.SPAWN_EGGS_TAB) {
 			event.accept(ModContent.THE_BLANK_SPAWN_EGG);
-		} else if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
+		} else if (event.getTabKey() == ModContent.TOOLS_TAB) {
 			ModContent.tools().forEach(event::accept);
 		}
 	}

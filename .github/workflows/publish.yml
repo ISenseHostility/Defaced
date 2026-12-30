@@ -61,6 +61,6 @@ jobs:
           DRY_RUN: ${{ inputs.dry_run }}
         run: |
           version=$(sed -n 's/^mod_version=//p' gradle.properties)
-          options=(--version "$version" --type "$TYPE" --only "$ONLY" --expect 8)
+          options=(--version "$version" --type "$TYPE" --only "$ONLY" --expect 11)
           if [ "$DRY_RUN" = true ]; then options+=(--dry-run); fi
           python3 tools/publish_curseforge.py "${options[@]}"

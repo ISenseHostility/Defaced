@@ -184,6 +184,18 @@ public class FaceTests {
 		t.succeed();
 	}
 
+	/** The game only puts recipes in a player's recipe book when an advancement says so. */
+	@Test
+	public void theRecipeShowsUpOnceYouHaveIron(Bench t) {
+		ServerPlayer player = player(t, ItemStack.EMPTY);
+		t.assertTrue(!Game.knowsRecipe(player, "peeler"), "a new player shouldn't know it yet");
+		player.getInventory().add(new ItemStack(Items.IRON_INGOT));
+		net.minecraft.advancements.CriteriaTriggers.INVENTORY_CHANGED.trigger(player, player.getInventory(), new ItemStack(Items.IRON_INGOT));
+		t.assertTrue(Game.knowsRecipe(player, "peeler"), "but iron should be all it takes");
+		player.discard();
+		t.succeed();
+	}
+
 	// ---- faces doing their job ----
 
 	@Test(ticks = 2000)

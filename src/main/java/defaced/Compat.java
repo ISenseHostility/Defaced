@@ -11,6 +11,8 @@ import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.util.datafix.fixes.References;
 import net.minecraft.world.ContainerHelper;
@@ -27,6 +29,14 @@ import org.jetbrains.annotations.Nullable;
 public final class Compat {
 	/** The save format of 1.21.1, the only version of the game that this mod was for up to 0.5.0. */
 	private static final int OLDEST = 3955;
+
+	public static final SoundEvent PEEL_SOUND = SoundEvents.AXE_STRIP/*? if >=26.4 {*//*.value()*//*?}*/;
+	public static final SoundEvent STICK_SOUND =
+		//? if >=26.4 {
+		/*SoundEvents.SLIME_BLOCK.placeSound().orElseThrow().value();
+		*///?} else {
+		SoundEvents.SLIME_BLOCK_PLACE;
+		//?}
 
 	private Compat() {
 	}
@@ -138,6 +148,11 @@ public final class Compat {
 		*///?}
 	}
 
+	/** Puts something in the player's inventory, or on the ground if that is full. Only for the server. */
+	public static void give(Player player, ItemStack stack) {
+		player.getInventory().placeItemBackInInventory(stack/*? if >=26.4 {*//*, net.minecraft.util.Prediction.SERVER_ONLY*//*?}*/);
+	}
+
 	public static void markUnsaved(ServerLevel level, BlockPos pos) {
 		//? if >=26 {
 		/*level.getChunkAt(pos).markUnsaved();
@@ -165,6 +180,11 @@ public final class Compat {
 		return contents.isEmpty() ? contents : upgrade(contents, References.BLOCK_ENTITY, block, from == 0 ? OLDEST : from);
 	}
 
+	/** Does the same for a block, as the game writes down which one it is and which way it faces. */
+	public static CompoundTag upgradeState(CompoundTag state, int from) {
+		return state.isEmpty() ? state : update(state, References.BLOCK_STATE, from == 0 ? OLDEST : from);
+	}
+
 	/** Does the same for one of this mod's mobs and what it is wearing. The game treats it as if it were a zombie. */
 	public static CompoundTag upgradeMob(CompoundTag mob, int from) {
 		// Without a version, it is from 0.5.0 or a command. What mobs wear had another name back then.
@@ -173,12 +193,16 @@ public final class Compat {
 	}
 
 	private static CompoundTag upgrade(CompoundTag saved, DSL.TypeReference type, String as, int from) {
+		CompoundTag named = saved.copy();
+		named.putString("id", as);
+		return from >= dataVersion() ? saved : update(named, type, from);
+	}
+
+	private static CompoundTag update(CompoundTag saved, DSL.TypeReference type, int from) {
 		if (from >= dataVersion()) {
 			return saved;
 		}
-		CompoundTag named = saved.copy();
-		named.putString("id", as);
-		Tag upgraded = DataFixers.getDataFixer().update(type, new Dynamic<Tag>(NbtOps.INSTANCE, named), from, dataVersion()).getValue();
+		Tag upgraded = DataFixers.getDataFixer().update(type, new Dynamic<Tag>(NbtOps.INSTANCE, saved), from, dataVersion()).getValue();
 		return upgraded instanceof CompoundTag done ? done : saved;
 	}
 
