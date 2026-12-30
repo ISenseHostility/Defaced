@@ -7,6 +7,7 @@
 [![Minecraft 1.20.1 LTS](https://img.shields.io/badge/Minecraft-1.20.1_LTS-5b8c3a?style=for-the-badge&labelColor=241833)](#versions)
 [![Minecraft 1.21.1 LTS](https://img.shields.io/badge/Minecraft-1.21.1_LTS-5b8c3a?style=for-the-badge&labelColor=241833)](#versions)
 [![Minecraft 26.1.2 LTS](https://img.shields.io/badge/Minecraft-26.1.2_LTS-5b8c3a?style=for-the-badge&labelColor=241833)](#versions)
+[![Minecraft 26.4.1 LTS](https://img.shields.io/badge/Minecraft-26.4.1_LTS-5b8c3a?style=for-the-badge&labelColor=241833)](#versions)
 
 [![Fabric](https://img.shields.io/badge/Fabric-dbb69b?style=for-the-badge&logoColor=white)](#versions)
 [![Forge](https://img.shields.io/badge/Forge-8a93a6?style=for-the-badge&logoColor=white)](#versions)
@@ -77,8 +78,8 @@ Mobs have faces too. Peel one off and the mob can't see anyone any more, so it n
 | | Face | Fools |
 |:---:|---|---|
 | <img src="branding/faces/creeper.gif" alt="" width="32"> | **Creeper** | Creepers, even ones already hissing |
-| <img src="branding/faces/zombie.gif" alt="" width="32"> <img src="branding/faces/husk.gif" alt="" width="32"> <img src="branding/faces/drowned.gif" alt="" width="32"> | **Zombie, husk, drowned** | All three, and zombie villagers |
-| <img src="branding/faces/skeleton.gif" alt="" width="32"> <img src="branding/faces/stray.gif" alt="" width="32"> | **Skeleton, stray, bogged** | All three, and wither skeletons. There are no bogged on 1.20.1 |
+| <img src="branding/faces/zombie.gif" alt="" width="32"> <img src="branding/faces/husk.gif" alt="" width="32"> <img src="branding/faces/drowned.gif" alt="" width="32"> <img src="branding/faces/frostbite.gif" alt="" width="32"> | **Zombie, husk, drowned, frostbite** | All of these, and zombie villagers. Only 26.4.1 has frostbites |
+| <img src="branding/faces/skeleton.gif" alt="" width="32"> <img src="branding/faces/stray.gif" alt="" width="32"> <img src="branding/faces/parched.gif" alt="" width="32"> | **Skeleton, stray, bogged, parched** | All of these, and wither skeletons. There are no bogged on 1.20.1, and no parched before 26.1.2 |
 | <img src="branding/faces/spider.gif" alt="" width="32"> | **Spider, cave spider** | Both |
 | <img src="branding/faces/enderman.gif" alt="" width="32"> | **Enderman** | Endermen, even if you stare at them |
 
@@ -123,6 +124,7 @@ The versions marked LTS have long-term support: every update of Defaced comes ou
 
 | Minecraft | | Fabric | Forge | NeoForge | Java |
 |---|---|:---:|:---:|:---:|:---:|
+| **26.4.1** | ![LTS](https://img.shields.io/badge/LTS-5b8c3a) | ✅ | ✅ | ✅ | 25 |
 | **26.1.2** | ![LTS](https://img.shields.io/badge/LTS-5b8c3a) | ✅ | ✅ | ✅ | 25 |
 | **1.21.1** | ![LTS](https://img.shields.io/badge/LTS-5b8c3a) | ✅ | ✅ | ✅ | 21 |
 | **1.20.1** | ![LTS](https://img.shields.io/badge/LTS-5b8c3a) | ✅ | ✅ | ✅ same file as Forge | 17 |
@@ -133,6 +135,7 @@ On Fabric you also need [Fabric API](https://modrinth.com/mod/fabric-api). In mu
 
 | Minecraft | Fabric | Forge | NeoForge |
 |---|---|---|---|
+| **26.4.1** | Sodium 0.9.4, Iris | | Sodium 0.9.4, Iris |
 | **26.1.2** | Sodium 0.9, Iris | | Sodium 0.9, Iris |
 | **1.21.1** | Sodium 0.6 to 0.8, Iris | | Sodium 0.6 to 0.8, Iris |
 | **1.20.1** | Sodium 0.5, Iris | Embeddium, Oculus | Embeddium, Oculus |
@@ -161,7 +164,7 @@ On 26.1.2, Iris 1.11.4 doesn't start with Sodium 0.9.4 yet. Use Sodium 0.9.2 wit
 - Daylight doesn't come in through glass faces, though you can see out.
 - Redstone dust doesn't visually turn towards a redstone face, but it does get its power.
 - Mods that replace Minecraft's light engine may not show the light of faces.
-- Only the eleven blocks and ten mobs above can be peeled, so none from other mods.
+- Only the blocks and mobs above can be peeled, so none from other mods.
 
 </details>
 
@@ -199,12 +202,14 @@ What you see uncommented is the active version, 1.21.1 on Fabric. Switch with `.
 | `src/main/resources-*` | Files that only one version of Minecraft needs |
 | `src/testmod` | A second mod that plays the first: tests on a server, and scripted demos in the real game. It never ends up in a release |
 | `versions/*/gradle.properties` | Versions of what each target is built with |
+| `tools/playtest.py` | Plays the scripts in `src/testmod` with the finished jars, in the real game |
+| `tools/servertest.py` | Puts the finished jars on real servers, and has the game join them |
 | `tools/make_models.py`, `tools/make_textures.py` | Write the mod's models and textures |
 | `tools/make_branding.py` | Draws every animation on this page, pixel by pixel |
 
 To add a block face, start in `FaceType`. Anything that works by being stood on, or that glows, needs only a line there, a texture in `FaceRenderer`, a line in `tools/make_models.py` and a name. Anything that opens is a `FaceContainer`.
 
-To add a mob face, add a line to `MobFace` and to `tools/make_models.py`, run that script, and give the item a name. The blank face is drawn on any mob whose model has a part called `head`.
+To add a mob face, add a line to the end of `MobFace` and of the list in `tools/make_models.py`, run that script, and give the item a name. If only newer versions of the game have that mob, say so in both, and leave its files out of the older ones in `gradle/common.gradle`. The blank face is drawn on any mob whose model has a part called `head`.
 
 </details>
 

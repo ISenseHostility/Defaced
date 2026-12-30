@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.7.0
+
+- On 26.1.2, the server and all players have to update together.
+- It now runs on Minecraft 26.4.1, on Fabric, Forge and NeoForge. That is an LTS version too: every update comes out for it. It works with Sodium and Iris there.
+- When you move a world to 26.4.1, all faces and what is inside them, blank blocks, peeled mobs and stolen faces are kept.
+- Two more mob faces: parched, on 26.1.2 and 26.4.1, and frostbite, on 26.4.1. A parched's face fools all skeletons, and any skeleton's face now fools parched. A frostbite's face fools all zombies, and any zombie's face fools frostbites.
+- Fixed: the recipe of the Peeler never showed up in the recipe book. Now it does once you have an iron ingot.
+- Fixed: a jack o'lantern face could stay dark for a player who arrived just as it was put there.
+- Fixed on 1.21.1: with Iris 1.8.0 or 1.8.1 and a shader pack, the game crashed when a face came into view.
+- Fixed on 1.20.1: with a shader pack and Iris 1.6, faces that glow didn't look like the block they came from.
+- Fixed on 1.20.1: a Peeler with the face of a spider, cave spider or enderman on it showed the face of another mob.
+
 ## 0.6.0
 
 - The mod is now called Defaced. It used to be Skin Deep. Take the old file out when you put this one in. Your worlds keep all faces, blank blocks and items from it.
