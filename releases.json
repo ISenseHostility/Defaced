@@ -1,0 +1,23 @@
+{
+  "0.6.0": {
+    "status": "published",
+    "commit": "ec1cf95",
+    "runs": [52624317690],
+    "files": {
+      "1.20.1-fabric": 10720994,
+      "1.21.1-fabric": 10720995,
+      "26.1.2-fabric": 10720996,
+      "1.20.1-forge": 10720998,
+      "1.21.1-forge": 10720999,
+      "26.1.2-forge": 10721000,
+      "1.21.1-neoforge": 10721001,
+      "26.1.2-neoforge": 10721003
+    }
+  },
+  "0.7.0": {
+    "status": "publishing",
+    "commit": "ed2bcbc",
+    "runs": [],
+    "files": {}
+  }
+}
