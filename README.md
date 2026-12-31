@@ -57,9 +57,9 @@ Faces go on full blocks, one on each side. Break the block and the face drops. B
 
 | | Face | What it does |
 |:---:|---|---|
-| <img src="branding/faces/furnace.gif" alt="" width="32"> | **Furnace** | Smelts in any wall. Right-click to open |
+| <img src="branding/faces/furnace.gif" alt="" width="32"> | **Furnace** | Smelts in any wall. Right-click to open, or use [hoppers](#hoppers) |
 | <img src="branding/faces/crafting_table.gif" alt="" width="32"> | **Crafting table** | Right-click to craft |
-| <img src="branding/faces/barrel.gif" alt="" width="32"> | **Barrel** | Holds 27 stacks. Right-click to open |
+| <img src="branding/faces/barrel.gif" alt="" width="32"> | **Barrel** | Holds 27 stacks. Right-click to open, or use [hoppers](#hoppers) |
 | <img src="branding/faces/jack_o_lantern.gif" alt="" width="32"> | **Jack o'lantern** | Lights up the side it is on, and only that side |
 | <img src="branding/faces/redstone.gif" alt="" width="32"> | **Redstone block** | Powers whatever touches that side |
 | <img src="branding/faces/tnt.gif" alt="" width="32"> | **TNT** | Light it, power it or shoot it with a burning arrow, and the block it is on goes up with it |
@@ -70,6 +70,18 @@ Faces go on full blocks, one on each side. Break the block and the face drops. B
 | <img src="branding/faces/honey.gif" alt="" width="32"> | **Honey** | On top of a floor, it is sticky: you walk slowly, barely jump and fall softer |
 
 ![Working faces on a wall: a crafting table, a barrel, a jack o'lantern, redstone and more](screenshots/working-faces.png)
+
+### Hoppers
+
+A hopper treats a block with a furnace or barrel face on it as that furnace or barrel, whichever side the face is on.
+
+| Where the hopper is | Furnace face | Barrel face |
+|---|---|---|
+| On top of the block | Puts in what you want to smelt | Fills it |
+| Beside it, pointing at it | Puts in fuel | Fills it |
+| Below it | Takes out what is done | Empties it |
+
+If a block has several of these faces, a hopper uses the one it touches. If there is none on that side, it uses all of them.
 
 ## Mob faces
 
@@ -153,6 +165,10 @@ On 26.1.2, Iris 1.11.4 doesn't start with Sodium 0.9.4 yet. Use Sodium 0.9.2 wit
 <br>Yes. Faces, blank blocks and stolen faces from every earlier version are kept, also when the world moves to a newer Minecraft, and also from when this mod was called Skin Deep. Do make a backup first, as you should with any mod.
 </details>
 <details>
+<summary><b>Does it respect claimed land?</b></summary>
+<br>Yes. If a mod that protects land doesn't let you use blocks somewhere, you can't peel or stick faces there either. This is tested with Open Parties and Claims, and with YAWP.
+</details>
+<details>
 <summary><b>What happens if I take it out?</b></summary>
 <br>The blocks that faces were on stay. The faces, anything inside them and all blank blocks go.
 </details>
@@ -160,7 +176,7 @@ On 26.1.2, Iris 1.11.4 doesn't start with Sodium 0.9.4 yet. Use Sodium 0.9.2 wit
 <summary><b>What doesn't work?</b></summary>
 <br>
 
-- Hoppers don't fill or empty furnace and barrel faces.
+- Droppers and crafters don't put things into furnace and barrel faces. Hoppers do.
 - Daylight doesn't come in through glass faces, though you can see out.
 - Redstone dust doesn't visually turn towards a redstone face, but it does get its power.
 - Mods that replace Minecraft's light engine may not show the light of faces.

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.0
+
+- Hoppers now work with furnace and barrel faces, wherever on the block the face is. For a furnace, one on top puts in what you want to smelt, one beside it puts in fuel, and one below takes out what is done. Minecarts with hoppers empty them too.
+- If a block has several of these faces, a hopper uses the one it touches. If there is none on that side, it uses all of them.
+- Fixed: with some mods that protect land, such as YAWP, players could peel and stick faces on land that isn't theirs. Those mods now get to say no first.
+- Fixed on 26.1.2 and 26.4.1: with TNT explosions turned off by a game rule, a TNT face was used up without a bang. Now it stays on the wall, just as the block stays where it is.
+
 ## 0.7.0
 
 - On 26.1.2, the server and all players have to update together.
