@@ -31,5 +31,11 @@
       "26.1.2-neoforge": 10743473,
       "26.4.1-neoforge": 10743474
     }
+  },
+  "0.8.0": {
+    "status": "publishing",
+    "commit": "c297e24",
+    "runs": [],
+    "files": {}
   }
 }
