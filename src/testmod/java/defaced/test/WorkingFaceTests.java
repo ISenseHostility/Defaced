@@ -26,6 +26,7 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.level.block.RedStoneWireBlock;
 import net.minecraft.world.level.block.RedstoneLampBlock;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
@@ -139,6 +140,87 @@ public class WorkingFaceTests {
 		t.assertTrue(!t.getLevel().getEntitiesOfClass(ItemEntity.class, area(t)).isEmpty(), "the loot should drop");
 		t.assertTrue(dropped(t, Items.BARREL) == 0, "but no barrel");
 		t.succeed();
+	}
+
+	// ---- hoppers ----
+
+	private static Container hopper(Bench t, BlockPos pos, Direction facing) {
+		t.setBlock(pos, Blocks.HOPPER.defaultBlockState().setValue(HopperBlock.FACING, facing));
+		return t.getBlockEntity(pos);
+	}
+
+	private static int count(Container container, Item item) {
+		return container.countItem(item);
+	}
+
+	@Test(ticks = 600)
+	public void hoppersFillAndEmptyFurnaceFaces(Bench t) {
+		t.setBlock(WALL, Blocks.DIRT);
+		stick(t, WALL, Direction.NORTH, FaceType.FURNACE);
+		Container above = hopper(t, WALL.above(), Direction.DOWN), beside = hopper(t, WALL.east(), Direction.WEST), below = hopper(t, WALL.below(), Direction.DOWN);
+		above.setItem(0, new ItemStack(Items.RAW_IRON, 2));
+		beside.setItem(0, new ItemStack(Items.COAL));
+		t.runAfterDelay(60, () -> {
+			Container furnace = barrel(t, Direction.NORTH);
+			t.assertTrue(count(above, Items.RAW_IRON) == 0 && count(furnace, Items.RAW_IRON) == 2, "the one on top should put in what smelts: " + count(furnace, Items.RAW_IRON));
+			t.assertTrue(count(beside, Items.COAL) == 0 && Faces.getStuck(t.getLevel(), t.absolutePos(WALL), Direction.NORTH).isActive(), "the one beside it should put in the fuel");
+			t.assertTrue(count(below, Items.RAW_IRON) == 0, "and the one below should leave all that alone");
+		});
+		t.succeedWhen(() -> {
+			int out = count(below, Items.IRON_INGOT), left = count(barrel(t, Direction.NORTH), Items.IRON_INGOT);
+			t.assertTrue(out == 2 && left == 0, "the one below should take out both ingots: " + out + ", with " + left + " left inside");
+		});
+	}
+
+	@Test(ticks = 300)
+	public void hoppersFillAndEmptyBarrelFaces(Bench t) {
+		t.setBlock(WALL, Blocks.STONE);
+		stick(t, WALL, Direction.NORTH, FaceType.BARREL);
+		stick(t, WALL, Direction.SOUTH, FaceType.BARREL);
+		Container into = hopper(t, WALL.south(), Direction.NORTH);
+		into.setItem(2, new ItemStack(Items.EMERALD, 5));
+		t.runAfterDelay(80, () -> {
+			t.assertTrue(count(into, Items.EMERALD) == 0 && count(barrel(t, Direction.SOUTH), Items.EMERALD) == 5, "should fill the face it touches: " + count(barrel(t, Direction.SOUTH), Items.EMERALD));
+			t.assertTrue(barrel(t, Direction.NORTH).isEmpty(), "and not the one on the other side");
+			barrel(t, Direction.NORTH).setItem(20, new ItemStack(Items.DIAMOND, 3));
+			hopper(t, WALL.below(), Direction.DOWN);
+		});
+		t.runAfterDelay(240, () -> {
+			Container below = t.getBlockEntity(WALL.below());
+			t.assertTrue(count(below, Items.EMERALD) == 5 && count(below, Items.DIAMOND) == 3, "one below should empty both: " + count(below, Items.EMERALD) + " and " + count(below, Items.DIAMOND));
+			t.assertTrue(barrel(t, Direction.NORTH).isEmpty() && barrel(t, Direction.SOUTH).isEmpty(), "with nothing left behind");
+			peel(t, WALL, Direction.NORTH);
+			peel(t, WALL, Direction.SOUTH);
+			into.setItem(0, new ItemStack(Items.EMERALD));
+		});
+		t.runAfterDelay(270, () -> {
+			t.assertTrue(count(into, Items.EMERALD) == 1, "should stop once the faces are gone");
+			t.succeed();
+		});
+	}
+
+	@Test(ticks = 200)
+	public void hoppersPreferTheBlockItself(Bench t) {
+		t.setBlock(WALL, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP));
+		stick(t, WALL, Direction.NORTH, FaceType.BARREL);
+		Container into = hopper(t, WALL.north(), Direction.SOUTH);
+		into.setItem(0, new ItemStack(Items.EMERALD, 2));
+		// A minecart takes things out in the same way as a hopper block.
+		barrel(t, Direction.NORTH).setItem(0, new ItemStack(Items.DIAMOND));
+		BlockPos rail = new BlockPos(1, 1, 1);
+		t.setBlock(rail.below(), Blocks.STONE);
+		t.setBlock(rail, Blocks.RAIL);
+		t.setBlock(rail.above(), Blocks.STONE);
+		stick(t, rail.above(), Direction.UP, FaceType.BARREL);
+		Container inside = (Container) Faces.getStuck(t.getLevel(), t.absolutePos(rail.above()), Direction.UP).container();
+		inside.setItem(7, new ItemStack(Items.GOLD_INGOT, 2));
+		var cart = t.spawn(EntityType.HOPPER_MINECART, new Vec3(1.5, 1.0625, 1.5));
+		t.succeedWhen(() -> {
+			Container real = t.getBlockEntity(WALL);
+			t.assertTrue(count(real, Items.EMERALD) == 2, "should fill a real barrel, and not the face on it: " + count(real, Items.EMERALD));
+			t.assertTrue(count(barrel(t, Direction.NORTH), Items.DIAMOND) == 1, "the face should keep what it had");
+			t.assertTrue(count(cart, Items.GOLD_INGOT) == 2 && inside.isEmpty(), "a minecart should empty the face above it: " + count(cart, Items.GOLD_INGOT));
+		});
 	}
 
 	// ---- crafting table ----
@@ -326,6 +408,37 @@ public class WorkingFaceTests {
 		lit(t).forEach(PrimedTnt::discard);
 		t.succeed();
 	}
+
+	//? if >=26 {
+	/*@Test
+	public void tntFacesStayPutWhenTntIsTurnedOff(Bench t) {
+		t.setBlock(WALL, Blocks.STONE);
+		stick(t, WALL, Direction.NORTH, FaceType.TNT);
+		ServerPlayer player = player(t, new ItemStack(Items.FLINT_AND_STEEL));
+		// The rule is for the whole world, where other tests light TNT too, so it has to be back on before anything else runs.
+		var rules = t.getLevel().getGameRules();
+		var rule = net.minecraft.world.level.gamerules.GameRules.TNT_EXPLODES;
+		rules.set(rule, false, t.getLevel().getServer());
+		boolean stays, wears;
+		try {
+			click(t, player, WALL, Direction.NORTH);
+			t.setBlock(WALL.above(), Blocks.REDSTONE_BLOCK);
+			stays = Faces.get(t.getLevel(), t.absolutePos(WALL), Direction.NORTH) == FaceType.TNT && lit(t).isEmpty();
+			wears = player.getMainHandItem().isDamaged();
+		} finally {
+			rules.set(rule, true, t.getLevel().getServer());
+		}
+		lit(t).forEach(PrimedTnt::discard);
+		player.discard();
+		t.assertTrue(stays, "nothing should light it, or use it up");
+		t.assertTrue(!wears, "and trying should not wear out the flint and steel");
+		t.setBlock(WALL.above(), Blocks.AIR);
+		t.setBlock(WALL.above(), Blocks.REDSTONE_BLOCK);
+		t.assertTrue(lit(t).size() == 1, "should light again once it is turned back on");
+		lit(t).forEach(PrimedTnt::discard);
+		t.succeed();
+	}
+	*///?}
 
 	// ---- honey ----
 

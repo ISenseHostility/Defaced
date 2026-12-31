@@ -134,8 +134,12 @@ public final class FaceInteractions {
 		}
 		if (face == FaceType.TNT && (stack.is(Items.FLINT_AND_STEEL) || stack.is(Items.FIRE_CHARGE))) {
 			if (level instanceof ServerLevel serverLevel && level.mayInteract(player, pos)) {
+				if (!FaceTnt.light(serverLevel, pos, side, player)) {
+					// The only thing that can stop it here is the game rule, which older versions don't have.
+					tell(player, "block.minecraft.tnt.disabled");
+					return InteractionResult.SUCCESS;
+				}
 				player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
-				FaceTnt.light(serverLevel, pos, side, player);
 				if (stack.is(Items.FLINT_AND_STEEL)) {
 					//? if >=26 {
 					/*stack.hurtAndBreak(1, player, hand);

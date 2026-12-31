@@ -29,6 +29,15 @@ public final class FaceTnt {
 		}
 	}
 
+	/** Newer versions have a game rule that turns TNT off. The block then stays where it is, and so does the face. */
+	private static boolean allowed(ServerLevel level) {
+		//? if >=26 {
+		/*return level.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.TNT_EXPLODES);
+		*///?} else {
+		return true;
+		//?}
+	}
+
 	/** Another explosion sets them off quickly, one after the other. */
 	public static void caughtInExplosion(ServerLevel level, BlockPos pos, @Nullable LivingEntity by) {
 		sides(level, pos).forEach(side -> light(level, pos, side, by, true));
@@ -39,7 +48,7 @@ public final class FaceTnt {
 	}
 
 	private static boolean light(ServerLevel level, BlockPos pos, Direction side, @Nullable LivingEntity by, boolean hurry) {
-		if (Faces.get(level, pos, side) != FaceType.TNT) {
+		if (Faces.get(level, pos, side) != FaceType.TNT || !allowed(level)) {
 			return false;
 		}
 		Faces.remove(level, pos, side);

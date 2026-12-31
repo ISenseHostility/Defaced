@@ -11,6 +11,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
@@ -31,8 +32,9 @@ public final class DefacedNeoForge {
 		bus.addListener((EntityAttributeCreationEvent event) -> event.put(ModContent.THE_BLANK, TheBlank.attributes().build()));
 		bus.addListener((RegisterSpawnPlacementsEvent event) -> event.register(ModContent.THE_BLANK, TheBlank.PLACEMENT,
 			Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules, RegisterSpawnPlacementsEvent.Operation.REPLACE));
-		NeoForge.EVENT_BUS.addListener(DefacedNeoForge::onUseBlock);
-		NeoForge.EVENT_BUS.addListener(DefacedNeoForge::onUseEntity);
+		// After other mods, so that those that protect land can say no first.
+		NeoForge.EVENT_BUS.addListener(EventPriority.LOW, DefacedNeoForge::onUseBlock);
+		NeoForge.EVENT_BUS.addListener(EventPriority.LOW, DefacedNeoForge::onUseEntity);
 		if (side == Dist.CLIENT) {
 			DefacedNeoForgeClient.start(bus);
 		}

@@ -21,6 +21,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.level.block.RedstoneLampBlock;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
@@ -31,6 +32,7 @@ public class WorkshopDemo extends Script {
 	/** The wall between two dark rooms. */
 	private static final BlockPos LANTERN = new BlockPos(64, GROUND + 2, 5);
 	private static final BlockPos SWITCH = new BlockPos(24, GROUND, 9);
+	private static final BlockPos SMELTER = new BlockPos(84, GROUND + 1, 9);
 	private static final BlockPos BOMB = new BlockPos(44, GROUND + 1, 9);
 
 	public WorkshopDemo() {
@@ -213,7 +215,28 @@ public class WorkshopDemo extends Script {
 			check(seen[2] < seen[3] * 0.8, String.format("and a push %.2f blocks far, against %.2f", seen[2], seen[3]));
 		});
 
-		// 8. The items.
+		// 8. Hoppers around an ordinary wall.
+		after(1, () -> onServer(level -> {
+			fill(level, 80, GROUND, 9, 88, GROUND + 3, 9, Blocks.STONE_BRICKS);
+			var hopper = Blocks.HOPPER.defaultBlockState();
+			level.setBlockAndUpdate(SMELTER.above(), hopper);
+			level.setBlockAndUpdate(SMELTER.east(), hopper.setValue(HopperBlock.FACING, Direction.WEST));
+			level.setBlockAndUpdate(SMELTER.below(), hopper);
+			Faces.stick(level, SMELTER, Direction.NORTH, FaceType.FURNACE);
+			((Container) level.getBlockEntity(SMELTER.above())).setItem(0, new ItemStack(Items.RAW_IRON, 1));
+			((Container) level.getBlockEntity(SMELTER.east())).setItem(0, new ItemStack(Items.COAL, 1));
+			Game.teleport(serverPlayer(), level, 84.5, GROUND, 6, 0, 10);
+		}));
+		when("the fire", 400, () -> ClientFaces.at(SMELTER).stream().anyMatch(FaceSync.Side::active), () -> { });
+		after(10, () -> check(ClientFaces.at(SMELTER).stream().anyMatch(FaceSync.Side::active), "hoppers light a furnace face"));
+		shoot("w12-hoppers");
+		int[] ingots = {0};
+		when("the ingot", 1200, () -> {
+			onServer(level -> ingots[0] = ((Container) level.getBlockEntity(SMELTER.below())).countItem(Items.IRON_INGOT));
+			return ingots[0] > 0;
+		}, () -> check(ingots[0] == 1, "and take out what it made"));
+
+		// 9. The items.
 		after(1, () -> onServer(level -> {
 			var inventory = serverPlayer().getInventory();
 			inventory.clearContent();
@@ -229,7 +252,7 @@ public class WorkshopDemo extends Script {
 		shoot("w10-items");
 		after(1, () -> client.setScreen(null));
 
-		// 9. Save, quit, come back.
+		// 10. Save, quit, come back.
 		after(5, this::leaveWorld);
 		after(20, this::reopenWorld);
 		when("world again", 2400, this::inWorld, () -> { });

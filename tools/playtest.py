@@ -4,6 +4,7 @@
     python3 tools/playtest.py --only 1.21.1-forge --script tests,drawing
     python3 tools/playtest.py --with sodium --script drawing,blocks
     python3 tools/playtest.py --with iris --script shaders
+    python3 tools/playtest.py --mod open-parties-and-claims --mod forge-config-api-port --script claims
 
 Needs portablemc, Xvfb and Java 17, 21 and 25. Everything is kept in build/playtest: the log and screenshots of each game are
 in games/<target>/<script>. A target is a folder in versions/, or 1.20.1-neoforge for the Forge jar on NeoForge.
@@ -29,10 +30,10 @@ SHARED = WORK / "minecraft"
 NEOFORGE_1_20 = "1.20.1-neoforge"
 NEOFORGE_1_20_LOADER = "1.20.1-47.1.106"
 # How many checks each script has. Fewer means that some were skipped, even if none failed.
-CHECKS = {"tests": 51, "blocks": 34, "mobs": 45, "blank": 23, "workshop": 42, "saving": 4, "drawing": 11, "host": 31, "guest": 35, "shaders": 16, "upgrade": 51, "speed": 2}
+CHECKS = {"tests": 55, "blocks": 34, "mobs": 45, "blank": 23, "workshop": 44, "saving": 4, "drawing": 11, "host": 31, "guest": 35, "shaders": 16, "upgrade": 51, "speed": 2, "claims": 11}
 MADE = 4
 # Older versions have fewer mobs, and nothing older to be upgraded from.
-FEWER = {"1.20.1": {"tests": 48, "mobs": 36, "upgrade": 50}, "1.21.1": {"tests": 50, "mobs": 39}, "26.1.2": {"mobs": 42}}
+FEWER = {"1.20.1": {"tests": 51, "mobs": 36, "upgrade": 50}, "1.21.1": {"tests": 53, "mobs": 39}, "26.1.2": {"mobs": 42}}
 SCRIPTS = ["tests", "blocks", "mobs", "blank", "workshop", "saving", "drawing", "host"]
 MINUTES = {"shaders": 25}
 PACKS = {"complementary": "complementary-reimagined", "bsl": "bsl-shaders"}
@@ -370,7 +371,7 @@ def upgrades(names, last_release):
 def main():
     options = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     options.add_argument("--only", help="targets, separated by commas")
-    options.add_argument("--script", help=f"scripts, separated by commas: {', '.join(SCRIPTS)} (with guest), upgrade, shaders, speed")
+    options.add_argument("--script", help=f"scripts, separated by commas: {', '.join(SCRIPTS)} (with guest), upgrade, shaders, speed, claims")
     options.add_argument("--with", dest="extra", choices=["sodium", "iris"], help="also install Sodium or Embeddium, and Iris or Oculus")
     options.add_argument("--sodium", default="newest", help="newest, oldest:<start of its number>, or its number")
     options.add_argument("--iris", default="newest", help="the same for Iris")

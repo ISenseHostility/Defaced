@@ -81,6 +81,7 @@ public abstract class Script {
 			case "speed" -> new SpeedDemo();
 			case "visitor" -> new VisitorDemo();
 			case "company" -> new CompanyDemo();
+			case "claims" -> new ClaimsDemo();
 			default -> throw new IllegalArgumentException("no script called " + name);
 		};
 	}

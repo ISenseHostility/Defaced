@@ -10,7 +10,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 
-/** Measures how fast the game is next to a bare wall, and next to the same wall with 200 faces and 50 burning furnaces on it. */
+/** Measures how fast the game is next to a bare wall, and next to the same wall with 200 faces and 50 burning furnaces on it. There are 500 hoppers behind it. */
 public class SpeedDemo extends Script {
 	private static final int WALL_Z = 12, WIDTH = 25, HEIGHT = 10, SECONDS = 15;
 
@@ -30,6 +30,8 @@ public class SpeedDemo extends Script {
 		after(1, () -> onServer(level -> {
 			serverPlayer().setGameMode(GameType.SPECTATOR);
 			fill(level, -12, GROUND, WALL_Z, 12, GROUND + HEIGHT - 1, WALL_Z, Blocks.STONE);
+			// Every hopper with nothing to do looks around for something on every tick.
+			fill(level, -12, GROUND, WALL_Z + 4, 12, GROUND, WALL_Z + 23, Blocks.HOPPER);
 		}));
 		after(20, () -> stand(0.5, GROUND + 3, -1, 0, 0));
 		measure(0);

@@ -52,8 +52,9 @@ public final class DefacedForge {
 		EntityAttributeCreationEvent.BUS.addListener(event -> event.put(ModContent.THE_BLANK, TheBlank.attributes().build()));
 		SpawnPlacementRegisterEvent.BUS.addListener(DefacedForge::placeBlanks);
 		BuildCreativeModeTabContentsEvent.BUS.addListener(DefacedForge::fillTabs);
-		PlayerInteractEvent.RightClickBlock.BUS.addListener(DefacedForge::onUseBlock);
-		PlayerInteractEvent.EntityInteractSpecific.BUS.addListener(DefacedForge::onUseEntity);
+		// After other mods, so that those that protect land can say no first.
+		PlayerInteractEvent.RightClickBlock.BUS.addListener(net.minecraftforge.eventbus.api.listener.Priority.LOW, DefacedForge::onUseBlock);
+		PlayerInteractEvent.EntityInteractSpecific.BUS.addListener(net.minecraftforge.eventbus.api.listener.Priority.LOW, DefacedForge::onUseEntity);
 		LevelEvent.PotentialSpawns.BUS.addListener(DefacedForge::spawnBesideZombies);
 		if (FMLEnvironment.dist == Dist.CLIENT) {
 			DefacedForgeClient.start(bus);
@@ -66,8 +67,9 @@ public final class DefacedForge {
 		bus.addListener((EntityAttributeCreationEvent event) -> event.put(ModContent.THE_BLANK, TheBlank.attributes().build()));
 		bus.addListener(DefacedForge::placeBlanks);
 		bus.addListener(DefacedForge::fillTabs);
-		net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(DefacedForge::onUseBlock);
-		net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(DefacedForge::onUseEntity);
+		// After other mods, so that those that protect land can say no first.
+		net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.LOW, DefacedForge::onUseBlock);
+		net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.LOW, DefacedForge::onUseEntity);
 		net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(DefacedForge::spawnBesideZombies);
 		if (FMLEnvironment.dist == Dist.CLIENT) {
 			DefacedForgeClient.start(bus);

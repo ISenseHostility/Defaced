@@ -8,12 +8,14 @@ import java.util.List;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
+import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacements;
@@ -26,6 +28,8 @@ public final class DefacedFabric implements ModInitializer {
 	//? if <1.21
 	/*public static final net.minecraft.resources.ResourceLocation FACES = defaced.Defaced.id("faces");*/
 
+	private static final ResourceLocation LAST = defaced.Defaced.id("last");
+
 	@Override
 	public void onInitialize() {
 		ModContent.registries().forEach(DefacedFabric::register);
@@ -33,8 +37,11 @@ public final class DefacedFabric implements ModInitializer {
 		/*net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.clientboundPlay().register(defaced.FaceSync.TYPE, defaced.FaceSync.STREAM_CODEC);
 		*///?} elif >=1.21
 		net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry.playS2C().register(defaced.FaceSync.TYPE, defaced.FaceSync.STREAM_CODEC);
-		UseBlockCallback.EVENT.register(FaceInteractions::onUseBlock);
-		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> FaceInteractions.onUseEntity(player, level, hand, entity));
+		// After other mods, so that those that protect land can say no first.
+		UseBlockCallback.EVENT.addPhaseOrdering(Event.DEFAULT_PHASE, LAST);
+		UseBlockCallback.EVENT.register(LAST, FaceInteractions::onUseBlock);
+		UseEntityCallback.EVENT.addPhaseOrdering(Event.DEFAULT_PHASE, LAST);
+		UseEntityCallback.EVENT.register(LAST, (player, level, hand, entity, hit) -> FaceInteractions.onUseEntity(player, level, hand, entity));
 
 		FabricDefaultAttributeRegistry.register(ModContent.THE_BLANK, TheBlank.attributes());
 		SpawnPlacements.register(ModContent.THE_BLANK, TheBlank.PLACEMENT, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Monster::checkMonsterSpawnRules);
