@@ -17,16 +17,19 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.AbstractFurnaceBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DirectionalBlock;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -263,6 +266,35 @@ public class FaceTests {
 		});
 	}
 
+	@Test
+	public void boatsAndExperienceSlideOnIceFaces(Bench t) {
+		floor(t, Blocks.STONE);
+		for (int x = 0; x < 8; x++) {
+			for (int z = 0; z < 3; z++) {
+				stick(t, new BlockPos(x, 1, z), Direction.UP, FaceType.ICE);
+			}
+		}
+		var boat = /*? if >=26 {*//*EntityType.OAK_BOAT*//*?} else {*/EntityType.BOAT/*?}*/;
+		List<Entity> onIce = List.of(t.spawn(boat, new Vec3(1.5, 2, 1.5)), t.spawn(EntityType.EXPERIENCE_ORB, new Vec3(0.5, 2, 0.5)));
+		List<Entity> onStone = List.of(t.spawn(boat, new Vec3(1.5, 2, 6)), t.spawn(EntityType.EXPERIENCE_ORB, new Vec3(0.5, 2, 4)));
+		t.runAfterDelay(10, () -> {
+			for (int i = 0; i < 2; i++) {
+				onIce.get(i).setDeltaMovement(0.1, 0, 0);
+				onStone.get(i).setDeltaMovement(0.1, 0, 0);
+			}
+		});
+		double[] from = {t.absoluteVec(new Vec3(1.5, 0, 0)).x, t.absoluteVec(new Vec3(0.5, 0, 0)).x};
+		t.runAfterDelay(50, () -> {
+			for (int i = 0; i < 2; i++) {
+				double ice = onIce.get(i).getX() - from[i], stone = onStone.get(i).getX() - from[i];
+				t.assertTrue(ice > stone * 2 && ice > 0.5, (i == 0 ? "a boat" : "experience") + " should slide much further on ice: ice " + ice + ", stone " + stone);
+			}
+			onIce.forEach(Entity::discard);
+			onStone.forEach(Entity::discard);
+			t.succeed();
+		});
+	}
+
 	private static ItemEntity push(Bench t, double z) {
 		Vec3 at = t.absoluteVec(new Vec3(1, 2, z));
 		ItemEntity item = new ItemEntity(t.getLevel(), at.x, at.y, at.z, new ItemStack(Items.DIAMOND), 0.2, 0, 0);
@@ -305,6 +337,43 @@ public class FaceTests {
 		t.assertTrue(dropped(t, ModContent.looseFace(FaceType.SLIME).getItem()) == 1, "slime face should drop");
 		t.assertTrue(dropped(t, ModContent.looseFace(FaceType.FURNACE).getItem()) == 1, "furnace face should drop");
 		t.assertTrue(dropped(t, Items.COAL) == 7, "what was in the furnace should drop");
+		t.succeed();
+	}
+
+	@Test
+	public void facesDropWhenAPistonPushesTheirBlock(Bench t) {
+		t.setBlock(A, Blocks.PISTON.defaultBlockState().setValue(DirectionalBlock.FACING, Direction.EAST));
+		BlockPos wall = A.east();
+		t.setBlock(wall, Blocks.STONE);
+		stick(t, wall, Direction.UP, FaceType.SLIME);
+		stick(t, wall, Direction.SOUTH, FaceType.FURNACE);
+		furnace(t, wall, Direction.SOUTH).setItem(1, new ItemStack(Items.COAL, 7));
+		t.setBlock(A.west(), Blocks.REDSTONE_BLOCK);
+		t.runAfterDelay(20, () -> {
+			t.assertBlockPresent(Blocks.STONE, wall.east());
+			for (BlockPos pos : List.of(wall, wall.east())) {
+				t.assertTrue(at(t, pos, Direction.UP) == null && at(t, pos, Direction.SOUTH) == null, "no face should be left at " + pos);
+			}
+			t.assertTrue(dropped(t, ModContent.looseFace(FaceType.SLIME).getItem()) == 1, "slime face should drop");
+			t.assertTrue(dropped(t, ModContent.looseFace(FaceType.FURNACE).getItem()) == 1, "furnace face should drop");
+			t.assertTrue(dropped(t, Items.COAL) == 7, "what was in the furnace should drop");
+			t.succeed();
+		});
+	}
+
+	@Test
+	public void nothingPeelsOrSticksInAdventureMode(Bench t) {
+		t.setBlock(A, Blocks.FURNACE);
+		t.setBlock(B, Blocks.STONE);
+		ServerPlayer player = player(t, new ItemStack(ModContent.PEELER));
+		player.setGameMode(GameType.ADVENTURE);
+		click(t, player, A, Direction.NORTH);
+		t.assertBlockPresent(Blocks.FURNACE, A);
+		t.assertTrue(HeldFace.block(player.getMainHandItem()) == null, "nothing should come off");
+		player.setItemInHand(InteractionHand.MAIN_HAND, ModContent.looseFace(FaceType.SLIME));
+		click(t, player, B, Direction.UP);
+		t.assertTrue(at(t, B, Direction.UP) == null && player.getMainHandItem().getCount() == 1, "nothing should stick");
+		player.discard();
 		t.succeed();
 	}
 

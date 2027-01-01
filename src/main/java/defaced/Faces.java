@@ -122,6 +122,11 @@ public final class Faces {
 		changed(level, pos);
 		play(level, pos, Compat.STICK_SOUND);
 		powerChanged(level, pos, side, type);
+		if (face.container() != null) {
+			contentsChanged(level, pos);
+			// Mods like Lithium let a hopper sleep until something next to it changes, as it does when a real barrel is placed.
+			level.updateNeighborsAt(pos, level.getBlockState(pos).getBlock());
+		}
 		FaceTnt.lightIfPowered(level, pos);
 		return true;
 	}
@@ -135,6 +140,11 @@ public final class Faces {
 		if (type == FaceType.REDSTONE) {
 			level.neighborChanged(pos.relative(side), level.getBlockState(pos).getBlock(), /*? if >=26 {*//*null*//*?} else {*/pos/*?}*/);
 		}
+	}
+
+	/** Has comparators look at this block again. Furnaces do this by themselves. */
+	static void contentsChanged(ServerLevel level, BlockPos pos) {
+		level.updateNeighbourForOutputSignal(pos, level.getBlockState(pos).getBlock());
 	}
 
 	/** Faces only stick to full cubes. */
@@ -177,6 +187,7 @@ public final class Faces {
 					FURNACES.get(level).remove(furnace);
 				}
 				removed.container().takeDown(pos.relative(side));
+				contentsChanged(level, pos);
 			}
 			powerChanged(level, pos, side, removed.type());
 		}

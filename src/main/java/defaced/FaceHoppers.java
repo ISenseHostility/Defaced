@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.Container;
 import net.minecraft.world.WorldlyContainer;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.HopperBlock;
@@ -16,8 +17,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Hoppers next to a block with a furnace or barrel face on it. They treat the block as if it were that furnace or barrel. The
- * game, the loaders and other mods each have their own way to look up what is next to a hopper, so this is asked before any of them.
+ * Hoppers, droppers, crafters and comparators next to a block with a furnace or barrel face on it. They treat the block as if it
+ * were that furnace or barrel. The game, the loaders and other mods each have their own way to look up what is next to a block,
+ * so this is asked before any of them.
  */
 public final class FaceHoppers {
 	private FaceHoppers() {
@@ -62,6 +64,34 @@ public final class FaceHoppers {
 			}
 		}
 		return false;
+	}
+
+	/**
+	 * Puts something from a dropper or crafter into what it points at. Returns what didn't fit, or null if there is no such face.
+	 */
+	@Nullable
+	public static ItemStack insert(Level level, BlockPos pos, Direction way, Container from, ItemStack stack) {
+		Direction side = way.getOpposite();
+		List<Container> faces = touching(level, pos.relative(way), side);
+		if (faces.isEmpty()) {
+			return null;
+		}
+		ItemStack left = stack.copy();
+		for (Container face : faces) {
+			if (!left.isEmpty()) {
+				left = HopperBlockEntity.addItem(from, face, left, side);
+			}
+		}
+		return left;
+	}
+
+	/** How full the faces are that a comparator can read, like {@link #touching}, or -1 if there are none. The fullest one counts. */
+	public static int fullness(Level level, BlockPos pos, Direction side) {
+		int most = -1;
+		for (Container face : touching(level, pos, side)) {
+			most = Math.max(most, AbstractContainerMenu.getRedstoneSignalFromContainer(face));
+		}
+		return most;
 	}
 
 	private static boolean move(Container from, int slot, Container to, @Nullable Direction side) {

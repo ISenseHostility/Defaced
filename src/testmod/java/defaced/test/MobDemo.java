@@ -148,7 +148,14 @@ public class MobDemo extends Script {
 			hold(new ItemStack(ModContent.PEELER));
 		});
 		when("the creeper to hiss again", 100, () -> creeper.getSwellDir() > 0, () -> click(creeper.getId()));
-		when("right-clicking a hissing creeper to peel it", 200, () -> lostOnClient(creeper.getId()) == MobFace.CREEPER, () -> check(creeper.isAlive(), "in time"));
+		// It walks about, so a click can miss. Another one after it worked would give the face back.
+		int[] patience = new int[1];
+		when("right-clicking a hissing creeper to peel it", 200, () -> {
+			if (++patience[0] % 20 == 0 && HeldFace.mob(serverPlayer().getMainHandItem()) == null) {
+				click(creeper.getId());
+			}
+			return lostOnClient(creeper.getId()) == MobFace.CREEPER;
+		}, () -> check(creeper.isAlive(), "in time"));
 		after(3, () -> hissed[0] = false);
 		watch(80, () -> hissed[0] |= creeper.getSwellDir() > 0);
 		// Hold it still for the picture. It may have wandered up to the glass, and then the player would end up behind that.
@@ -189,6 +196,19 @@ public class MobDemo extends Script {
 			}
 		});
 		shoot("m9-reloaded");
+
+		// 5. What is up with a mob's face must not get here before the mob does, even if both come while the game is busy.
+		Mob[] late = new Mob[1];
+		after(1, () -> {
+			onServer(level -> {
+				late[0] = spawn(EntityType.CREEPER, 2.5, 6, 180, true);
+				MobFaces.peel(late[0]);
+			});
+			long until = System.currentTimeMillis() + 1500;
+			client.managedBlock(() -> System.currentTimeMillis() > until);
+		});
+		when("a new creeper", 200, () -> client.level.getEntity(late[0].getId()) != null, () -> { });
+		after(20, () -> check(lostOnClient(late[0].getId()) == MobFace.CREEPER, "a faceless mob that just turned up has no face here either"));
 		after(1, this::finish);
 	}
 

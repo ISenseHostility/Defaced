@@ -26,10 +26,13 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.HopperBlock;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.RedStoneWireBlock;
 import net.minecraft.world.level.block.RedstoneLampBlock;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
+import net.minecraft.world.level.block.entity.ComparatorBlockEntity;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -220,6 +223,139 @@ public class WorkingFaceTests {
 			t.assertTrue(count(real, Items.EMERALD) == 2, "should fill a real barrel, and not the face on it: " + count(real, Items.EMERALD));
 			t.assertTrue(count(barrel(t, Direction.NORTH), Items.DIAMOND) == 1, "the face should keep what it had");
 			t.assertTrue(count(cart, Items.GOLD_INGOT) == 2 && inside.isEmpty(), "a minecart should empty the face above it: " + count(cart, Items.GOLD_INGOT));
+		});
+	}
+
+	/** Some mods, such as Lithium, let hoppers sleep while there is nothing for them to do. */
+	@Test(ticks = 400)
+	public void idleHoppersNoticeFaces(Bench t) {
+		BlockPos second = new BlockPos(1, 2, 1);
+		t.setBlock(WALL, Blocks.STONE);
+		t.setBlock(second, Blocks.STONE);
+		stick(t, second, Direction.UP, FaceType.BARREL);
+		Container into = hopper(t, WALL.north(), Direction.SOUTH), out = hopper(t, WALL.below(), Direction.DOWN), under = hopper(t, second.below(), Direction.DOWN);
+		into.setItem(0, new ItemStack(Items.EMERALD, 2));
+		t.runAfterDelay(150, () -> {
+			stick(t, WALL, Direction.NORTH, FaceType.BARREL);
+			((Container) Faces.getStuck(t.getLevel(), t.absolutePos(second), Direction.UP).container()).setItem(0, new ItemStack(Items.DIAMOND));
+		});
+		t.runAfterDelay(250, () -> {
+			t.assertTrue(count(under, Items.DIAMOND) == 1, "should notice something new in a face that was empty for a while");
+			t.assertTrue(count(into, Items.EMERALD) == 0, "should notice a new face to put things in");
+			t.assertTrue(count(out, Items.EMERALD) == 2, "and one to take things out of: " + count(out, Items.EMERALD));
+			t.succeed();
+		});
+	}
+
+	// ---- droppers, crafters and comparators ----
+
+	/** Gives it one short pulse of power, from below. */
+	private static void pulse(Bench t, BlockPos pos) {
+		t.setBlock(pos.below(), Blocks.REDSTONE_BLOCK);
+		t.setBlock(pos.below(), Blocks.STONE);
+	}
+
+	@Test
+	public void droppersFillFaces(Bench t) {
+		t.setBlock(WALL, Blocks.DIRT);
+		stick(t, WALL, Direction.NORTH, FaceType.BARREL);
+		stick(t, WALL, Direction.WEST, FaceType.FURNACE);
+		BlockPos one = WALL.north(), two = WALL.above();
+		for (BlockPos pos : List.of(one, two)) {
+			t.setBlock(pos, Blocks.DROPPER.defaultBlockState().setValue(DispenserBlock.FACING, pos == one ? Direction.SOUTH : Direction.DOWN));
+		}
+		Container first = t.getBlockEntity(one), second = t.getBlockEntity(two);
+		first.setItem(4, new ItemStack(Items.EMERALD, 2));
+		second.setItem(0, new ItemStack(Items.RAW_IRON));
+		pulse(t, one);
+		t.setBlock(two.above(), Blocks.REDSTONE_BLOCK);
+		t.runAfterDelay(20, () -> {
+			t.assertTrue(count(first, Items.EMERALD) == 1 && count(barrel(t, Direction.NORTH), Items.EMERALD) == 1, "should put one in the face it touches: " + count(barrel(t, Direction.NORTH), Items.EMERALD));
+			t.assertTrue(count(second, Items.RAW_IRON) == 0 && count(barrel(t, Direction.NORTH), Items.RAW_IRON) + count(barrel(t, Direction.WEST), Items.RAW_IRON) == 1, "the one on top should put its item in one of them");
+			for (int slot = 0; slot < 27; slot++) {
+				barrel(t, Direction.NORTH).setItem(slot, new ItemStack(Items.STONE, 64));
+			}
+			pulse(t, one);
+		});
+		t.runAfterDelay(40, () -> {
+			t.assertTrue(count(first, Items.EMERALD) == 1 && dropped(t, Items.EMERALD) == 0, "should keep what doesn't fit");
+			peel(t, WALL, Direction.NORTH);
+			peel(t, WALL, Direction.WEST);
+			pulse(t, one);
+		});
+		t.runAfterDelay(60, () -> {
+			t.assertTrue(count(first, Items.EMERALD) == 0 && dropped(t, Items.EMERALD) == 1, "and throw it out as usual once the faces are gone");
+			t.succeed();
+		});
+	}
+
+	//? if >=1.21 {
+	@Test
+	public void craftersFillFaces(Bench t) {
+		t.setBlock(WALL, Blocks.DIRT);
+		stick(t, WALL, Direction.NORTH, FaceType.BARREL);
+		BlockPos at = WALL.north();
+		t.setBlock(at, Blocks.CRAFTER.defaultBlockState().setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.ORIENTATION, net.minecraft.core.FrontAndTop.SOUTH_UP));
+		Container crafter = t.getBlockEntity(at);
+		crafter.setItem(0, new ItemStack(Items.OAK_PLANKS, 2));
+		crafter.setItem(3, new ItemStack(Items.OAK_PLANKS, 2));
+		pulse(t, at);
+		t.runAfterDelay(20, () -> {
+			t.assertTrue(count(barrel(t, Direction.NORTH), Items.STICK) == 4 && dropped(t, Items.STICK) == 0, "should put the sticks in the face: " + count(barrel(t, Direction.NORTH), Items.STICK));
+			for (int slot = 0; slot < 27; slot++) {
+				barrel(t, Direction.NORTH).setItem(slot, slot == 0 ? new ItemStack(Items.STICK, 63) : new ItemStack(Items.STONE, 64));
+			}
+			pulse(t, at);
+		});
+		t.runAfterDelay(40, () -> {
+			t.assertTrue(count(barrel(t, Direction.NORTH), Items.STICK) == 64 && dropped(t, Items.STICK) == 3, "should throw out what doesn't fit: " + dropped(t, Items.STICK));
+			t.succeed();
+		});
+	}
+	//?}
+
+	private static int reads(Bench t, BlockPos pos) {
+		return t.<ComparatorBlockEntity>getBlockEntity(pos).getOutputSignal();
+	}
+
+	@Test
+	public void comparatorsReadFaces(Bench t) {
+		floor(t, Blocks.STONE);
+		t.setBlock(WALL, Blocks.DIRT);
+		// One right next to it, and one with a block in between.
+		BlockPos near = WALL.east(), far = WALL.west(2);
+		t.setBlock(WALL.west(), Blocks.STONE);
+		t.setBlock(near, Blocks.COMPARATOR.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.WEST));
+		t.setBlock(far, Blocks.COMPARATOR.defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.EAST));
+		stick(t, WALL, Direction.NORTH, FaceType.BARREL);
+		t.runAfterDelay(10, () -> {
+			t.assertTrue(reads(t, near) == 0 && reads(t, far) == 0, "an empty one should give nothing");
+			barrel(t, Direction.NORTH).setItem(3, new ItemStack(Items.EMERALD));
+		});
+		t.runAfterDelay(20, () -> {
+			t.assertTrue(reads(t, near) == 1 && reads(t, far) == 1, "one item should give 1: " + reads(t, near) + " and " + reads(t, far));
+			for (int slot = 0; slot < 27; slot++) {
+				barrel(t, Direction.NORTH).setItem(slot, new ItemStack(Items.STONE, 64));
+			}
+		});
+		t.runAfterDelay(30, () -> {
+			t.assertTrue(reads(t, near) == 15 && reads(t, far) == 15, "a full one should give 15: " + reads(t, near) + " and " + reads(t, far));
+			stick(t, WALL, Direction.EAST, FaceType.FURNACE);
+		});
+		t.runAfterDelay(40, () -> {
+			t.assertTrue(reads(t, near) == 0 && reads(t, far) == 15, "should read the face it touches first: " + reads(t, near) + " and " + reads(t, far));
+			Container furnace = barrel(t, Direction.EAST);
+			furnace.setItem(0, new ItemStack(Items.RAW_IRON, 64));
+			furnace.setChanged();
+		});
+		t.runAfterDelay(50, () -> {
+			t.assertTrue(reads(t, near) == 5, "a furnace with one of three slots full should give 5: " + reads(t, near));
+			peel(t, WALL, Direction.NORTH);
+			peel(t, WALL, Direction.EAST);
+		});
+		t.runAfterDelay(60, () -> {
+			t.assertTrue(reads(t, near) == 0 && reads(t, far) == 0, "nothing should be left without faces: " + reads(t, near) + " and " + reads(t, far));
+			t.succeed();
 		});
 	}
 

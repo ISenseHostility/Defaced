@@ -223,7 +223,7 @@ public class VisitorDemo extends Script {
 		tell("tp " + NAME + " 30.5 " + FLOOR + " 3 0 0");
 		takePeeler();
 		when("the creeper", 60, () -> creeper(false) != null, () -> click(creeper(false).getId()));
-		when("the creeper's face to come off", 60, () -> creeper(true) != null, () -> check(HeldFace.mob(client.player.getMainHandItem()) == MobFace.CREEPER, "a creeper's face comes off"));
+		when("the creeper's face to come off", 60, () -> creeper(true) != null && HeldFace.mob(client.player.getMainHandItem()) != null, () -> check(HeldFace.mob(client.player.getMainHandItem()) == MobFace.CREEPER, "a creeper's face comes off"));
 		expect("data get entity " + PEELED + " \"defaced:lost_face\"", "creeper", "and the server knows whose");
 		tell("tp " + NAME + " 30.5 " + FLOOR + " -8 0 0");
 		after(5, () -> client.options.keyShift.setDown(true));

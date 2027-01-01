@@ -30,10 +30,10 @@ SHARED = WORK / "minecraft"
 NEOFORGE_1_20 = "1.20.1-neoforge"
 NEOFORGE_1_20_LOADER = "1.20.1-47.1.106"
 # How many checks each script has. Fewer means that some were skipped, even if none failed.
-CHECKS = {"tests": 55, "blocks": 34, "mobs": 45, "blank": 23, "workshop": 44, "saving": 4, "drawing": 11, "host": 31, "guest": 35, "shaders": 16, "upgrade": 51, "speed": 2, "claims": 11}
+CHECKS = {"tests": 62, "blocks": 35, "mobs": 46, "blank": 23, "workshop": 44, "saving": 4, "drawing": 11, "host": 31, "guest": 35, "shaders": 16, "upgrade": 51, "speed": 2, "claims": 11}
 MADE = 4
 # Older versions have fewer mobs, and nothing older to be upgraded from.
-FEWER = {"1.20.1": {"tests": 51, "mobs": 36, "upgrade": 50}, "1.21.1": {"tests": 53, "mobs": 39}, "26.1.2": {"mobs": 42}}
+FEWER = {"1.20.1": {"tests": 57, "mobs": 37, "upgrade": 50}, "1.21.1": {"tests": 60, "mobs": 40}, "26.1.2": {"mobs": 43}}
 SCRIPTS = ["tests", "blocks", "mobs", "blank", "workshop", "saving", "drawing", "host"]
 MINUTES = {"shaders": 25}
 PACKS = {"complementary": "complementary-reimagined", "bsl": "bsl-shaders"}

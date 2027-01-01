@@ -27,6 +27,7 @@ stonecutter parameters {
 		replace("world.entity.animal.Pig", "world.entity.animal.pig.Pig")
 		replace("world.entity.monster.Zombie", "world.entity.monster.zombie.Zombie")
 		replace("world.entity.monster.Drowned", "world.entity.monster.zombie.Drowned")
+		replace("world.entity.vehicle.Boat", "world.entity.vehicle.boat.AbstractBoat")
 		replace("world.entity.projectile.Arrow", "world.entity.projectile.arrow.Arrow")
 		replace("MobEffects.DAMAGE_RESISTANCE", "MobEffects.RESISTANCE")
 		replace("ClickType", "ContainerInput")

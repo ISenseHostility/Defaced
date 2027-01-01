@@ -70,6 +70,7 @@ public final class FaceBarrel extends SimpleContainer implements FaceContainer {
 		// While it is loading, so is its chunk. Asking for that chunk now would make the game wait for itself.
 		if (!takenDown && !loading) {
 			Compat.markUnsaved(level, pos);
+			Faces.contentsChanged(level, pos);
 		}
 	}
 

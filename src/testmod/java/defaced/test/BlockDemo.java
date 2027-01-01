@@ -6,6 +6,7 @@ import defaced.Faces;
 import defaced.HeldFace;
 import defaced.ModContent;
 import defaced.furnace.FaceFurnace;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -14,6 +15,7 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
@@ -108,6 +110,11 @@ public class BlockDemo extends Script {
 				for (int x = 60; x <= 90; x++) {
 					Faces.stick(level, new BlockPos(x, GROUND, 5), Direction.UP, FaceType.ICE);
 				}
+				fill(level, 84, GROUND, 8, 88, GROUND, 12, Blocks.STONE);
+				BlockPos.betweenClosed(84, GROUND, 8, 88, GROUND, 12).forEach(pos -> Faces.stick(level, pos.immutable(), Direction.UP, FaceType.ICE));
+				Entity boat = Game.create(/*? if >=26 {*//*EntityType.OAK_BOAT*//*?} else {*/EntityType.BOAT/*?}*/, level);
+				Game.move(boat, 86.5, GROUND + 1, 10.5, 0, 0);
+				level.addFreshEntity(boat);
 				serverPlayer().setGameMode(GameType.SURVIVAL);
 			});
 			stand(61.5, GROUND + 1, 1.5, 0, 0);
@@ -136,6 +143,14 @@ public class BlockDemo extends Script {
 		after(40, () -> {
 			seen[2] = client.player.getX() - seen[2];
 			check(seen[1] > seen[2] * 3, String.format("the player slides further on ice faces: %.1f blocks, against %.1f on stone", seen[1], seen[2]));
+			// Whoever steers a boat works out how it slides.
+			List<Float> friction = new ArrayList<>();
+			client.level.entitiesForRendering().forEach(entity -> {
+				if (entity instanceof net.minecraft.world.entity.vehicle.Boat boat) {
+					friction.add(boat.getGroundFriction());
+				}
+			});
+			check(friction.size() == 1 && friction.get(0) > 0.9F, "a boat slides on ice faces as well: " + friction);
 			stand(63.5, GROUND + 13, 3.5, 0, 0);
 		});
 		after(60, () -> {

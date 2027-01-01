@@ -79,7 +79,12 @@ public final class DefacedForge {
 
 	@SuppressWarnings("unchecked")
 	public static Packet<? super ClientGamePacketListener> packet(FaceSync sync) {
-		//? if >=1.21 {
+		//? if >=26 {
+		// The game now has a queue for its own packets, and Forge has another one for those of mods, which can overtake them. Then this
+		// would come before the mob or chunk that it is about, and get lost. In a bundle it waits in line with the game's own.
+		return new net.minecraft.network.protocol.game.ClientboundBundlePacket(java.util.List.of(
+			NetworkDirection.PLAY_TO_CLIENT.<ClientGamePacketListener, Object>buildPacket(CHANNEL, sync)));
+		//?} elif >=1.21 {
 		return NetworkDirection.PLAY_TO_CLIENT.<ClientGamePacketListener, Object>buildPacket(CHANNEL, sync);
 		//?} else {
 		return (Packet<? super ClientGamePacketListener>) CHANNEL.toVanillaPacket(sync, NetworkDirection.PLAY_TO_CLIENT);

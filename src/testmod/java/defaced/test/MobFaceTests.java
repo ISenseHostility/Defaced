@@ -116,17 +116,22 @@ public class MobFaceTests {
 		for (int i = 0; i < 6; i++) {
 			creepers.add(mob(t, EntityType.CREEPER, 4, 4));
 		}
-		t.runAfterDelay(14, () -> {
+		// How soon they notice someone is a matter of luck, so this waits for half of them, and doesn't give the first one time to explode.
+		boolean[] done = new boolean[1];
+		t.onEachTick(() -> {
 			long hissing = creepers.stream().filter(c -> c.getSwellDir() > 0).count();
-			t.assertTrue(hissing >= 4, "creepers should be hissing at the player by now, but only " + hissing + " are");
-			creepers.forEach(act);
-		});
-		t.runAfterDelay(90, () -> {
-			long exploded = creepers.stream().filter(c -> !c.isAlive()).count();
-			t.assertTrue(exploded == 0, exploded + " creepers exploded anyway");
-			t.assertTrue(creepers.stream().allMatch(c -> c.getSwellDir() < 0), "some are still hissing");
-			creepers.forEach(Creeper::discard);
-			t.succeed();
+			if (!done[0] && hissing >= 4) {
+				done[0] = true;
+				creepers.forEach(act);
+				t.runAfterDelay(76, () -> {
+					long exploded = creepers.stream().filter(c -> !c.isAlive()).count();
+					t.assertTrue(exploded == 0, exploded + " creepers exploded anyway");
+					t.assertTrue(creepers.stream().allMatch(c -> c.getSwellDir() < 0), "some are still hissing");
+					creepers.forEach(Creeper::discard);
+					t.succeed();
+				});
+			}
+			t.assertTrue(done[0] || t.getTick() < 100, "creepers should be hissing at the player by now, but only " + hissing + " are");
 		});
 	}
 
