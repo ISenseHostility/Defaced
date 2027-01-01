@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.0
+
+- Droppers now put things into furnace and barrel faces, and so do crafters on 1.21.1 and newer. What doesn't fit in a face stays in the dropper, and a crafter throws it out in front, just as with a real furnace or barrel.
+- Comparators now read how full a furnace or barrel face is, right next to the block or with one block in between.
+- Fixed: boats didn't slide on ice faces, and neither did experience. Players have to update for this too, not only the server.
+- Fixed: with Lithium, a hopper that was there first didn't notice a furnace or barrel face that you stuck next to it later.
+- Fixed on Forge for 26.1.2 and 26.4.1: now and then, a mob or player without a face still seemed to have one when they came into view.
+
 ## 0.8.0
 
 - Hoppers now work with furnace and barrel faces, wherever on the block the face is. For a furnace, one on top puts in what you want to smelt, one beside it puts in fuel, and one below takes out what is done. Minecarts with hoppers empty them too.

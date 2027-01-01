@@ -57,21 +57,21 @@ Faces go on full blocks, one on each side. Break the block and the face drops. B
 
 | | Face | What it does |
 |:---:|---|---|
-| <img src="branding/faces/furnace.gif" alt="" width="32"> | **Furnace** | Smelts in any wall. Right-click to open, or use [hoppers](#hoppers) |
+| <img src="branding/faces/furnace.gif" alt="" width="32"> | **Furnace** | Smelts in any wall. Right-click to open, or use [hoppers and droppers](#hoppers-and-redstone) |
 | <img src="branding/faces/crafting_table.gif" alt="" width="32"> | **Crafting table** | Right-click to craft |
-| <img src="branding/faces/barrel.gif" alt="" width="32"> | **Barrel** | Holds 27 stacks. Right-click to open, or use [hoppers](#hoppers) |
+| <img src="branding/faces/barrel.gif" alt="" width="32"> | **Barrel** | Holds 27 stacks. Right-click to open, or use [hoppers and droppers](#hoppers-and-redstone) |
 | <img src="branding/faces/jack_o_lantern.gif" alt="" width="32"> | **Jack o'lantern** | Lights up the side it is on, and only that side |
 | <img src="branding/faces/redstone.gif" alt="" width="32"> | **Redstone block** | Powers whatever touches that side |
 | <img src="branding/faces/tnt.gif" alt="" width="32"> | **TNT** | Light it, power it or shoot it with a burning arrow, and the block it is on goes up with it |
 | <img src="branding/faces/glass.gif" alt="" width="32"> | **Glass** | A one-way window: see out through a wall that looks solid from the other side |
 | <img src="branding/faces/slime.gif" alt="" width="32"> | **Slime** | On top of a floor, it bounces you and breaks your fall |
-| <img src="branding/faces/ice.gif" alt="" width="32"> | **Ice** | On top of a floor, it is slippery |
+| <img src="branding/faces/ice.gif" alt="" width="32"> | **Ice** | On top of a floor, it is slippery, for boats too |
 | <img src="branding/faces/magma.gif" alt="" width="32"> | **Magma** | On top of a floor, it burns whatever stands on it |
 | <img src="branding/faces/honey.gif" alt="" width="32"> | **Honey** | On top of a floor, it is sticky: you walk slowly, barely jump and fall softer |
 
 ![Working faces on a wall: a crafting table, a barrel, a jack o'lantern, redstone and more](screenshots/working-faces.png)
 
-### Hoppers
+### Hoppers and redstone
 
 A hopper treats a block with a furnace or barrel face on it as that furnace or barrel, whichever side the face is on.
 
@@ -81,7 +81,9 @@ A hopper treats a block with a furnace or barrel face on it as that furnace or b
 | Beside it, pointing at it | Puts in fuel | Fills it |
 | Below it | Takes out what is done | Empties it |
 
-If a block has several of these faces, a hopper uses the one it touches. If there is none on that side, it uses all of them.
+Droppers, and crafters on 1.21.1 and newer, put things in as well, from the same sides. A comparator next to the block tells how full the face is, as it does for a real furnace or barrel.
+
+If a block has several of these faces, they all use the one they touch. If there is none on that side, hoppers, droppers and crafters use all of them, and a comparator reads the fullest.
 
 ## Mob faces
 
@@ -152,6 +154,8 @@ On Fabric you also need [Fabric API](https://modrinth.com/mod/fabric-api). In mu
 | **1.21.1** | Sodium 0.6 to 0.8, Iris | | Sodium 0.6 to 0.8, Iris |
 | **1.20.1** | Sodium 0.5, Iris | Embeddium, Oculus | Embeddium, Oculus |
 
+It is also tested with Lithium, and with Radium on Forge 1.20.1.
+
 On 26.1.2, Iris 1.11.4 doesn't start with Sodium 0.9.4 yet. Use Sodium 0.9.2 with it.
 
 ## Questions
@@ -176,7 +180,6 @@ On 26.1.2, Iris 1.11.4 doesn't start with Sodium 0.9.4 yet. Use Sodium 0.9.2 wit
 <summary><b>What doesn't work?</b></summary>
 <br>
 
-- Droppers and crafters don't put things into furnace and barrel faces. Hoppers do.
 - Daylight doesn't come in through glass faces, though you can see out.
 - Redstone dust doesn't visually turn towards a redstone face, but it does get its power.
 - Mods that replace Minecraft's light engine may not show the light of faces.
